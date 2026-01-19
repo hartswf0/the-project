@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield Analytics: Deep Structure</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Crimson+Pro:ital@0;1&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-dim: #806020;
+            --bronze: #8b6914;
+            --tin: #707880;
+            --kyanos: #1a5080;
+            --bg: #06060c;
+            --panel: #0a0a12;
+            --border: #1a1a24;
+            --text: #c8c8d0;
+            --dim: #707080
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.6
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto 1fr 1fr;
+            height: 100vh;
+            gap: 1px;
+            background: var(--border)
+        }
+
+        .cell {
+            background: var(--panel);
+            padding: 16px;
+            overflow: auto
+        }
+
+        .cell-full {
+            grid-column: span 2
+        }
+
+        h2 {
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 12px
+        }
+
+        h3 {
+            font-size: 10px;
+            color: var(--dim);
+            letter-spacing: 2px;
+            margin: 12px 0 8px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin: 8px 0
+        }
+
+        th,
+        td {
+            padding: 6px 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05)
+        }
+
+        th {
+            color: var(--dim);
+            font-weight: 500
+        }
+
+        td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums
+        }
+
+        td.highlight {
+            color: var(--gold);
+            font-weight: 700
+        }
+
+        .bar {
+            height: 12px;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--gold-dim) 100%);
+            border-radius: 2px
+        }
+
+        .laminate {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 12px 0
+        }
+
+        .layer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 3px
+        }
+
+        .layer-bar {
+            height: 100%;
+            border-radius: 2px
+        }
+
+        .layer-info {
+            flex: 1;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .impedance-diagram {
+            font-size: 10px;
+            background: #080810;
+            padding: 12px;
+            border-radius: 4px;
+            margin: 8px 0;
+            white-space: pre
+        }
+
+        .wave {
+            color: #60a060
+        }
+
+        .reflect {
+            color: #c04040
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 8px 0
+        }
+
+        .stat {
+            padding: 12px;
+            background: #0c0c14;
+            border-radius: 4px;
+            text-align: center
+        }
+
+        .stat-value {
+            font-size: 20px;
+            color: var(--gold);
+            font-weight: 700
+        }
+
+        .stat-label {
+            font-size: 9px;
+            color: var(--dim);
+            margin-top: 4px
+        }
+
+        .histogram {
+            display: flex;
+            align-items: end;
+            gap: 2px;
+            height: 80px;
+            margin: 8px 0
+        }
+
+        .hist-bar {
+            flex: 1;
+            background: var(--gold);
+            border-radius: 2px 2px 0 0;
+            min-width: 20px
+        }
+
+        .hist-label {
+            font-size: 8px;
+            color: var(--dim);
+            text-align: center;
+            margin-top: 4px
+        }
+
+        .cog-marker {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            vertical-align: middle;
+            box-shadow: 0 0 8px var(--gold)
+        }
+
+        .formula {
+            font-size: 10px;
+            color: var(--dim);
+            padding: 8px;
+            background: #080810;
+            border-radius: 3px;
+            margin: 8px 0
+        }
+
+        .insight {
+            padding: 10px;
+            background: rgba(212, 175, 55, 0.08);
+            border-left: 3px solid var(--gold);
+            border-radius: 3px;
+            font-size: 11px;
+            color: var(--gold);
+            margin: 8px 0
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div class="layout">
+        <!-- HEADER -->
+        <div class="cell cell-full"
+            style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between">
+            <h1 style="font-size:14px;letter-spacing:4px;color:var(--gold)">SHIELD ANALYTICS</h1>
+            <span style="color:var(--dim)">Deep Structural Analysis • Iliad XVIII • sa-06.md + ma.md</span>
+        </div>
+
+        <!-- PHYSICAL COG -->
+        <div class="cell">
+            <h2>Physical Center of Gravity</h2>
+            <h3>5-Fold Laminate Mass Distribution</h3>
+            <table>
+                <tr>
+                    <th>Layer</th>
+                    <th>Material</th>
+                    <th>ρ (kg/m³)</th>
+                    <th>t (mm)</th>
+                    <th class="num">Mass/Area</th>
+                    <th class="num">%</th>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>High-Tin Bronze</td>
+                    <td class="num">8,800</td>
+                    <td class="num">3.0</td>
+                    <td class="num">26.4 kg/m²</td>
+                    <td class="num">28.7%</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>Pure Tin</td>
+                    <td class="num">7,310</td>
+                    <td class="num">1.5</td>
+                    <td class="num">11.0 kg/m²</td>
+                    <td class="num">11.9%</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td style="color:var(--gold)">★ Gold-Copper</td>
+                    <td class="num">19,300</td>
+                    <td class="num">1.0</td>
+                    <td class="num highlight">19.3 kg/m²</td>
+                    <td class="num highlight">21.0%</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>Pure Tin</td>
+                    <td class="num">7,310</td>
+                    <td class="num">1.5</td>
+                    <td class="num">11.0 kg/m²</td>
+                    <td class="num">11.9%</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>Tough Bronze</td>
+                    <td class="num">8,800</td>
+                    <td class="num">2.8</td>
+                    <td class="num">24.6 kg/m²</td>
+                    <td class="num">26.5%</td>
+                </tr>
+            </table>
+            <div class="formula">CoGz = Σ(m_i × z_i) / Σ(m_i) = 189.05 / 92.3 = <strong style="color:var(--gold)">2.05
+                    mm from inner surface</strong></div>
+            <div class="stat-grid">
+                <div class="stat">
+                    <div class="stat-value">104</div>
+                    <div class="stat-label">TOTAL MASS (kg)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">9.8</div>
+                    <div class="stat-label">THICKNESS (mm)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">L3</div>
+                    <div class="stat-label">CoG LAYER</div>
+                </div>
+            </div>
+            <div class="insight"><span class="cog-marker"></span> CoG lies within the GOLD CORE — shield is
+                "user-weighted" for defensive handling</div>
+        </div>
+
+        <!-- ACOUSTIC COG -->
+        <div class="cell">
+            <h2>Acoustic Center of Gravity</h2>
+            <h3>Impedance Profile (from sa-06.md)</h3>
+            <table>
+                <tr>
+                    <th>Interface</th>
+                    <th class="num">Z_in</th>
+                    <th class="num">Z_out</th>
+                    <th class="num">Reflection</th>
+                </tr>
+                <tr>
+                    <td>Bronze → Tin</td>
+                    <td class="num">41.4 MRayl</td>
+                    <td class="num">18.3 MRayl</td>
+                    <td class="num">39%</td>
+                </tr>
+                <tr>
+                    <td>Tin → Gold</td>
+                    <td class="num">18.3 MRayl</td>
+                    <td class="num highlight">62.5 MRayl</td>
+                    <td class="num highlight">55%</td>
+                </tr>
+                <tr>
+                    <td>Gold → Tin</td>
+                    <td class="num">62.5 MRayl</td>
+                    <td class="num">18.3 MRayl</td>
+                    <td class="num">55%</td>
+                </tr>
+                <tr>
+                    <td>Tin → Bronze</td>
+                    <td class="num">18.3 MRayl</td>
+                    <td class="num">35.2 MRayl</td>
+                    <td class="num">32%</td>
+                </tr>
+            </table>
+            <h3>Shock Wave Propagation</h3>
+            <div class="impedance-diagram">SPEAR IMPACT ↓
+                ┌─────────────────────────────────────┐
+                │ BRONZE <span class="wave">→→→→→→→→→→→→→→</span> │
+                ├─────────────────────────────────────┤
+                │ TIN <span class="wave">→→→→→→</span> <span class="reflect">←←←←←</span> (39% back) │
+                ├─────────────────────────────────────┤
+                │ <span style="color:var(--gold)">★ GOLD</span> <span class="wave">→→</span> <span
+                    class="reflect">←←←←←←←←←←</span> (55% back) │ ← ACOUSTIC CoG
+                ├─────────────────────────────────────┤
+                │ TIN (energy trapped above) │
+                ├─────────────────────────────────────┤
+                │ BRONZE (minimal transmission) │
+                └─────────────────────────────────────┘
+                USER'S ARM (protected)</div>
+            <div class="insight">Gold layer acts as WAVE REFLECTOR — 55% of shock energy bounced back into outer layers
+            </div>
+        </div>
+
+        <!-- NARRATIVE COG -->
+        <div class="cell">
+            <h2>Narrative Center of Gravity</h2>
+            <h3>Line Distribution (Iliad XVIII.478-608)</h3>
+            <table>
+                <tr>
+                    <th>Zone</th>
+                    <th class="num">Lines</th>
+                    <th class="num">%</th>
+                    <th>Weight</th>
+                </tr>
+                <tr>
+                    <td>Cosmos</td>
+                    <td class="num">7</td>
+                    <td class="num">5.4%</td>
+                    <td>
+                        <div class="bar" style="width:27%"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Peace City</td>
+                    <td class="num">19</td>
+                    <td class="num">14.6%</td>
+                    <td>
+                        <div class="bar" style="width:73%"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="color:var(--gold)">★ War City</td>
+                    <td class="num highlight">32</td>
+                    <td class="num highlight">24.6%</td>
+                    <td>
+                        <div class="bar" style="width:100%"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Agriculture</td>
+                    <td class="num">32</td>
+                    <td class="num">24.6%</td>
+                    <td>
+                        <div class="bar" style="width:100%"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Pastoral</td>
+                    <td class="num">17</td>
+                    <td class="num">13.1%</td>
+                    <td>
+                        <div class="bar" style="width:65%"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Dance</td>
+                    <td class="num">17</td>
+                    <td class="num">13.1%</td>
+                    <td>
+                        <div class="bar" style="width:65%"></div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Oceanus</td>
+                    <td class="num">2</td>
+                    <td class="num">1.5%</td>
+                    <td>
+                        <div class="bar" style="width:8%"></div>
+                    </td>
+                </tr>
+            </table>
+            <h3>Critical Events (Semantic Density 10/10)</h3>
+            <table>
+                <tr>
+                    <th>Line</th>
+                    <th>Event</th>
+                    <th>Zone</th>
+                </tr>
+                <tr>
+                    <td>487</td>
+                    <td>Bear NORTH LOCK</td>
+                    <td>Cosmos</td>
+                </tr>
+                <tr>
+                    <td>516</td>
+                    <td>Ares/Athena MEIZONES</td>
+                    <td>War</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--gold)">548</td>
+                    <td style="color:var(--gold)">★ THAUMA (Gold→Black)</td>
+                    <td style="color:var(--gold)">Plow</td>
+                </tr>
+                <tr>
+                    <td>608</td>
+                    <td>FINAL SEAL</td>
+                    <td>Oceanus</td>
+                </tr>
+            </table>
+            <div class="insight">Narrative CoG: Lines 516-549 (War → THAUMA) = <strong>maximum semantic weight</strong>
+            </div>
+        </div>
+
+        <!-- LYNCH COG -->
+        <div class="cell">
+            <h2>Lynch Element Center of Gravity</h2>
+            <h3>Elements by Type (46 total)</h3>
+            <table>
+                <tr>
+                    <th>Type</th>
+                    <th class="num">Count</th>
+                    <th class="num">%</th>
+                    <th>Density Zone</th>
+                </tr>
+                <tr>
+                    <td>Landmarks</td>
+                    <td class="num">12</td>
+                    <td class="num">26%</td>
+                    <td>Cosmos, Peace</td>
+                </tr>
+                <tr>
+                    <td>Paths</td>
+                    <td class="num">8</td>
+                    <td class="num">17%</td>
+                    <td>Agriculture</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--gold)">★ Nodes</td>
+                    <td class="num highlight">14</td>
+                    <td class="num highlight">30%</td>
+                    <td>War, Pastoral</td>
+                </tr>
+                <tr>
+                    <td>Edges</td>
+                    <td class="num">9</td>
+                    <td class="num">20%</td>
+                    <td>Oceanus, Vineyard</td>
+                </tr>
+                <tr>
+                    <td>Districts</td>
+                    <td class="num">3</td>
+                    <td class="num">7%</td>
+                    <td>Cities</td>
+                </tr>
+            </table>
+            <h3>Distribution by Ring</h3>
+            <div class="histogram">
+                <div style="flex-direction:column;text-align:center">
+                    <div class="hist-bar" style="height:27%"></div>
+                    <div class="hist-label">R0<br>11%</div>
+                </div>
+                <div style="flex-direction:column;text-align:center">
+                    <div class="hist-bar" style="height:100%;background:var(--gold)"></div>
+                    <div class="hist-label" style="color:var(--gold)">R1<br>39%</div>
+                </div>
+                <div style="flex-direction:column;text-align:center">
+                    <div class="hist-bar" style="height:85%"></div>
+                    <div class="hist-label">R2<br>33%</div>
+                </div>
+                <div style="flex-direction:column;text-align:center">
+                    <div class="hist-bar" style="height:27%"></div>
+                    <div class="hist-label">R3<br>11%</div>
+                </div>
+                <div style="flex-direction:column;text-align:center">
+                    <div class="hist-bar" style="height:18%"></div>
+                    <div class="hist-label">R4<br>7%</div>
+                </div>
+            </div>
+            <div class="insight">Lynch CoG: Ring 1 (Two Cities) = <strong>39% of all navigational elements</strong>
+            </div>
+
+            <h3>Material CoG</h3>
+            <table>
+                <tr>
+                    <th>Material</th>
+                    <th class="num">Usage</th>
+                </tr>
+                <tr>
+                    <td style="color:var(--gold)">★ Gold</td>
+                    <td class="num highlight">45%</td>
+                </tr>
+                <tr>
+                    <td>Bronze</td>
+                    <td class="num">25%</td>
+                </tr>
+                <tr>
+                    <td>Silver</td>
+                    <td class="num">15%</td>
+                </tr>
+                <tr>
+                    <td>Kyanos</td>
+                    <td class="num">8%</td>
+                </tr>
+                <tr>
+                    <td>Tin/Niello</td>
+                    <td class="num">7%</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- SYNTHESIS -->
+        <div class="cell cell-full">
+            <h2>Synthesis: Convergent Center</h2>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+                <div class="stat">
+                    <div class="stat-value" style="font-size:16px">Layer 3</div>
+                    <div class="stat-label">PHYSICAL CoG</div>
+                    <div style="font-size:9px;color:var(--dim);margin-top:4px">2.05mm from inner</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="font-size:16px">L516-549</div>
+                    <div class="stat-label">NARRATIVE CoG</div>
+                    <div style="font-size:9px;color:var(--dim);margin-top:4px">War → THAUMA</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="font-size:16px">Z=62.5</div>
+                    <div class="stat-label">ACOUSTIC CoG</div>
+                    <div style="font-size:9px;color:var(--dim);margin-top:4px">Gold reflection wall</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="font-size:16px">Ring 1</div>
+                    <div class="stat-label">LYNCH CoG</div>
+                    <div style="font-size:9px;color:var(--dim);margin-top:4px">39% element density</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" style="font-size:16px">45%</div>
+                    <div class="stat-label">MATERIAL CoG</div>
+                    <div style="font-size:9px;color:var(--dim);margin-top:4px">Gold dominance</div>
+                </div>
+            </div>
+            <div class="insight" style="margin-top:12px">
+                <strong>The Shield's true center is GOLD</strong> — Layer 3 physically, THAUMA narratively (gold→black),
+                62.5 MRayl acoustically, and 45% materially.
+                This convergence explains why THAUMA (χρυσείη περ ἐοῦσα, "though it was gold") is the <em>miracle at the
+                    center of the center</em>.
+            </div>
+        </div>
+    </div>
+    
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

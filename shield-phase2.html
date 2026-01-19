@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Phase II Blueprint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(10, 10, 10, 0.92);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 4px;
+            max-width: 320px;
+            z-index: 100;
+        }
+
+        #info-panel h1 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #d4af37;
+            margin-bottom: 8px;
+        }
+
+        #info-panel .subtitle {
+            font-size: 0.7rem;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        #module-info {
+            padding-top: 10px;
+            border-top: 1px solid #333;
+        }
+
+        .module-name {
+            font-size: 0.85rem;
+            color: #d4af37;
+            margin-bottom: 4px;
+        }
+
+        .module-lines {
+            font-size: 0.7rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .module-desc {
+            font-size: 0.75rem;
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        #controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(10, 10, 10, 0.92);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 4px;
+            z-index: 100;
+        }
+
+        .ctrl-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .module-btn {
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #888;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .module-btn:hover {
+            border-color: #d4af37;
+            color: #d4af37;
+        }
+
+        .module-btn.active {
+            background: #d4af37;
+            color: #000;
+            border-color: #d4af37;
+        }
+
+        #legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 10, 10, 0.92);
+            border: 1px solid #333;
+            padding: 12px 16px;
+            border-radius: 4px;
+            display: flex;
+            gap: 15px;
+            font-size: 0.7rem;
+            z-index: 100;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div id="info-panel">
+        <h1>Phase II Blueprint</h1>
+        <div class="subtitle">Vignette Assembly System • Modules V-IX</div>
+        <div id="module-info">
+            <div class="module-name">Select a Module</div>
+            <div class="module-lines">Lines 550-608</div>
+            <div class="module-desc">Click a module button to explore the fabrication specifications.</div>
+        </div>
+    </div>
+
+    <div id="controls">
+        <div class="ctrl-title">Modules</div>
+        <button class="module-btn" data-module="harvest">V: The Harvest</button>
+        <button class="module-btn" data-module="vintage">VI: The Vintage</button>
+        <button class="module-btn" data-module="cattle">VII: The Cattle</button>
+        <button class="module-btn" data-module="dance">VIII: The Dance</button>
+        <button class="module-btn" data-module="oceanus">IX: Oceanus</button>
+    </div>
+
+    <div id="legend">
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#d4af37"></div>Gold (Chrysos)
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#c0c0c0"></div>Silver (Argyros)
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#7f7f7f"></div>Tin (Kassiteros)
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#1a3a5c"></div>Kyanos (Enamel)
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:#2a1a1a"></div>Niello (Black)
+        </div>
+    </div>
+
+    <div id="container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // ============================================================
+        // MODULE DATA
+        // ============================================================
+        const moduleData = {
+            harvest: {
+                name: 'Module V: The Royal Demesne (Harvest)',
+                lines: 'Lines 550-560',
+                desc: 'The agricultural counterpart to the martial ordering. Tripartite depth: Reapers (kinetic foreground), Binders (logistical mid-ground), King (static focal point).',
+                color: 0xd4af37,
+                elements: [
+                    { type: 'grain', count: 50, material: 'gold' }, { type: 'earth', material: 'niello' }, { type: 'reapers', count: 8, material: 'bronze' }, { type: 'king', material: 'gold', note: 'Standing in silence' }, { type: 'ox', material: 'copper-bronze' }
+                ]
+            },
+            vintage: {
+                name: 'Module VI: The Vintage (Vineyard)',
+                lines: 'Lines 561-572',
+                desc: 'Most chromatically complex section. Four metals: gold vines, silver props, kyanos ditch, tin fence. Single path entry. Boy with lyre at center.',
+                color: 0x9c27b0,
+                elements: [
+                    { type: 'grapes', material: 'niello', note: 'Black clusters' }, { type: 'vines', material: 'gold' }, { type: 'props', material: 'silver', count: 20 }, { type: 'ditch', material: 'kyanos' }, { type: 'fence', material: 'tin' }, { type: 'boy_lyre', material: 'gold', note: 'Song of Linos' }
+                ]
+            },
+            cattle: {
+                name: 'Module VII: Pastoral Aggression (Cattle)',
+                lines: 'Lines 573-586',
+                desc: 'Violence enters the pastoral. Gold-tin cattle, two lions seizing bellowing bull. Four herdsmen, nine dogs frozen in fear.',
+                color: 0x8b4513,
+                elements: [
+                    { type: 'cattle', count: 30, material: 'gold-tin' }, { type: 'lions', count: 2, material: 'bronze-dark' }, { type: 'bull', material: 'gold', note: 'Bellowing, neck twisted' }, { type: 'herdsmen', count: 4, material: 'gold' }, { type: 'dogs', count: 9, note: 'Turning back, barking' }, { type: 'river', material: 'silver' }
+                ]
+            },
+            dance: {
+                name: 'Module VIII: The Choros (Dance)',
+                lines: 'Lines 590-606',
+                desc: 'Daedalian reference. Potter\'s wheel motion. Maidens in fine linen, youths with oil-gleaming tunics. Two tumblers at center vortex.',
+                color: 0x4caf50,
+                elements: [
+                    { type: 'floor', material: 'electrum', note: 'Polished, Knossian' }, { type: 'maidens', count: 12, material: 'white-gold' }, { type: 'youths', count: 12, material: 'burnished-gold' }, { type: 'tumblers', count: 2, material: 'gold' }, { type: 'daggers', material: 'gold', note: 'On silver baldrics' }
+                ]
+            },
+            oceanus: {
+                name: 'Module IX: River Oceanus',
+                lines: 'Lines 607-608',
+                desc: 'The Boundary Condition. Triple rim (antuga triplaka). Back-flowing river (apsorrhoou). Seals the cosmos. Nothing exists beyond.',
+                color: 0x1a3a5c,
+                elements: [
+                    { type: 'stream', material: 'silver-kyanos' }, { type: 'triple_rim', material: 'bronze-tin-bronze' }, { type: 'waves', note: 'Recursive meander pattern' }
+                ]
+            }
+        };
+
+        // ============================================================
+        // THREE.JS SETUP
+        // ============================================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 15, 15);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x333333, 1));
+        const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+        sun.position.set(5, 10, 5);
+        scene.add(sun);
+        const warm = new THREE.PointLight(0xffaa44, 0.5, 50);
+        warm.position.set(-5, 8, -5);
+        scene.add(warm);
+
+        // ============================================================
+        // MATERIAL PALETTE
+        // ============================================================
+        const materials = {
+            gold: new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }),
+            silver: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.3 }),
+            bronze: new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.7, roughness: 0.4 }),
+            tin: new THREE.MeshStandardMaterial({ color: 0x7f7f7f, metalness: 0.6, roughness: 0.5 }),
+            kyanos: new THREE.MeshStandardMaterial({ color: 0x1a3a5c, metalness: 0.4, roughness: 0.6 }),
+            niello: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.3, roughness: 0.8 }),
+            electrum: new THREE.MeshStandardMaterial({ color: 0xc9b037, metalness: 0.95, roughness: 0.1 }),
+            copper: new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 0.8, roughness: 0.3 })
+        };
+
+        // ============================================================
+        // SHIELD BASE
+        // ============================================================
+        const shieldRadius = 6;
+        const shieldGroup = new THREE.Group();
+        scene.add(shieldGroup);
+
+        // Base disc
+        const baseGeo = new THREE.CylinderGeometry(shieldRadius, shieldRadius, 0.15, 64);
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0x1a1510, metalness: 0.7, roughness: 0.4 });
+        const base = new THREE.Mesh(baseGeo, baseMat);
+        shieldGroup.add(base);
+
+        // Ring definitions for Phase II
+        const rings = [
+            { inner: 0, outer: 1.2, label: 'Cosmos', color: 0x1a1a40 }, { inner: 1.2, outer: 2.4, label: 'Cities', color: 0x2a2520 }, { inner: 2.4, outer: 4.0, label: 'Agriculture', color: 0x252a20 }, { inner: 4.0, outer: 5.2, label: 'Dance', color: 0x2a2025 }, { inner: 5.2, outer: 6.0, label: 'Oceanus', color: 0x152530 }
+        ];
+
+        rings.forEach(r => {
+            const geo = new THREE.RingGeometry(r.inner, r.outer, 64);
+            const mat = new THREE.MeshStandardMaterial({
+                color: r.color, metalness: 0.5, roughness: 0.6, side: THREE.DoubleSide
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = 0.08;
+            shieldGroup.add(mesh);
+        });
+
+        // Outer rim (Oceanus triple band)
+        for (let i = 0; i < 3; i++) {
+            const rimGeo = new THREE.TorusGeometry(shieldRadius - 0.1 * i, 0.05, 8, 64);
+            const rimMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 });
+            const rim = new THREE.Mesh(rimGeo, rimMat);
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.1 + i * 0.03;
+            shieldGroup.add(rim);
+        }
+
+        // ============================================================
+        // MODULE GROUPS (populated on selection)
+        // ============================================================
+        const moduleGroups = {};
+        Object.keys(moduleData).forEach(k => {
+            moduleGroups[k] = new THREE.Group();
+            moduleGroups[k].visible = false;
+            shieldGroup.add(moduleGroups[k]);
+        });
+
+        // ============================================================
+        // BUILD MODULE ELEMENTS
+        // ============================================================
+        function buildHarvest(group) {
+            // Ground (niello earth)
+            const earthGeo = new THREE.RingGeometry(2.5, 3.8, 32, 1, 0, Math.PI * 0.4);
+            const earth = new THREE.Mesh(earthGeo, materials.niello);
+            earth.rotation.x = -Math.PI / 2;
+            earth.position.y = 0.09;
+            group.add(earth);
+
+            // Grain stalks (gold)
+            for (let i = 0; i < 40; i++) {
+                const angle = Math.random() * Math.PI * 0.4;
+                const r = 2.6 + Math.random() * 1.1;
+                const x = Math.cos(angle) * r;
+                const z = Math.sin(angle) * r;
+                const stalkGeo = new THREE.CylinderGeometry(0.02, 0.03, 0.3 + Math.random() * 0.2, 6);
+                const stalk = new THREE.Mesh(stalkGeo, materials.gold);
+                stalk.position.set(x, 0.2, z);
+                stalk.rotation.z = (Math.random() - 0.5) * 0.3;
+                group.add(stalk);
+            }
+
+            // King (gold, standing still)
+            const kingGeo = new THREE.CylinderGeometry(0.08, 0.1, 0.5, 8);
+            const king = new THREE.Mesh(kingGeo, materials.gold);
+            king.position.set(2.8, 0.35, 0.8);
+            group.add(king);
+
+            // Scepter
+            const scepterGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.6, 6);
+            const scepter = new THREE.Mesh(scepterGeo, materials.gold);
+            scepter.position.set(2.9, 0.4, 0.8);
+            group.add(scepter);
+
+            // Reapers (bronze, bent)
+            for (let i = 0; i < 6; i++) {
+                const angle = 0.1 + i * 0.05;
+                const r = 2.7 + (i % 2) * 0.3;
+                const reaperGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.35, 6);
+                const reaper = new THREE.Mesh(reaperGeo, materials.bronze);
+                reaper.position.set(Math.cos(angle) * r, 0.25, Math.sin(angle) * r);
+                reaper.rotation.z = 0.3; // Bent in labor
+                group.add(reaper);
+            }
+        }
+
+        function buildVintage(group) {
+            // Kyanos ditch
+            const ditchGeo = new THREE.TorusGeometry(3.2, 0.1, 8, 32, Math.PI * 0.5);
+            const ditch = new THREE.Mesh(ditchGeo, materials.kyanos);
+            ditch.rotation.x = Math.PI / 2;
+            ditch.rotation.z = Math.PI * 1.2;
+            ditch.position.y = 0.1;
+            group.add(ditch);
+
+            // Tin fence (outside ditch)
+            const fenceGeo = new THREE.TorusGeometry(3.4, 0.05, 6, 32, Math.PI * 0.5);
+            const fence = new THREE.Mesh(fenceGeo, materials.tin);
+            fence.rotation.x = Math.PI / 2;
+            fence.rotation.z = Math.PI * 1.2;
+            fence.position.y = 0.15;
+            group.add(fence);
+
+            // Silver props
+            for (let i = 0; i < 15; i++) {
+                const angle = Math.PI * 1.25 + i * 0.03;
+                const r = 2.8 + (i % 3) * 0.2;
+                const propGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.4, 6);
+                const prop = new THREE.Mesh(propGeo, materials.silver);
+                prop.position.set(Math.cos(angle) * r, 0.3, Math.sin(angle) * r);
+                group.add(prop);
+            }
+
+            // Gold vines between props
+            for (let i = 0; i < 12; i++) {
+                const angle = Math.PI * 1.26 + i * 0.035;
+                const r = 2.85 + (i % 2) * 0.15;
+                const vineGeo = new THREE.TorusGeometry(0.08, 0.02, 6, 8);
+                const vine = new THREE.Mesh(vineGeo, materials.gold);
+                vine.position.set(Math.cos(angle) * r, 0.35, Math.sin(angle) * r);
+                vine.rotation.x = Math.random();
+                group.add(vine);
+            }
+
+            // Grape clusters (niello/black)
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.PI * 1.25 + i * 0.025;
+                const r = 2.75 + Math.random() * 0.4;
+                const grapeGeo = new THREE.SphereGeometry(0.04, 8, 8);
+                const grape = new THREE.Mesh(grapeGeo, materials.niello);
+                grape.position.set(Math.cos(angle) * r, 0.25 + Math.random() * 0.1, Math.sin(angle) * r);
+                group.add(grape);
+            }
+
+            // Boy with lyre (center)
+            const boyGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.3, 8);
+            const boy = new THREE.Mesh(boyGeo, materials.gold);
+            boy.position.set(-2.5, 0.25, 2);
+            group.add(boy);
+        }
+
+        function buildCattle(group) {
+            // River (silver with waves)
+            const riverGeo = new THREE.PlaneGeometry(1.5, 0.4, 10, 2);
+            const river = new THREE.Mesh(riverGeo, materials.silver);
+            river.rotation.x = -Math.PI / 2;
+            river.rotation.z = -0.5;
+            river.position.set(-3, 0.09, -1.5);
+            group.add(river);
+
+            // Cattle herd (gold-tin mix)
+            const cattleMat = new THREE.MeshStandardMaterial({ color: 0xb8a050, metalness: 0.7, roughness: 0.4 });
+            for (let i = 0; i < 20; i++) {
+                const angle = -Math.PI * 0.3 + i * 0.04;
+                const r = 3 + (i % 3) * 0.25;
+                const cattleGeo = new THREE.BoxGeometry(0.15, 0.1, 0.25);
+                const cow = new THREE.Mesh(cattleGeo, cattleMat);
+                cow.position.set(Math.cos(angle) * r, 0.15, Math.sin(angle) * r);
+                cow.rotation.y = angle + Math.PI / 2;
+                group.add(cow);
+            }
+
+            // Lions (2, dark bronze)
+            const lionMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1a, metalness: 0.6, roughness: 0.5 });
+            for (let i = 0; i < 2; i++) {
+                const lionGeo = new THREE.BoxGeometry(0.25, 0.15, 0.35);
+                const lion = new THREE.Mesh(lionGeo, lionMat);
+                lion.position.set(-2.8 + i * 0.4, 0.18, -1.8);
+                lion.rotation.y = 0.3;
+                group.add(lion);
+            }
+
+            // Bull (being seized)
+            const bullGeo = new THREE.BoxGeometry(0.2, 0.15, 0.35);
+            const bull = new THREE.Mesh(bullGeo, materials.gold);
+            bull.position.set(-2.9, 0.18, -1.6);
+            bull.rotation.z = 0.2; // Twisted
+            group.add(bull);
+
+            // Herdsmen (4 gold figures)
+            for (let i = 0; i < 4; i++) {
+                const herdGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.35, 6);
+                const herd = new THREE.Mesh(herdGeo, materials.gold);
+                herd.position.set(-3.3 + i * 0.2, 0.25, -1);
+                group.add(herd);
+            }
+
+            // Dogs (9, frozen in fear)
+            for (let i = 0; i < 9; i++) {
+                const dogGeo = new THREE.BoxGeometry(0.08, 0.06, 0.12);
+                const dog = new THREE.Mesh(dogGeo, materials.bronze);
+                dog.position.set(-3.2 + (i % 3) * 0.3, 0.1, -1.3 - Math.floor(i / 3) * 0.2);
+                dog.rotation.y = -0.5; // Turning back
+                group.add(dog);
+            }
+        }
+
+        function buildDance(group) {
+            // Polished floor (electrum)
+            const floorGeo = new THREE.RingGeometry(4.1, 5.1, 48);
+            const floor = new THREE.Mesh(floorGeo, materials.electrum);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = 0.085;
+            group.add(floor);
+
+            // Dancers in circle (12 maidens + 12 youths alternating)
+            for (let i = 0; i < 24; i++) {
+                const angle = (i / 24) * Math.PI * 2;
+                const r = 4.6;
+                const isMaiden = i % 2 === 0;
+                const dancerGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.35, 8);
+                const mat = isMaiden ?
+                    new THREE.MeshStandardMaterial({ color: 0xf5f5f0, metalness: 0.6, roughness: 0.4 }) :
+                    new THREE.MeshStandardMaterial({ color: 0xc0a070, metalness: 0.8, roughness: 0.2 });
+                const dancer = new THREE.Mesh(dancerGeo, mat);
+                dancer.position.set(Math.cos(angle) * r, 0.25, Math.sin(angle) * r);
+                dancer.rotation.z = 0.15; // Leaning into spin
+                dancer.rotation.y = angle + Math.PI / 2;
+                group.add(dancer);
+            }
+
+            // Two tumblers at center
+            for (let i = 0; i < 2; i++) {
+                const tumblerGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.3, 8);
+                const tumbler = new THREE.Mesh(tumblerGeo, materials.gold);
+                tumbler.position.set(Math.cos(i * Math.PI) * 0.3, 0.35, Math.sin(i * Math.PI) * 0.3 + 4.6);
+                tumbler.rotation.z = Math.PI; // Inverted/tumbling
+                group.add(tumbler);
+            }
+        }
+
+        function buildOceanus(group) {
+            // Oceanus stream (recursive wave pattern)
+            const oceanGeo = new THREE.RingGeometry(5.5, 5.9, 64);
+            const oceanMat = new THREE.MeshStandardMaterial({
+                color: 0x1a3a5c, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide
+            });
+            const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+            ocean.rotation.x = -Math.PI / 2;
+            ocean.position.y = 0.09;
+            group.add(ocean);
+
+            // Wave lines (silver)
+            for (let i = 0; i < 32; i++) {
+                const angle = (i / 32) * Math.PI * 2;
+                const waveGeo = new THREE.TorusGeometry(0.08, 0.015, 6, 8, Math.PI);
+                const wave = new THREE.Mesh(waveGeo, materials.silver);
+                wave.position.set(Math.cos(angle) * 5.7, 0.12, Math.sin(angle) * 5.7);
+                wave.rotation.y = angle;
+                wave.rotation.x = Math.PI / 2;
+                group.add(wave);
+            }
+        }
+
+        // Build all modules
+        buildHarvest(moduleGroups.harvest);
+        buildVintage(moduleGroups.vintage);
+        buildCattle(moduleGroups.cattle);
+        buildDance(moduleGroups.dance);
+        buildOceanus(moduleGroups.oceanus);
+
+        // ============================================================
+        // MODULE SELECTION
+        // ============================================================
+        let activeModule = null;
+
+        function selectModule(key) {
+            // Hide all
+            Object.keys(moduleGroups).forEach(k => {
+                moduleGroups[k].visible = false;
+            });
+            document.querySelectorAll('.module-btn').forEach(b => b.classList.remove('active'));
+
+            // Show selected
+            if (key && moduleGroups[key]) {
+                moduleGroups[key].visible = true;
+                activeModule = key;
+
+                const data = moduleData[key];
+                document.querySelector('.module-name').textContent = data.name;
+                document.querySelector('.module-lines').textContent = data.lines;
+                document.querySelector('.module-desc').textContent = data.desc;
+
+                document.querySelector(`[data-module="${key}"]`).classList.add('active');
+            }
+        }
+
+        // Button handlers
+        document.querySelectorAll('.module-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectModule(btn.dataset.module));
+        });
+
+        // ============================================================
+        // ANIMATION
+        // ============================================================
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            controls.update();
+
+            // Subtle shield rotation
+            shieldGroup.rotation.y = Math.sin(time * 0.1) * 0.05;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Start with harvest selected
+        selectModule('harvest');
+    </script>
+
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

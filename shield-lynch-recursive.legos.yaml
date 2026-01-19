@@ -1,0 +1,68 @@
+title: "shield-lynch-recursive: Recursive Lynchian Morphology"
+description: "Full implementation of recursive Lynchian morphology with all 5 Lynch elements, original + reimagined features (🆕), recursive drill-down levels, material hierarchy, interactive legibility scoring (6→10)."
+location: "Recursive drill-down Lynch model"
+source: "shield-lynch-recursive.html"
+
+entities:
+  - id: "e_lynch_hierarchy"
+    type: "mechanism"
+    name: "Recursive Lynch Hierarchy"
+    levels: ["Ring", "Zone", "Vignette", "Element", "Detail"]
+    navigation: "drill-down on click"
+    
+  - id: "e_original_features"
+    type: "data"
+    name: "Original Homeric Features"
+    count: 46
+    
+  - id: "e_reimagined_features"
+    type: "data"
+    name: "Reimagined Features (🆕)"
+    examples: ["Vapor condensation", "Acoustic dampening", "Blood patina self-repair"]
+    purpose: "Proposed interventions to improve legibility"
+    
+  - id: "e_legibility_score"
+    type: "metric"
+    name: "Legibility Score"
+    original: 6
+    target: 10
+    factors: ["Paths clarity", "Edges definition", "Node prominence"]
+    
+  - id: "e_material_hierarchy"
+    type: "data"
+    name: "Material Hierarchy"
+    levels: ["Primary (gold, bronze)", "Secondary (silver, tin)", "Accent (kyanos, niello)"]
+
+goals:
+  - id: "g_recursive_drill"
+    name: "Drill-down from ring to element detail"
+    status: "ACHIEVED"
+    
+  - id: "g_reimagined"
+    name: "Show 🆕 proposed interventions"
+    status: "ACHIEVED"
+    
+  - id: "g_legibility_score"
+    name: "Track legibility improvement 6→10"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_shader"
+    name: "No shader encoding"
+
+shifts:
+  - id: "s_drill_down"
+    name: "Click element to see children"
+    
+  - id: "s_score_update"
+    name: "Toggle reimagined features, score updates"
+
+relations:
+  - "[improves] e_reimagined_features -> e_legibility_score"
+  - "[contains] e_lynch_hierarchy -> recursive_levels"
+
+canon_compliance:
+  recursive: true
+  reimagined: true
+  legibility: true
+  material_hierarchy: true

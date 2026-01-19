@@ -1,0 +1,49 @@
+0 FILE shield-image-city.mpd
+0 Name: shield-image-city Lynch Cognitive Map
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: Lynchian cognitive map
+0   Entities: 5-step expansion, Lynch per ring, Spatial logic
+0   Goals: Lynch complete (ACHIEVED), Expansion (ACHIEVED), Spatial logic (ACHIEVED)
+0   Obstacles: No shader encoding
+0   Shifts: Expansion animation, Ring focus
+0 //
+0 // KEVIN LYNCH "IMAGE OF THE CITY" MODEL
+0 // Spatial Logic: FIXED | EUNOMIA/STASIS | RHYTHM/ENCLOSURE | PERPETUAL | INFINITE
+0 //
+0 STEP 01: EXPANSION 0 - COSMOS (FIXED ORIENTATION)
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+1 22   20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 22  -20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 22    0  12  15    1 0 0  0 1 0  0 0 1   parts/3024.dat
+
+0 STEP 02: EXPANSION 1 - CITIES (EUNOMIA vs STASIS)
+1 10   45   4  40    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 14   55   6  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 22   50   8  30    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 4   -45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 22  -55  10  35    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 14  -55   4  55    1 0 0  0 1 0  0 0 1   parts/4073.dat
+
+0 STEP 03: EXPANSION 2 - AGRICULTURE (RHYTHM, ENCLOSURE, PREDATION)
+1 10   85   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 22   90   4   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 4    95   2  70    1 0 0  0 1 0  0 0 1   parts/30055.dat
+1 10   90   2  80    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 14  105   4 -60    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 14  110   4 -55    1 0 0  0 1 0  0 0 1   parts/4073.dat
+
+0 STEP 04: EXPANSION 3 - DANCE (PERPETUAL MOTION)
+1 10  130   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 14  130   4   0    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 4   140   2   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+
+0 STEP 05: EXPANSION 4 - OCEANUS (INFINITE ENCLOSURE)
+1 4   155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 4   160   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+
+0 NOFILE

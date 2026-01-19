@@ -1,0 +1,46 @@
+0 FILE shield-hephaestus-ultimate.mpd
+0 Name: shield-hephaestus-ultimate Ultimate Simulation
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-mode integrated simulation
+0   Entities: 5 modes, Failure zones, QC checks, Wiring diagrams
+0   Goals: Integration (ACHIEVED), QC (ACHIEVED), Wiring (ACHIEVED)
+0   Obstacles: No poem transclusion
+0   Shifts: Mode switch, QC check
+0 //
+0 // ULTIMATE SIMULATION: Spatial | Fabrication | Lynch | Wiring | QC
+0 //
+0 STEP 01: FABRICATION - 5-FOLD SUBSTRATE
+1 71    0   0   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 7     0  -8   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 334   0 -16   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 7     0 -24   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 28    0 -32   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 STEP 02: RING 0 - COSMOS (QC: Boss concentricity)
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+0 // QC CHECK: Boss must be perfectly concentric
+
+0 STEP 03: RING 1 - CITIES
+1 1    45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 28  -45   6  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 334 -55  12  35    1 0 0  0 1 0  0 0 1   parts/3626.dat
+0 // WIRING: Acoustic cavities under Peace city
+
+0 STEP 04: FAILURE ZONE - DOGS (R2)
+1 4   110   4 -55    1 0 0  0 1 0  0 0 1   parts/92586.dat
+0 // Color 4 = Red | FAILURE: Dogs won't bite
+
+0 STEP 05: RING 3 - DANCE
+1 334 130   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+
+0 STEP 06: RING 4 - OCEANUS (QC: Rim seal)
+1 272 155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 80  160   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+0 // QC CHECK: Triple rim seal integrity
+
+0 NOFILE

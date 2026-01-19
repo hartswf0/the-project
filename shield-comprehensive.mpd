@@ -1,0 +1,55 @@
+0 FILE shield-comprehensive.mpd
+0 Name: shield-comprehensive Comprehensive Simulation
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-ring structure with 45+ elements
+0   Entities: R0(5), R1(18), R2(15), R3(5), R4(3) elements
+0   Goals: Element completeness (ACHIEVED), Ring nav (ACHIEVED), Cinematic (ACHIEVED)
+0   Obstacles: No poem text
+0   Shifts: Ring navigate, Element toggle
+0 //
+0 // 45+ ELEMENTS FROM ma.md VIGNETTE DATA
+0 //
+0 STEP 01: RING 0 - COSMOS (5 elements)
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+1 335  20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 80  -20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15    0  12  15    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15   10  10  -8    1 0 0  0 1 0  0 0 1   parts/3024.dat
+
+0 STEP 02: RING 1 - TWO CITIES (18 elements)
+1 1    45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 334  55   6  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 334  50   8  30    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 28  -45   6  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 334 -55  12  35    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 334 -50  12  40    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 272 -55   4  55    1 0 0  0 1 0  0 0 1   parts/30374.dat
+
+0 STEP 03: RING 2 - AGRICULTURE (15 elements)
+1 0    85   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 334  90   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 0    95   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 272  95   2  70    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 80  100   4  70    1 0 0  0 1 0  0 0 1   parts/30055.dat
+1 14  100   4  75    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 28  105   4 -60    1 0 0  0 1 0  0 0 1   parts/80330.dat
+1 28  110   4 -55    1 0 0  0 1 0  0 0 1   parts/92586.dat
+
+0 STEP 04: RING 3 - DANCE (5 elements)
+1 334 130   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 14  130   4   8    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 14  130   4  -8    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 14  125   4   0    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 14  135   4   0    1 0 0  0 1 0  0 0 1   parts/3626.dat
+
+0 STEP 05: RING 4 - OCEANUS (3 elements)
+1 272 155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+1 80  160   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+1 334 165   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+
+0 NOFILE

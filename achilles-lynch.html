@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Lynch Urban Morphology</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* Lynch Layer Controls */
+        #lynch-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(10, 10, 10, 0.92);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            min-width: 220px;
+            z-index: 100;
+        }
+
+        .panel-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .layer-toggle {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .layer-toggle:hover {
+            opacity: 0.8;
+        }
+
+        .layer-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .layer-toggle input {
+            display: none;
+        }
+
+        .layer-toggle label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .layer-toggle.disabled {
+            opacity: 0.4;
+        }
+
+        /* Lynch Element Colors */
+        .icon-paths {
+            background: #4CAF50;
+        }
+
+        .icon-edges {
+            background: #f44336;
+        }
+
+        .icon-districts {
+            background: #2196F3;
+        }
+
+        .icon-nodes {
+            background: #FF9800;
+        }
+
+        .icon-landmarks {
+            background: #9C27B0;
+        }
+
+        .layer-name {
+            font-size: 0.85rem;
+            flex: 1;
+        }
+
+        .layer-count {
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        /* Info Panel */
+        #info-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            max-width: 350px;
+            background: rgba(10, 10, 10, 0.92);
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        #info-panel h1 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #d4af37;
+            margin-bottom: 8px;
+        }
+
+        #info-panel .subtitle {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        #hover-info {
+            min-height: 60px;
+            padding-top: 10px;
+            border-top: 1px solid #333;
+        }
+
+        #hover-info .element-type {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        #hover-info .element-name {
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        #hover-info .element-desc {
+            font-size: 0.8rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+
+        /* Legend */
+        #legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(10, 10, 10, 0.92);
+            border: 1px solid #333;
+            padding: 15px 20px;
+            border-radius: 4px;
+            display: flex;
+            gap: 20px;
+            font-size: 0.75rem;
+            z-index: 100;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Ring labels */
+        .ring-label {
+            position: absolute;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            pointer-events: none;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+
+    <style id="minimal-mode">
+        /* Toggle button styling */
+        #gui-toggle {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            z-index: 99999;
+            padding: 6px 10px;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 4px;
+            color: #d4af37;
+            font-family: monospace;
+            font-size: 10px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        #gui-toggle:hover {
+            opacity: 1;
+        }
+
+        /* Minimal mode: hide UI panels, show canvas */
+        body.minimal #info-panel,
+        body.minimal #lynch-panel {
+            display: none !important;
+        }
+
+        body.minimal #canvas-container {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+    <script>
+        (function () {
+            if (new URLSearchParams(location.search).get('minimal') === '1') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('minimal');
+                    var btn = document.getElementById('gui-toggle');
+                    if (btn) btn.textContent = 'SHOW UI';
+                    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 100);
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'h' || e.key === 'H') toggleGUI();
+            });
+        })();
+        function toggleGUI() {
+            document.body.classList.toggle('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
+        }
+    </script>
+</head>
+
+<body>
+    <div id="info-panel">
+        <h1>Shield of Achilles</h1>
+        <div class="subtitle">Lynchian Urban Morphology / Homer, Iliad 18.478–608</div>
+        <div id="hover-info">
+            <div class="element-type" style="color: #888;">Hover over an element</div>
+            <div class="element-name">—</div>
+            <div class="element-desc">Interactive spatial analysis via Kevin Lynch's framework</div>
+        </div>
+    </div>
+
+    <div id="lynch-panel">
+        <div class="panel-title">Lynch Elements</div>
+
+        <div class="layer-toggle" data-layer="paths">
+            <input type="checkbox" id="toggle-paths" checked>
+            <label for="toggle-paths">
+                <div class="layer-icon icon-paths">→</div>
+                <span class="layer-name">Paths</span>
+                <span class="layer-count">8</span>
+            </label>
+        </div>
+
+        <div class="layer-toggle" data-layer="edges">
+            <input type="checkbox" id="toggle-edges" checked>
+            <label for="toggle-edges">
+                <div class="layer-icon icon-edges">│</div>
+                <span class="layer-name">Edges</span>
+                <span class="layer-count">6</span>
+            </label>
+        </div>
+
+        <div class="layer-toggle" data-layer="districts">
+            <input type="checkbox" id="toggle-districts" checked>
+            <label for="toggle-districts">
+                <div class="layer-icon icon-districts">◻</div>
+                <span class="layer-name">Districts</span>
+                <span class="layer-count">9</span>
+            </label>
+        </div>
+
+        <div class="layer-toggle" data-layer="nodes">
+            <input type="checkbox" id="toggle-nodes" checked>
+            <label for="toggle-nodes">
+                <div class="layer-icon icon-nodes">●</div>
+                <span class="layer-name">Nodes</span>
+                <span class="layer-count">10</span>
+            </label>
+        </div>
+
+        <div class="layer-toggle" data-layer="landmarks">
+            <input type="checkbox" id="toggle-landmarks" checked>
+            <label for="toggle-landmarks">
+                <div class="layer-icon icon-landmarks">★</div>
+                <span class="layer-name">Landmarks</span>
+                <span class="layer-count">12</span>
+            </label>
+        </div>
+    </div>
+
+    <div id="legend">
+        <div class="legend-item">
+            <div class="legend-dot" style="background: #4CAF50;"></div>
+            <span>Movement</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background: #f44336;"></div>
+            <span>Barrier</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background: #FF9800;"></div>
+            <span>Gathering</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background: #9C27B0;"></div>
+            <span>Orientation</span>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // ============================================================
+        // LYNCH ELEMENT DATA
+        // ============================================================
+        const lynchData = {
+            paths: [
+                { id: 'p1', name: 'Wedding Procession', ring: 'urban', angle: 0.5, dist: 0.35, desc: 'Torches held high, brides led through the city. Sound: Hymeneal chorus.' }, { id: 'p2', name: 'March to Ambush', ring: 'urban', angle: -0.8, dist: 0.38, desc: 'Soldiers move from city to riverbed, led by golden Ares and Athena.' }, { id: 'p3', name: 'Plowing Furrows', ring: 'agri', angle: 1.2, dist: 0.55, desc: 'Back-and-forth rhythm. They turn at the headland (τέλσον).' }, { id: 'p4', name: 'Single Vineyard Path', ring: 'agri', angle: -1.5, dist: 0.58, desc: 'μία οἴη ἀταρπιτός — Only one way in. Maximum access control.' }, { id: 'p5', name: 'Cattle Track', ring: 'agri', angle: 2.5, dist: 0.62, desc: 'From byre to pasture along the sounding river.' }, { id: 'p6', name: 'Reapers Lines', ring: 'agri', angle: 0.2, dist: 0.52, desc: 'Handfuls fall along the swath. Children carry sheaves.' }, { id: 'p7', name: 'Circular Dance', ring: 'kinetic', angle: 0, dist: 0.75, desc: 'Spinning as a potters wheel. Centripetal motion.' }, { id: 'p8', name: 'Linear Dance Runs', ring: 'kinetic', angle: Math.PI, dist: 0.75, desc: 'Running in rows toward each other — crossfire pattern.' }
+            ],
+            edges: [
+                { id: 'e1', name: 'River Oceanus', ring: 'rim', angle: 0, dist: 0.97, desc: 'The ultimate Edge. The world is finite. Nothing lies beyond.' }, { id: 'e2', name: 'City Wall (War)', ring: 'urban', angle: -0.5, dist: 0.40, desc: 'Defended by wives, children, old men. Barrier between safety and siege.' }, { id: 'e3', name: 'Blue Enamel Ditch', ring: 'agri', angle: -1.3, dist: 0.60, desc: 'κυανέην κάπετον — Encircles the vineyard in lapis.' }, { id: 'e4', name: 'Tin Fence', ring: 'agri', angle: -1.7, dist: 0.59, desc: 'ἕρκος κασσιτέρου — Double barrier around vines.' }, { id: 'e5', name: 'Reedy River', ring: 'agri', angle: 2.8, dist: 0.64, desc: 'Separates pasture from wild. Both edge and path for beasts.' }, { id: 'e6', name: 'Shield Rim', ring: 'rim', angle: Math.PI / 2, dist: 0.99, desc: 'Threefold glittering rim (τρίπλακα μαρμαρέην).' }
+            ],
+            districts: [
+                { id: 'd1', name: 'Cosmic Boss', ring: 'center', angle: 0, dist: 0.12, desc: 'Earth, Sky, Sea. Orientation established before cities are built.' }, { id: 'd2', name: 'City at Peace', ring: 'urban', angle: 0.7, dist: 0.35, desc: 'Weddings, law, celebration. Defined by CONVERGENCE.' }, { id: 'd3', name: 'City at War', ring: 'urban', angle: -0.7, dist: 0.35, desc: 'Siege, ambush, blood. Defined by BREACH.' }, { id: 'd4', name: 'Fallow Field', ring: 'agri', angle: 1.0, dist: 0.52, desc: 'Plowing zone. Defined by RHYTHM.' }, { id: 'd5', name: 'Harvest Estate', ring: 'agri', angle: 0.3, dist: 0.55, desc: 'Kings domain. Defined by HIERARCHY.' }, { id: 'd6', name: 'Vineyard', ring: 'agri', angle: -1.5, dist: 0.55, desc: 'Most protected zone. Defined by ENCLOSURE.' }, { id: 'd7', name: 'Pasture', ring: 'agri', angle: 2.5, dist: 0.60, desc: 'Herds and lions. Defined by THREAT.' }, { id: 'd8', name: 'Dance Floor', ring: 'kinetic', angle: 0, dist: 0.75, desc: 'Like Daedalus made for Ariadne. Defined by MOTION.' }, { id: 'd9', name: 'Sheepfold', ring: 'agri', angle: -2.5, dist: 0.63, desc: 'Roofed shelters in a fair valley. Safe counter-space.' }
+            ],
+            nodes: [
+                { id: 'n1', name: 'The Agora', ring: 'urban', angle: 0.3, dist: 0.32, desc: 'Citizens gathered. Elders on polished stones in sacred circle.' }, { id: 'n2', name: 'Gold Talents', ring: 'urban', angle: 0.3, dist: 0.30, desc: 'Prize for straightest judgment. Gravitational focus.' }, { id: 'n3', name: 'Riverbed Ambush', ring: 'urban', angle: -1.0, dist: 0.42, desc: 'Soldiers in gleaming bronze. Strife, Tumult, Doom mingle.' }, { id: 'n4', name: 'Wine-Cup Turn', ring: 'agri', angle: 1.4, dist: 0.50, desc: 'Man waits with honey-sweet wine. Rest point.' }, { id: 'n5', name: 'Heralds Feast', ring: 'agri', angle: 0.0, dist: 0.58, desc: 'Under the oak, great ox sacrificed.' }, { id: 'n6', name: 'Boy with Lyre', ring: 'agri', angle: -1.5, dist: 0.53, desc: 'Sits in center playing sweetly (ἱμερόεν κιθάριζε).' }, { id: 'n7', name: 'Lion Attack', ring: 'agri', angle: 2.2, dist: 0.65, desc: 'Two lions seize bellowing bull. Violence node.' }, { id: 'n8', name: 'Dogs Position', ring: 'agri', angle: 2.4, dist: 0.66, desc: 'Standing close, barking, not daring to bite. Frozen tension.' }, { id: 'n9', name: 'Two Tumblers', ring: 'kinetic', angle: 0, dist: 0.72, desc: 'Whirling in center, leading song. Kinetic focal point.' }, { id: 'n10', name: 'The Crowd', ring: 'kinetic', angle: Math.PI, dist: 0.78, desc: 'Standing around, delighted. Passive ring.' }
+            ],
+            landmarks: [
+                { id: 'l1', name: 'The Weariless Sun', ring: 'center', angle: 0.5, dist: 0.15, desc: 'ἠέλιον ἀκάμαντα — Eastern marker, time-keeper. Burning gold.' }, { id: 'l2', name: 'The Full Moon', ring: 'center', angle: -0.5, dist: 0.15, desc: 'σελήνη πλήθουσα — Western counterweight. Completion.' }, { id: 'l3', name: 'The Bear (North)', ring: 'center', angle: Math.PI / 2, dist: 0.18, desc: 'Fixed North Pole. Never bathes in Ocean. Absolute orientation.' }, { id: 'l4', name: 'Orion', ring: 'center', angle: -Math.PI / 2, dist: 0.16, desc: 'The Hunters strength. Seasonal orientation.' }, { id: 'l5', name: 'Pleiades/Hyades', ring: 'center', angle: 1.0, dist: 0.14, desc: 'Agricultural calendar markers. Scattered silver.' }, { id: 'l6', name: 'Heralds Scepters', ring: 'urban', angle: 0.4, dist: 0.33, desc: 'Visual markers of authority. Held by elders.' }, { id: 'l7', name: 'Ares & Athena', ring: 'urban', angle: -0.6, dist: 0.36, desc: 'Golden, larger than life. Divine scale-markers.' }, { id: 'l8', name: 'Doom (Κήρ)', ring: 'urban', angle: -1.2, dist: 0.44, desc: 'Dragging corpses. Mobile landmark of death.' }, { id: 'l9', name: 'The King', ring: 'agri', angle: 0.1, dist: 0.56, desc: 'Standing silent with scepter. Human landmark of ownership.' }, { id: 'l10', name: 'The Great Oak', ring: 'agri', angle: -0.1, dist: 0.59, desc: 'Where feast is prepared. Natural landmark.' }, { id: 'l11', name: 'Silver Vine Poles', ring: 'agri', angle: -1.6, dist: 0.56, desc: 'κάμαξι ἀργυρέῃσιν — Glinting markers throughout.' }, { id: 'l12', name: 'Dark Grape Clusters', ring: 'agri', angle: -1.4, dist: 0.54, desc: 'Color contrast against gold.' }
+            ]
+        };
+
+        // ============================================================
+        // THREE.JS SETUP
+        // ============================================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 30, 25);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2.2;
+        controls.minDistance = 5;
+        controls.maxDistance = 30;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x333333, 1);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        mainLight.position.set(5, 10, 5);
+        scene.add(mainLight);
+
+        const warmLight = new THREE.PointLight(0xffaa44, 0.5, 50);
+        warmLight.position.set(-5, 8, -5);
+        scene.add(warmLight);
+
+        // ============================================================
+        // SHIELD BASE
+        // ============================================================
+        const shieldRadius = 5;
+
+        // Base disk
+        const shieldGeo = new THREE.CircleGeometry(shieldRadius, 128);
+        const shieldMat = new THREE.MeshStandardMaterial({
+            color: 0x1a1510,
+            metalness: 0.7,
+            roughness: 0.4,
+            side: THREE.DoubleSide
+        });
+        const shield = new THREE.Mesh(shieldGeo, shieldMat);
+        shield.rotation.x = -Math.PI / 2;
+        scene.add(shield);
+
+        // Concentric rings
+        const ringColors = [
+            { inner: 0.0, outer: 0.25, color: 0x1a1a40, label: 'Cosmos' }, { inner: 0.25, outer: 0.45, color: 0x2a2520, label: 'Cities' }, { inner: 0.45, outer: 0.65, color: 0x252a20, label: 'Agriculture' }, { inner: 0.65, outer: 0.85, color: 0x2a2025, label: 'Kinetic' }, { inner: 0.85, outer: 1.0, color: 0x152530, label: 'Oceanus' }
+        ];
+
+        ringColors.forEach(ring => {
+            const ringGeo = new THREE.RingGeometry(ring.inner * shieldRadius, ring.outer * shieldRadius, 64);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: ring.color,
+                metalness: 0.6,
+                roughness: 0.5,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.8
+            });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.rotation.x = -Math.PI / 2;
+            ringMesh.position.y = 0.01;
+            scene.add(ringMesh);
+        });
+
+        // Ring border lines
+        [0.25, 0.45, 0.65, 0.85].forEach(r => {
+            const curve = new THREE.EllipseCurve(0, 0, r * shieldRadius, r * shieldRadius);
+            const points = curve.getPoints(64);
+            const geo = new THREE.BufferGeometry().setFromPoints(points);
+            const mat = new THREE.LineBasicMaterial({ color: 0x444444, transparent: true, opacity: 0.5 });
+            const line = new THREE.Line(geo, mat);
+            line.rotation.x = -Math.PI / 2;
+            line.position.y = 0.02;
+            scene.add(line);
+        });
+
+        // Oceanus rim
+        const rimGeo = new THREE.TorusGeometry(shieldRadius, 0.08, 16, 64);
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 });
+        const rim = new THREE.Mesh(rimGeo, rimMat);
+        rim.rotation.x = Math.PI / 2;
+        scene.add(rim);
+
+        // ============================================================
+        // LYNCH ELEMENT MESHES
+        // ============================================================
+        const lynchGroups = {
+            paths: new THREE.Group(),
+            edges: new THREE.Group(),
+            districts: new THREE.Group(),
+            nodes: new THREE.Group(),
+            landmarks: new THREE.Group()
+        };
+
+        Object.values(lynchGroups).forEach(g => scene.add(g));
+
+        const elementMeshes = [];
+
+        // Color mapping
+        const colors = {
+            paths: 0x4CAF50,
+            edges: 0xf44336,
+            districts: 0x2196F3,
+            nodes: 0xFF9800,
+            landmarks: 0x9C27B0
+        };
+
+        // Create path indicators (arrows/lines)
+        lynchData.paths.forEach(p => {
+            const x = Math.cos(p.angle) * p.dist * shieldRadius;
+            const z = Math.sin(p.angle) * p.dist * shieldRadius;
+
+            // Arrow shape
+            const arrowGeo = new THREE.ConeGeometry(0.1, 0.3, 8);
+            const arrowMat = new THREE.MeshStandardMaterial({
+                color: colors.paths,
+                emissive: colors.paths,
+                emissiveIntensity: 0.3
+            });
+            const arrow = new THREE.Mesh(arrowGeo, arrowMat);
+            arrow.position.set(x, 0.2, z);
+            arrow.rotation.x = Math.PI / 2;
+            arrow.rotation.z = -p.angle;
+            arrow.userData = { type: 'paths', data: p };
+            lynchGroups.paths.add(arrow);
+            elementMeshes.push(arrow);
+        });
+
+        // Create edge indicators (vertical lines/walls)
+        lynchData.edges.forEach(e => {
+            const x = Math.cos(e.angle) * e.dist * shieldRadius;
+            const z = Math.sin(e.angle) * e.dist * shieldRadius;
+
+            const edgeGeo = new THREE.BoxGeometry(0.05, 0.4, 0.3);
+            const edgeMat = new THREE.MeshStandardMaterial({
+                color: colors.edges,
+                emissive: colors.edges,
+                emissiveIntensity: 0.3
+            });
+            const edge = new THREE.Mesh(edgeGeo, edgeMat);
+            edge.position.set(x, 0.2, z);
+            edge.rotation.y = e.angle;
+            edge.userData = { type: 'edges', data: e };
+            lynchGroups.edges.add(edge);
+            elementMeshes.push(edge);
+        });
+
+        // Create district indicators (flat planes)
+        lynchData.districts.forEach(d => {
+            const x = Math.cos(d.angle) * d.dist * shieldRadius;
+            const z = Math.sin(d.angle) * d.dist * shieldRadius;
+
+            const distGeo = new THREE.PlaneGeometry(0.5, 0.5);
+            const distMat = new THREE.MeshStandardMaterial({
+                color: colors.districts,
+                emissive: colors.districts,
+                emissiveIntensity: 0.2,
+                transparent: true,
+                opacity: 0.7,
+                side: THREE.DoubleSide
+            });
+            const dist = new THREE.Mesh(distGeo, distMat);
+            dist.position.set(x, 0.05, z);
+            dist.rotation.x = -Math.PI / 2;
+            dist.userData = { type: 'districts', data: d };
+            lynchGroups.districts.add(dist);
+            elementMeshes.push(dist);
+        });
+
+        // Create node indicators (spheres)
+        lynchData.nodes.forEach(n => {
+            const x = Math.cos(n.angle) * n.dist * shieldRadius;
+            const z = Math.sin(n.angle) * n.dist * shieldRadius;
+
+            const nodeGeo = new THREE.SphereGeometry(0.12, 16, 16);
+            const nodeMat = new THREE.MeshStandardMaterial({
+                color: colors.nodes,
+                emissive: colors.nodes,
+                emissiveIntensity: 0.4
+            });
+            const node = new THREE.Mesh(nodeGeo, nodeMat);
+            node.position.set(x, 0.15, z);
+            node.userData = { type: 'nodes', data: n };
+            lynchGroups.nodes.add(node);
+            elementMeshes.push(node);
+        });
+
+        // Create landmark indicators (stars/diamonds)
+        lynchData.landmarks.forEach(l => {
+            const x = Math.cos(l.angle) * l.dist * shieldRadius;
+            const z = Math.sin(l.angle) * l.dist * shieldRadius;
+
+            const landGeo = new THREE.OctahedronGeometry(0.12);
+            const landMat = new THREE.MeshStandardMaterial({
+                color: colors.landmarks,
+                emissive: colors.landmarks,
+                emissiveIntensity: 0.5
+            });
+            const land = new THREE.Mesh(landGeo, landMat);
+            land.position.set(x, 0.25, z);
+            land.userData = { type: 'landmarks', data: l };
+            lynchGroups.landmarks.add(land);
+            elementMeshes.push(land);
+        });
+
+        // ============================================================
+        // LAYER TOGGLE CONTROLS
+        // ============================================================
+        document.querySelectorAll('.layer-toggle').forEach(toggle => {
+            const layerName = toggle.dataset.layer;
+            const checkbox = toggle.querySelector('input');
+
+            toggle.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    checkbox.checked = !checkbox.checked;
+                }
+
+                lynchGroups[layerName].visible = checkbox.checked;
+                toggle.classList.toggle('disabled', !checkbox.checked);
+            });
+        });
+
+        // ============================================================
+        // RAYCASTING FOR HOVER
+        // ============================================================
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        let hoveredMesh = null;
+
+        function onMouseMove(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        }
+
+        window.addEventListener('mousemove', onMouseMove);
+
+        function updateHoverInfo() {
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(elementMeshes);
+
+            if (intersects.length > 0) {
+                const mesh = intersects[0].object;
+                if (mesh.userData.type && mesh !== hoveredMesh) {
+                    hoveredMesh = mesh;
+                    const { type, data } = mesh.userData;
+
+                    const typeLabel = type.charAt(0).toUpperCase() + type.slice(1, -1);
+                    const color = colors[type];
+
+                    document.querySelector('#hover-info .element-type').textContent = typeLabel;
+                    document.querySelector('#hover-info .element-type').style.color = '#' + color.toString(16).padStart(6, '0');
+                    document.querySelector('#hover-info .element-name').textContent = data.name;
+                    document.querySelector('#hover-info .element-desc').textContent = data.desc;
+                }
+            } else if (hoveredMesh) {
+                hoveredMesh = null;
+                document.querySelector('#hover-info .element-type').textContent = 'Hover over an element';
+                document.querySelector('#hover-info .element-type').style.color = '#888';
+                document.querySelector('#hover-info .element-name').textContent = '—';
+                document.querySelector('#hover-info .element-desc').textContent = 'Interactive spatial analysis via Kevin Lynch\'s framework';
+            }
+        }
+
+        // ============================================================
+        // ANIMATION LOOP
+        // ============================================================
+        let time = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+
+            controls.update();
+            updateHoverInfo();
+
+            // Gentle rotation of landmarks
+            lynchGroups.landmarks.children.forEach((mesh, i) => {
+                mesh.rotation.y = time + i * 0.5;
+            });
+
+            // Pulse nodes
+            lynchGroups.nodes.children.forEach((mesh, i) => {
+                const scale = 1 + Math.sin(time * 2 + i) * 0.1;
+                mesh.scale.set(scale, scale, scale);
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // ============================================================
+        // RESIZE HANDLER
+        // ============================================================
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+    <button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

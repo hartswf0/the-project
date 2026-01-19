@@ -1,0 +1,80 @@
+title: "shield-comprehensive: Comprehensive Simulation"
+description: "Full Shield simulation combining Lynch elements, vignette data from ma.md, 5-ring navigation, toggle controls, cinematic camera. 45+ elements across 5 rings."
+location: "5-ring structure with 45+ elements"
+source: "shield-comprehensive.html"
+
+entities:
+  - id: "e_ring0_elements"
+    type: "ring"
+    name: "Ring 0: Cosmos"
+    element_count: 5
+    elements: ["Sun", "Moon", "Bear", "Pleiades", "Orion"]
+    
+  - id: "e_ring1_elements"
+    type: "ring"
+    name: "Ring 1: Two Cities"
+    element_count: 18
+    elements: ["Peace walls", "Agora", "Talents", "Wedding", "Torches", "War walls", "Ares", "Athena", "Ambush", "River trap"]
+    
+  - id: "e_ring2_elements"
+    type: "ring"
+    name: "Ring 2: Agriculture"
+    element_count: 15
+    elements: ["Furrows", "Plowmen", "THAUMA", "Reapers", "King", "Kyanos ditch", "Tin fence", "Boy", "Lions", "Bull", "Dogs"]
+    
+  - id: "e_ring3_elements"
+    type: "ring"
+    name: "Ring 3: Dance"
+    element_count: 5
+    elements: ["Dance floor", "Dancers", "Tumblers", "Crowd ring"]
+    
+  - id: "e_ring4_elements"
+    type: "ring"
+    name: "Ring 4: Oceanus"
+    element_count: 3
+    elements: ["Oceanus river", "Triple rim", "Bear exemption zone"]
+    
+  - id: "e_cinematic_camera"
+    type: "mechanism"
+    name: "Cinematic Camera"
+    modes: ["orbit", "flythrough", "ring-focus"]
+    
+  - id: "e_toggle_controls"
+    type: "ui_component"
+    name: "Toggle Controls"
+    toggles: ["Lynch elements", "Labels", "Animations"]
+
+goals:
+  - id: "g_element_completeness"
+    name: "Show 45+ elements from source docs"
+    status: "ACHIEVED"
+    
+  - id: "g_ring_navigation"
+    name: "5-ring navigation system"
+    status: "ACHIEVED"
+    
+  - id: "g_cinematic_mode"
+    name: "Cinematic camera flythrough"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_poem_text"
+    name: "No Homeric line display"
+
+shifts:
+  - id: "s_ring_navigate"
+    name: "User clicks ring button, camera focuses on that ring"
+    
+  - id: "s_element_toggle"
+    name: "Toggle visibility of element categories"
+
+relations:
+  - "[contains] e_ring1_elements -> 18_lynch_items"
+  - "[controls] e_cinematic_camera -> view"
+
+canon_compliance:
+  element_count: 45+
+  ring_nav: true
+  cinematic: true
+  toggles: true
+  poem_text: false

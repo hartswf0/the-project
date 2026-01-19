@@ -1,0 +1,68 @@
+title: "a-03: FBM Terrain Shield"
+description: "Three.js Shield visualization with FBM noise terrain generation, biome coloring (water→sand→grass→forest→rock→snow), and city clusters as dots."
+location: "Cosmos → Earth → Ocean zones"
+source: "a-03.html"
+
+entities:
+  - id: "e_ocean_zone"
+    type: "district"
+    name: "Ocean Zone"
+    shader_var: "vLandMask"
+    color: "deep_blue → shallow_blue"
+    
+  - id: "e_earth_zone"
+    type: "district"
+    name: "Earth Zone (Habitable Lands)"
+    shader_var: "vLandMask"
+    biomes: ["sand", "grass", "forest", "rock", "snow"]
+    
+  - id: "e_cosmos_zone"
+    type: "district"
+    name: "Cosmos Zone"
+    location: "center"
+    
+  - id: "e_city_clusters"
+    type: "node"
+    name: "City Clusters"
+    representation: "dots within landmass"
+
+goals:
+  - id: "g_terrain_realism"
+    name: "Generate realistic terrain via FBM noise"
+    owner: "vertex_shader"
+    
+  - id: "g_biome_mapping"
+    name: "Color terrain by elevation-based biome zones"
+    owner: "fragment_shader"
+
+obstacles:
+  - id: "o_no_ring_structure"
+    name: "Missing concentric ring layout"
+    note: "Uses zone-based rather than ring-based structure"
+    
+  - id: "o_no_narrative_layers"
+    name: "No vNarrativeLayer varying"
+    note: "Cities are generic dots, not differentiated"
+
+shifts:
+  - id: "s_elevation_color"
+    name: "Elevation determines biome color"
+    mechanism: "Fragment shader samples height, maps to biome palette"
+
+relations:
+  - "[contains] e_earth_zone -> e_city_clusters"
+  - "[surrounds] e_ocean_zone -> e_earth_zone"
+
+timeline:
+  - id: "t_render"
+    scenes:
+      - id: "sc_terrain"
+        description: "FBM noise generates continent shapes"
+      - id: "sc_biome"
+        description: "Elevation mapped to biome colors"
+
+missing_from_canon:
+  - "5-ring structure"
+  - "Specific Lynch elements"
+  - "THAUMA effect"
+  - "Narrative layer encoding"

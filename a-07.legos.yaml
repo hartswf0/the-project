@@ -1,0 +1,22 @@
+title: "a-07: Ring Structure Variant"
+description: "Three.js Shield with ring-based structure, iterating toward a-08's detail masking approach."
+location: "5-ring structure"
+source: "a-07.html"
+
+entities:
+  - id: "e_rings"
+    type: "structure"
+    name: "5 Concentric Rings"
+
+goals:
+  - id: "g_rings"
+    name: "Implement ring structure"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_limited_detail"
+    name: "Less detail than a-08"
+
+canon_compliance:
+  rings: true
+  detail_mask: false

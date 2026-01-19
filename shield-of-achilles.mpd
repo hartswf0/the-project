@@ -1,0 +1,272 @@
+0 FILE shield-of-achilles.mpd
+0 Name: Shield of Achilles
+0 Author: Hephaestus (via LEGOS-GPT)
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  SHIELD OF ACHILLES - CANONICAL MPD REPRESENTATION
+0 //  Source: Iliad XVIII.478-608 | shield-legos.yaml
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: Forge of Hephaestus → Field at Troy
+0   Entities: Sun, Moon, Bear, Agora, Ares, Thauma, Vineyard, Dance, Oceanus
+0   Goals: Protect Achilles, Encode Cosmos, Simulate Life
+0   Obstacles: Static medium, Acoustic silence, Penetration
+0   Shifts: Gold→Black (THAUMA), Shock reflection, Acoustic generation
+0 //
+0 // COORDINATE SYSTEM (LDU):
+0 //   Shield diameter: 240 LDU (≈1.2m at 1:40 scale)
+0 //   Ring 0 (Cosmos): 0-30 LDU radius (central boss)
+0 //   Ring 1 (Cities): 30-75 LDU radius
+0 //   Ring 2 (Agriculture): 75-120 LDU radius  
+0 //   Ring 3 (Dance): 120-150 LDU radius
+0 //   Ring 4 (Oceanus): 150-180 LDU radius
+0 //   Vertical: Y=0 (top surface), Y=-24 per layer
+0 //
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 01: 5-FOLD LAMINATE SUBSTRATE
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // Layer 1: High-Tin Bronze (Strike Face) - Color 71 (LtGray)
+0 // Z-Impedance: 41.4 MRayl | Role: Disruptor
+1 71    0   0   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 // NOTE: 3960.dat = Round 4x4 Dish - representing shield base
+
+0 STEP
+0 // Layer 2: Pure Tin (Damping) - Color 7 (Gray)
+0 // Z-Impedance: 18.3 MRayl | Role: Absorber
+1 7     0  -8   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 STEP
+0 // Layer 3: GOLD-COPPER CORE (Center of Gravity) - Color 334 (Gold Chrome)
+0 // Z-Impedance: 62.5 MRayl | Role: Arrestor | CoG: 2.05mm from inner
+0 // NOTE: This is the CENTER OF GRAVITY - physical, acoustic, narrative
+1 334   0 -16   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 STEP
+0 // Layer 4: Pure Tin (Secondary Damping) - Color 7 (Gray)
+1 7     0 -24   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 STEP
+0 // Layer 5: Tough Bronze (Backing) - Color 28 (Dk Tan)
+0 // Role: Structural foundation
+1 28    0 -32   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 02: RING 0 - COSMIC BOSS (Central Dome)
+0 //  Lines 483-489: Earth, Sky, Sea, Sun, Moon, Constellations
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // Central Boss Dome - Raised via repoussé
+1 334   0  12   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+0 // NOTE: 3958.dat = Round 4x4 with Hole - boss center
+
+0 STEP
+0 // e_sun: Helios (Electrum) - Eastern quadrant
+0 // Line 484: ἠέλιόν τ' ἀκάμαντα (unwearied Sun)
+1 335  20  14  -5    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // NOTE: 3024.dat = Plate 1x1 (gold stud representing Sun)
+
+0 STEP  
+0 // e_moon: Selene (Silver) - Western quadrant
+0 // Line 484: σελήνην τε πλήθουσαν (Moon at full)
+1 80  -20  14  -5    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // NOTE: Color 80 = Metallic Silver
+
+0 STEP
+0 // e_bear: Ursa Major - NORTH LOCK
+0 // Line 487: Ἄρκτον θ', ἣν καὶ Ἄμαξαν (Bear/Wain)
+0 // CRITICAL: Never bathes in Oceanus - cosmic orientation anchor
+1 15    0  16  25    1 0 0  0 1 0  0 0 1   parts/2412.dat
+0 // NOTE: 2412.dat = Tile 1x2 Grille (7 stars pattern)
+0 // NORTH_LOCK: This entity anchors all cosmic navigation
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 03: RING 1A - CITY AT PEACE
+0 //  Lines 490-508: Weddings, Agora, Law Court
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // City walls - Peace section (Gold)
+1 334  45   4  45    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 334  45   4  25    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 // NOTE: 3004.dat = Brick 1x2
+
+0 STEP
+0 // e_agora: Sacred Circle with 12 Elders
+0 // Line 504: οἱ δὲ γέροντες ἥατ' ἐπὶ ξεστοῖσι λίθοις (Elders on polished stones)
+1 1    55   4  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // NOTE: 4073.dat = Plate 1x1 Round (polished stone seat)
+0 // 12 elders in sacred circle - hieros kyklos
+
+0 STEP
+0 // Two Gold Talents (LANDMARK)
+0 // Line 507: κεῖτο δ' ἄρ' ἐν μέσσοισι δύω χρυσοῖο τάλαντα
+1 334  50   6  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 334  52   6  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // LANDMARK: Prize for straightest judgment
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 04: RING 1B - CITY AT WAR
+0 //  Lines 509-540: Siege, Ambush, Ares & Athena
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // City walls - War section (High-Tin Bronze)
+1 71  -45   4  45    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 71  -45   4  25    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 71  -45   8  45    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 // Higher walls for besieged city
+
+0 STEP
+0 // e_ares: Ares & Athena - MEIZONES (1.5x mortal scale)
+0 // Line 516: ἦρχε δ' ἄρα σφιν Ἄρης καὶ Παλλὰς Ἀθήνη
+0 // CRITICAL: Divine figures at 8mm gold - scale rupture
+1 334 -55  12  35    1 0 0  0 1 0  0 0 1   parts/3626.dat
+0 // NOTE: 3626.dat = Minifig Head - representing divine presence
+0 // MEIZONES: 1.5x scale indicates divine status
+
+0 STEP
+0 // e_ambush: River Ambush - ACOUSTIC FAILURE
+0 // Line 525: τερπόμενοι σύριγξι· δόλον δ' οὔ τι προνόησαν
+0 // CRITICAL: Pipes mask danger - sensory treachery
+1 272 -55   4  55    1 0 0  0 1 0  0 0 1   parts/30374.dat
+0 // NOTE: 30374.dat = Bar 4L (represents river/ambush path)
+0 // ACOUSTIC_FAILURE: Pipes conceal approaching doom
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 05: RING 2A - PLOWING (THAUMA)
+0 //  Lines 541-549: Black Earth Miracle
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // e_thauma: Gold appearing as Black Earth
+0 // Line 548: ἡ δὲ μελαίνετ' ὄπισθεν (It darkened behind)
+0 // Line 549: χρυσείη περ ἐοῦσα· τὸ δὴ περὶ θαῦμα τέτυκτο
+0 // CRITICAL: "Though it was gold—a great wonder"
+0 // MECHANISM: Au-Cu SMA strips with thermal actuation
+1 0    85   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 334  90   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 0    95   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 334 100   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // NOTE: Color 0 = Black (niello substrate), 334 = Gold
+0 // Pattern shows bi-metallic thermal actuation effect
+0 // THAUMA: Narrative center of the entire shield
+
+0 STEP
+0 // 12 Furrows (PATH)
+1 28   75   2  20    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 28   80   2  25    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 28   85   2  30    1 0 0  0 1 0  0 0 1   parts/30374.dat
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 06: RING 2B - VINEYARD
+0 //  Lines 561-572: Kyanos Ditch, Tin Fence, Single Path
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // e_vineyard: Kyanos Ditch (EDGE)
+0 // Line 564: ἀμφὶ δὲ κυανέην κάπετον (dark-blue ditch)
+0 // MECHANISM: Ceramic strike-face, ablative armor
+1 272  95   2  80    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 // NOTE: Color 272 = Dark Blue (Kyanos)
+
+0 STEP
+0 // Tin Fence (EDGE)
+1 80  100   4  80    1 0 0  0 1 0  0 0 1   parts/30055.dat
+0 // NOTE: 30055.dat = Fence (tin protective barrier)
+
+0 STEP
+0 // Single Path - ACCESS CONTROL
+0 // Line 566: μία δ' οἴη ἀταρπιτὸς ἦεν (One single path)
+1 15   90   2  90    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // NOTE: ONE entry point - maximum access control
+
+0 STEP
+0 // Boy with Lyre - Linos-song (NODE)
+0 // Line 570: λίνον δ' ὑπὸ καλὸν ἄειδε (Sang Linos-song)
+1 14   95   4  85    1 0 0  0 1 0  0 0 1   parts/3626.dat
+0 // NOTE: Lament - memento mori at vineyard center
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 07: RING 2C - PASTORAL (Violence & Failure)
+0 //  Lines 573-589: Herds, Lions, Dogs
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // e_lions: Two Terrible Lions Attack (NODE)
+0 // Line 579: σμερδαλέω δὲ λέοντε δύ' (Two terrible lions)
+0 // VIOLENCE_NODE: Terror patina on bronze
+1 28  100   4 -60    1 0 0  0 1 0  0 0 1   parts/80330.dat
+1 28  105   4 -65    1 0 0  0 1 0  0 0 1   parts/80330.dat
+0 // NOTE: 80330.dat = Animal Cat Large (lion)
+
+0 STEP
+0 // e_dogs: Nine Dogs - FAILURE
+0 // Line 585: τοὺς δὲ κύνες μετεκίαθον (Dogs pursued)
+0 // CRITICAL: Dogs won't bite - behavioral breakdown
+1 28  110   4 -50    1 0 0  0 1 0  0 0 1   parts/92586.dat
+0 // NOTE: 92586.dat = Animal Dog (FAILURE zone)
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 08: RING 3 - DANCING FLOOR (Kinetic District)
+0 //  Lines 590-606: Daedalus Pattern, Tumblers
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // e_dance: Dancing Floor (DISTRICT)
+0 // Line 591: τῷ ἴκελον οἷόν ποτ' ἐνὶ Κνωσῷ (Like Knossos)
+0 // Parallel: Daedalus made for Ariadne
+1 15  130   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15  130   2  20    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15  130   2 -20    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // NOTE: Circular pattern - potter's wheel motion
+
+0 STEP
+0 // e_tumblers: Two Tumblers - CENTER VORTEX (NODE)
+0 // Line 604: δοιὼ δὲ κυβιστητῆρε (Two tumblers)
+0 // CRITICAL: Kinetic focus at dance center
+1 14  130   6  10    1 0 0  0 1 0  0 0 1   parts/3626.dat
+1 14  130   6 -10    1 0 0  0 1 0  0 0 1   parts/3626.dat
+0 // NOTE: κυβιστητῆρε leading the song
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  STEP 09: RING 4 - RIVER OCEANUS (Boundary)
+0 //  Lines 607-608: World Limit, Triple Rim
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 STEP
+0 // e_oceanus: River Oceanus - FINAL SEAL (EDGE)
+0 // Line 607: Ἐν δ' ἐτίθει ποταμοῖο μέγα σθένος Ὠκεανοῖο
+0 // CRITICAL: World boundary - nothing lies beyond
+0 // MECHANISM: Pattern-welded Damascus, wave-trap
+1 272 160   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 // NOTE: Oceanus at rim - absolute boundary
+
+0 STEP
+0 // Triple Rim (τρίπλακα μαρμαρέην)
+0 // Line 480: Threefold and glittering
+1 80  165   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+1 334 168   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+1 80  171   4   0    1 0 0  0 1 0  0 0 1   parts/30033.dat
+0 // NOTE: 30033.dat = Ring (Silver-Gold-Silver triple rim)
+
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //  LEGOS FRAMEWORK SUMMARY
+0 // ═══════════════════════════════════════════════════════════════════════════
+0 //
+0 //  CENTER OF GRAVITY CONVERGENCE:
+0 //    Physical:  Layer 3 (Gold) at Y=-16 LDU
+0 //    Acoustic:  Z=62.5 MRayl reflection wall
+0 //    Narrative: Lines 516-549 (MEIZONES → THAUMA)
+0 //    Lynch:     Ring 1 (39% of elements)
+0 //    Material:  Gold at 45% surface coverage
+0 //
+0 //  CRITICAL ENTITIES:
+0 //    e_bear   → NORTH_LOCK (never touches Oceanus)
+0 //    e_ares   → MEIZONES (divine scale rupture)
+0 //    e_thauma → Gold→Black miracle (narrative center)
+0 //    e_dogs   → FAILURE (behavioral breakdown)
+0 //
+0 //  SHIFTS:
+0 //    s_gold_to_black: Thermal actuation reveals niello
+0 //    s_shock_reflection: 55% energy reflected at Gold layer
+0 //    s_lenticular_reveal: Ambush visible at oblique angle
+0 //
+0 NOFILE

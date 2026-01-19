@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Operative Ekphrasis</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #020202;
+            font-family: 'Cinzel', serif;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        }
+
+        canvas {
+            display: block;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.1);
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        #ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #d4af37;
+            pointer-events: none;
+            max-width: 400px;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 1);
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            border-bottom: 1px solid #d4af37;
+            padding-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #e0e0e0;
+            margin-top: 10px;
+        }
+
+        .greek {
+            font-style: italic;
+            color: #a89f91;
+            font-family: 'Times New Roman', serif;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        #record-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: auto;
+            z-index: 10;
+            background: rgba(10, 10, 10, 0.85);
+            padding: 20px;
+            border: 1px solid #444;
+            backdrop-filter: blur(5px);
+            border-radius: 2px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-label {
+            color: #d4af37;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid #555;
+            color: #888;
+            padding: 8px 16px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            letter-spacing: 1.5px;
+        }
+
+        button:hover {
+            border-color: #d4af37;
+            color: #d4af37;
+            background: rgba(212, 175, 55, 0.05);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        button.active {
+            border-color: #d4af37;
+            background: #d4af37;
+            color: #000;
+            font-weight: bold;
+        }
+
+        button.recording {
+            background: #a30000;
+            border-color: #ff0000;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 0, 0, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
+            }
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #d4af37;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            display: none;
+            z-index: 20;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>    
+<style id="minimal-mode-button">
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+#gui-toggle:hover { opacity: 1; }
+/* Minimal class for body to flag state, but NO hiding rules here - JS handles it */
+body.minimal { }
+</style>
+<script id="minimal-mode-logic">
+(function() {
+    // 1. Detect Minimal Mode
+    const isMinimal = new URLSearchParams(window.location.search).get('minimal') === '1';
+    
+    // 2. Setup Toggle Function
+    window.toggleGUI = function() {
+        const body = document.body;
+        body.classList.toggle('minimal');
+        
+        // Update Button Text
+        const btn = document.getElementById('gui-toggle');
+        if (btn) btn.textContent = body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+        
+        // Robust Hiding Logic
+        const isHidden = body.classList.contains('minimal');
+        const children = document.body.children;
+        
+        for (let i = 0; i < children.length; i++) {
+            const child = children[i];
+            
+            // SKIP: The Toggle Button itself
+            if (child.id === 'gui-toggle') continue;
+            
+            // SKIP: The Canvas Container (by ID or if it contains canvas)
+            // Also check specific IDs known in this project
+            if (child.id === 'canvas-container' || 
+                child.id === 'canvas-panel' || 
+                child.id === 'container' || 
+                child.tagName === 'CANVAS' ||
+                child.querySelector('canvas')) {
+                
+                // Ensure it's visible if we are in minimal mode (fix any CSS side effects)
+                if (isHidden) {
+                    if (child.style.display === 'none') child.style.display = '';
+                    child.style.visibility = 'visible';
+                }
+                continue;
+            }
+            
+            // SKIP: Script/Style/Link tags to prevent breaking page logic
+            if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE' || child.tagName === 'LINK') continue;
+            
+            // HIDE/SHOW Everything Else
+            if (isHidden) {
+                // Store original display to restore later, if not already stored
+                if (!child.dataset.originalDisplay && child.style.display !== 'none') {
+                     child.dataset.originalDisplay = child.style.display;
+                }
+                child.style.display = 'none';
+            } else {
+                // Restore
+                child.style.display = child.dataset.originalDisplay || '';
+                // If clearing it results in none (from stylesheet) but it should be visible, clean deeper? 
+                // Usually removing inline 'none' is enough to let stylesheet take over.
+            }
+        }
+    };
+
+    // 3. Initialize
+    if (isMinimal) {
+        // Wait for DOM
+        const init = () => {
+            document.body.classList.add('minimal');
+            // Run toggle immediately to hide things
+            window.toggleGUI(); 
+            // Correct the toggle logic: toggleGUI filps the class, so if we add it first, toggle removes it.
+            // Actually implementation above says: classList.toggle('minimal').
+            // So if we start with minimal, toggleGUI will remove it.
+            // Let's adjust: We want to SET state, not toggle.
+            
+            // RE-IMPLEMENTATION for init:
+            const body = document.body;
+            // Ensure class is there
+            if (!body.classList.contains('minimal')) body.classList.add('minimal');
+            
+            const btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+
+            // Run the hiding loop directly
+            const children = document.body.children;
+            for (let i = 0; i < children.length; i++) {
+                const child = children[i];
+                if (child.id === 'gui-toggle') continue;
+                if (child.id === 'canvas-container' || child.id === 'canvas-panel' || child.id === 'container' || child.tagName === 'CANVAS' || child.querySelector('canvas')) {
+                    if (child.style.display === 'none') child.style.display = '';
+                    child.style.visibility = 'visible';
+                    continue;
+                }
+                if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE' || child.tagName === 'LINK') continue;
+                
+                if (!child.dataset.originalDisplay && child.style.display !== 'none') {
+                     child.dataset.originalDisplay = child.style.display;
+                }
+                child.style.display = 'none';
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    }
+    
+    // 4. Keyboard Shortcut
+    document.addEventListener('keydown', e => {
+        if (e.key === 'h' || e.key === 'H') window.toggleGUI();
+    });
+})();
+</script>
+</head>
+
+<body>
+
+    <div id="ui-container">
+        <h1>The Living Shield</h1>
+        <span class="greek">"Ἐν μὲν γαῖαν ἔτευξ᾽, ἐν δ᾽ οὐρανόν..."</span>
+        <p>Operative Ekphrasis: Cosmos, Cities, Fields, and Oceanus.<br>A world forged in bronze, from the center to the
+            rim.</p>
+    </div>
+
+    <div id="record-panel">
+        <div class="panel-label">Cinema Tools</div>
+        <button onclick="setRatio(1.777, '16:9')">16:9 Cinema</button>
+        <button onclick="setRatio(0.5625, '9:16')">9:16 Vertical</button>
+        <button onclick="setRatio(1, '1:1')">1:1 Square</button>
+        <button onclick="setRatio(null, 'Full')">Full Viewport</button>
+        <div style="height:10px"></div>
+        <button id="btn-record">Start Capture</button>
+    </div>
+
+    <div id="controls">
+        <button id="btn-fly">Cinematic Fly-Through</button>
+        <button id="btn-orbit">Free Camera</button>
+    </div>
+
+    <div id="canvas-container"></div>
+    <div id="loading">Forging World...</div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            cameraStart: { x: 0, y: 35, z: 25 },
+            cameraEnd: { x: 0, y: 1.5, z: 8 },
+            flyDuration: 22000,
+        };
+
+        // --- SCENE SETUP ---
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x050302, 0.012);
+
+        const initialAspect = window.innerWidth / window.innerHeight;
+        const camera = new THREE.PerspectiveCamera(40, initialAspect, 0.1, 1000);
+        camera.position.set(CONFIG.cameraStart.x, CONFIG.cameraStart.y, CONFIG.cameraStart.z);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            preserveDrawingBuffer: true,
+            powerPreference: "high-performance"
+        });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2.05;
+        controls.minDistance = 3;
+        controls.maxDistance = 60;
+
+        // --- CINEMATIC LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0x1a1a1a, 1.2);
+        scene.add(ambientLight);
+
+        const forgeLight = new THREE.PointLight(0xffaa33, 2.5, 100);
+        forgeLight.position.set(20, 25, 15);
+        forgeLight.castShadow = true;
+        scene.add(forgeLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffddaa, 1.0);
+        sunLight.position.set(5, 10, 5);
+        scene.add(sunLight);
+
+        const rimLight = new THREE.DirectionalLight(0x4455ff, 1.0);
+        rimLight.position.set(-10, 5, -10);
+        scene.add(rimLight);
+
+        // --- SHADERS ---
+
+        // Vertex Shader: Narrative Topography
+        const vertexShader = `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vElevation;
+        varying vec3 vPosition;
+        varying vec3 vViewPosition;
+        varying float vDist; 
+        varying float vAngle; 
+        varying float vDetailMask; // Passed to frag for coloring specific features
+
+        // 3D Simplex Noise
+        vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+        vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+        float snoise(vec3 v) { 
+            const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+            const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+            vec3 i  = floor(v + dot(v, C.yyy) );
+            vec3 x0 = v - i + dot(i, C.xxx) ;
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min( g.xyz, l.zxy );
+            vec3 i2 = max( g.xyz, l.zxy );
+            vec3 x1 = x0 - i1 + C.xxx;
+            vec3 x2 = x0 - i2 + C.yyy; 
+            vec3 x3 = x0 - D.yyy;      
+            i = mod289(i); 
+            vec4 p = permute( permute( permute( 
+                        i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+                    + i.y + vec4(0.0, i1.y, i2.y, 1.0 )) 
+                    + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+            float n_ = 0.142857142857; 
+            vec3  ns = n_ * D.wyz - D.xzx;
+            vec4 j = p - 49.0 * floor(p * ns.z * ns.z); 
+            vec4 x_ = floor(j * ns.z);
+            vec4 y_ = floor(j - 7.0 * x_ );    
+            vec4 x = x_ *ns.x + ns.yyyy;
+            vec4 y = y_ *ns.x + ns.yyyy;
+            vec4 h = 1.0 - abs(x) - abs(y);
+            vec4 b0 = vec4( x.xy, y.xy );
+            vec4 b1 = vec4( x.zw, y.zw );
+            vec4 s0 = floor(b0)*2.0 + 1.0;
+            vec4 s1 = floor(b1)*2.0 + 1.0;
+            vec4 sh = -step(h, vec4(0.0));
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+            vec3 p0 = vec3(a0.xy,h.x);
+            vec3 p1 = vec3(a0.zw,h.y);
+            vec3 p2 = vec3(a1.xy,h.z);
+            vec3 p3 = vec3(a1.zw,h.w);
+            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+            p0 *= norm.x;
+            p1 *= norm.y;
+            p2 *= norm.z;
+            p3 *= norm.w;
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), 
+                                        dot(p2,x2), dot(p3,x3) ) );
+        }
+
+        // FBM for general terrain
+        float fbm(vec3 p) {
+            float value = 0.0;
+            float amplitude = 0.5;
+            float frequency = 0.5; 
+            for (int i = 0; i < 6; i++) {
+                float n = snoise(p * frequency);
+                value += amplitude * n;
+                frequency *= 2.0; 
+                amplitude *= 0.4; 
+            }
+            return value;
+        }
+
+        // --- GREEBLE FUNCTIONS ---
+
+        // Blocks for cities: Creates terraced, blocky structures
+        float cityBlocks(vec2 p) {
+            vec2 grid = floor(p * 20.0);
+            vec2 sub = fract(p * 20.0);
+            float h = snoise(vec3(grid, 1.0));
+            
+            // Create gaps for streets
+            float mask = step(0.1, sub.x) * step(0.1, sub.y) * step(sub.x, 0.9) * step(sub.y, 0.9);
+            
+            return h * mask * step(0.0, h); 
+        }
+
+        // Furrows for fields: Parallel lines
+        float furrows(vec2 p, float angle) {
+            float s = sin(angle);
+            float c = cos(angle);
+            vec2 rot = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+            return sin(rot.x * 60.0) * 0.02; 
+        }
+
+        void main() {
+            vUv = uv;
+            vec3 pos = position;
+            vec2 centeredUv = uv - 0.5;
+            float dist = length(centeredUv) * 2.0;
+            float angle = atan(centeredUv.y, centeredUv.x);
+
+            float elevation = 0.0;
+            vDetailMask = 0.0;
+
+            // --- THEMATIC RINGS ---
+            
+            // 1. RIM: OCEANUS (dist > 0.85)
+            if (dist > 0.85) {
+                // Large swelling waves
+                float wave = sin(dist * 40.0 - uTime * 1.5) * 0.08;
+                float chop = snoise(vec3(pos.xy * 8.0, uTime)) * 0.04;
+                elevation += wave + chop;
+            }
+            
+            // 2. OUTER RING: PASTORAL (0.65 < dist < 0.85)
+            else if (dist > 0.65) {
+                // Rolling hills
+                float terrain = fbm(vec3(pos.xy * 1.2, 0.0));
+                elevation += smoothstep(-0.2, 0.8, terrain) * 0.35;
+                
+                // Texture: Rough pasture
+                elevation += snoise(vec3(pos.xy * 30.0, 0.0)) * 0.01;
+            }
+            
+            // 3. MIDDLE RING: AGRICULTURE (0.45 < dist < 0.65)
+            else if (dist > 0.45) {
+                // Flat plains base
+                elevation += 0.1; 
+                
+                // "Mosaic" of fields
+                vec2 fieldGrid = floor(pos.xy * 3.0);
+                float fieldType = snoise(vec3(fieldGrid, 0.0));
+                
+                // Add direction furrows
+                elevation += furrows(pos.xy, fieldType * 3.14);
+            }
+            
+            // 4. INNER RING: TWO CITIES (0.25 < dist < 0.45)
+            else if (dist > 0.25) {
+                // Raise the city foundation
+                elevation += 0.15;
+                
+                // Generate blocks
+                float blocks = cityBlocks(pos.xy);
+                
+                // PEACE (Angle > 0): Orderly, tall towers
+                if (angle > 0.0) {
+                    elevation += blocks * 0.25;
+                    vDetailMask = 1.0; // Mark for white stone
+                } 
+                // WAR (Angle < 0): Chaotic, lower, jagged
+                else {
+                    float chaos = snoise(vec3(pos.xy * 10.0, 1.0));
+                    elevation += blocks * 0.15 + chaos * 0.05;
+                    vDetailMask = 2.0; // Mark for dark bronze
+                }
+            }
+            
+            // 5. CENTER: COSMOS (dist < 0.25)
+            else {
+                // Smooth dome
+                elevation += 0.2 + snoise(vec3(pos.xy * 3.0, uTime * 0.05)) * 0.05;
+            }
+
+            // Smooth edge transition
+            float edgeMask = smoothstep(1.0, 0.95, dist);
+            elevation *= edgeMask;
+
+            pos.z += elevation;
+            vElevation = elevation;
+            vDist = dist;
+            vAngle = angle;
+            vPosition = pos;
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            vViewPosition = -mvPosition.xyz;
+            gl_Position = projectionMatrix * mvPosition;
+        }
+    `;
+
+        // Fragment Shader: Explicit Materiality & Patterns
+        const fragmentShader = `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying float vElevation;
+        varying float vDist;
+        varying float vAngle;
+        varying float vDetailMask;
+        varying vec3 vPosition;
+        varying vec3 vViewPosition;
+
+        // Noise functions
+        vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+        vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+        vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+        float snoise(vec3 v) { 
+            const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+            const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+            vec3 i  = floor(v + dot(v, C.yyy) );
+            vec3 x0 = v - i + dot(i, C.xxx) ;
+            vec3 g = step(x0.yzx, x0.xyz);
+            vec3 l = 1.0 - g;
+            vec3 i1 = min( g.xyz, l.zxy );
+            vec3 i2 = max( g.xyz, l.zxy );
+            vec3 x1 = x0 - i1 + C.xxx;
+            vec3 x2 = x0 - i2 + C.yyy; 
+            vec3 x3 = x0 - D.yyy;      
+            i = mod289(i); 
+            vec4 p = permute( permute( permute( 
+                        i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+                    + i.y + vec4(0.0, i1.y, i2.y, 1.0 )) 
+                    + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+            float n_ = 0.142857142857; 
+            vec3  ns = n_ * D.wyz - D.xzx;
+            vec4 j = p - 49.0 * floor(p * ns.z * ns.z); 
+            vec4 x_ = floor(j * ns.z);
+            vec4 y_ = floor(j - 7.0 * x_ );    
+            vec4 x = x_ *ns.x + ns.yyyy;
+            vec4 y = y_ *ns.x + ns.yyyy;
+            vec4 h = 1.0 - abs(x) - abs(y);
+            vec4 b0 = vec4( x.xy, y.xy );
+            vec4 b1 = vec4( x.zw, y.zw );
+            vec4 s0 = floor(b0)*2.0 + 1.0;
+            vec4 s1 = floor(b1)*2.0 + 1.0;
+            vec4 sh = -step(h, vec4(0.0));
+            vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+            vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+            vec3 p0 = vec3(a0.xy,h.x);
+            vec3 p1 = vec3(a0.zw,h.y);
+            vec3 p2 = vec3(a1.xy,h.z);
+            vec3 p3 = vec3(a1.zw,h.w);
+            vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+            p0 *= norm.x;
+            p1 *= norm.y;
+            p2 *= norm.z;
+            p3 *= norm.w;
+            vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+            m = m * m;
+            return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), 
+                                        dot(p2,x2), dot(p3,x3) ) );
+        }
+
+        // --- GREEBLE GENERATORS ---
+
+        // Grid pattern for windows/bricks
+        float gridTexture(vec2 p, float scale) {
+            vec2 grid = fract(p * scale);
+            return step(0.1, grid.x) * step(0.1, grid.y);
+        }
+
+        // Speckle pattern for people/troops
+        float crowdSpeckles(vec2 p, float density) {
+            float n = snoise(vec3(p * 200.0, uTime * 5.0)); // Fast moving high freq noise
+            return step(1.0 - density, n);
+        }
+
+        void main() {
+            // --- PALETTE (Metals & Elements) ---
+            vec3 cBronze = vec3(0.45, 0.25, 0.1); 
+            vec3 cGold = vec3(1.2, 0.9, 0.3);      
+            vec3 cSilver = vec3(0.9, 0.95, 1.0);
+            vec3 cTin = vec3(0.6, 0.65, 0.7);
+            vec3 cLapis = vec3(0.02, 0.05, 0.35);  
+            vec3 cField = vec3(0.5, 0.4, 0.1); // Plowed earth
+            vec3 cBlood = vec3(0.3, 0.0, 0.0);
+
+            vec3 albedo = vec3(0.0);
+            float metalness = 0.0;
+            float roughness = 0.8;
+            
+            // --- NORMALS ---
+            vec3 fdx = dFdx(vPosition);
+            vec3 fdy = dFdy(vPosition);
+            vec3 normal = normalize(cross(fdx, fdy));
+
+            // --- ZONE LOGIC ---
+
+            // 1. RIM: OCEANUS
+            if (vDist > 0.85) {
+                albedo = mix(cTin, cLapis, 0.5); // Tin/Enamel river
+                metalness = 0.9;
+                roughness = 0.1;
+                // Add flow lines to normal
+                float flow = snoise(vec3(vPosition.xy * 20.0, uTime));
+                normal.z += flow * 0.1;
+                normal = normalize(normal);
+            }
+            // 2. OUTER: PASTORAL / DANCE
+            else if (vDist > 0.65) {
+                albedo = mix(cBronze, cGold, 0.3); // Pasture
+                // Add "Herds" - static high contrast specks
+                float herds = step(0.7, snoise(vec3(vPosition.xy * 100.0, 0.0)));
+                if (herds > 0.5) albedo = cSilver; // Sheep
+                metalness = 0.4;
+            }
+            // 3. MIDDLE: AGRICULTURE
+            else if (vDist > 0.45) {
+                // Checkers for fields
+                vec2 fieldGrid = floor(vPosition.xy * 3.0);
+                float type = snoise(vec3(fieldGrid, 0.0));
+                
+                if (type > 0.0) {
+                    // Plowed Field
+                    albedo = cField;
+                    // Add furrow lines to albedo
+                    float lines = sin(vPosition.x * 100.0 + vPosition.y * 100.0);
+                    albedo *= (0.8 + lines * 0.2);
+                    metalness = 0.1;
+                } else {
+                    // Vineyard
+                    albedo = cGold; // Golden poles
+                    // Add "grape" clusters
+                    float dots = gridTexture(vPosition.xy, 60.0);
+                    if (dots < 0.5) albedo = vec3(0.1, 0.0, 0.1); // Dark grapes
+                    metalness = 0.6;
+                }
+            }
+            // 4. INNER: TWO CITIES
+            else if (vDist > 0.25) {
+                // vDetailMask: 1.0 = Peace (Buildings), 2.0 = War (Buildings)
+                
+                if (vDetailMask > 0.5) {
+                    // Buildings
+                    float windows = gridTexture(vPosition.xy, 50.0);
+                    
+                    if (vAngle > 0.0) {
+                        // Peace City: Silver & Gold
+                        albedo = mix(cSilver, cGold, 0.5);
+                        if (windows < 0.5) albedo *= 0.5; // Window shadows
+                        
+                        // Crowds: Wedding procession? (Sparkles)
+                        float people = crowdSpeckles(vPosition.xy, 0.05);
+                        if (people > 0.5) albedo = vec3(1.0, 1.0, 0.8); // Torches
+                    } else {
+                        // War City: Dark Bronze
+                        albedo = cBronze * 0.5;
+                        if (windows < 0.5) albedo *= 0.2; 
+                        
+                        // Chaos/Blood stains
+                        float noise = snoise(vec3(vPosition.xy * 10.0, 0.0));
+                        if (noise > 0.6) albedo = mix(albedo, cBlood, 0.5);
+                    }
+                    metalness = 0.7;
+                    roughness = 0.4;
+                } else {
+                    // Streets / Ground
+                    albedo = cBronze;
+                    metalness = 0.3;
+                }
+            }
+            // 5. CENTER: COSMOS
+            else {
+                albedo = cLapis;
+                metalness = 0.5;
+                float stars = step(0.95, snoise(vec3(vPosition.xy * 150.0, uTime * 0.1)));
+                albedo += stars * cGold; // Gold stars
+            }
+
+            // --- LIGHTING ---
+            vec3 viewDir = normalize(vViewPosition);
+            vec3 lightDir = normalize(vec3(1.0, 1.0, 2.0)); 
+            
+            float diff = max(dot(normal, lightDir), 0.0);
+            float spec = pow(max(dot(reflect(-lightDir, normal), viewDir), 0.0), 32.0);
+            float rim = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
+
+            vec3 lighting = albedo * 0.2; // Ambient
+            lighting += albedo * diff * vec3(1.0, 0.9, 0.8); // Sun
+            lighting += vec3(spec) * metalness * vec3(1.0, 0.9, 0.6); // Specular
+            lighting += vec3(rim) * vec3(0.2, 0.4, 1.0) * metalness; // Rim
+
+            float alpha = 1.0 - smoothstep(0.96, 1.0, vDist);
+            if (alpha < 0.01) discard;
+
+            gl_FragColor = vec4(lighting, alpha);
+            gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(1.0/1.2)); 
+        }
+    `;
+
+        // --- SUN SHADERS (Volumetric) ---
+        const sunVertexShader = `
+        varying vec2 vUv;
+        varying vec3 vPosition;
+        varying vec3 vWorldPosition; 
+        varying vec3 vNormal;
+        void main() {
+            vUv = uv;
+            vPosition = position;
+            vNormal = normalize(normalMatrix * normal);
+            vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = worldPosition.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+    `;
+
+        const sunFragmentShader = `
+        uniform float uTime;
+        varying vec2 vUv;
+        varying vec3 vPosition;
+        varying vec3 vWorldPosition; 
+        varying vec3 vNormal;
+
+        // Simple Noise for Sun
+        float random(vec3 scale, float seed) {
+            return fract(sin(dot(gl_FragCoord.xyz + seed, scale)) * 43758.5453 + seed);
+        }
+
+        void main() {
+            // Simplified volumetric look
+            float intensity = 0.5 + 0.5 * sin(vPosition.y * 10.0 + uTime);
+            vec3 color = mix(vec3(1.0, 0.5, 0.0), vec3(1.0, 1.0, 0.0), intensity);
+            
+            vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+            float fresnel = pow(1.0 - dot(viewDir, vNormal), 2.0);
+            color += vec3(1.0, 0.8, 0.5) * fresnel;
+
+            gl_FragColor = vec4(color, 1.0);
+        }
+    `;
+
+        // --- MESH GENERATION ---
+        const geometry = new THREE.PlaneGeometry(30, 30, 600, 600); // High res
+        const material = new THREE.ShaderMaterial({
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader,
+            uniforms: {
+                uTime: { value: 0 }
+            },
+            side: THREE.DoubleSide,
+            transparent: true,
+            extensions: {
+                derivatives: true
+            }
+        });
+
+        const shieldMesh = new THREE.Mesh(geometry, material);
+        shieldMesh.rotation.x = -Math.PI / 2;
+        scene.add(shieldMesh);
+
+        // --- CELESTIAL BODIES ---
+        const celestialGroup = new THREE.Group();
+        scene.add(celestialGroup);
+
+        // Sun
+        const sunGeo = new THREE.SphereGeometry(1.2, 64, 64);
+        const sunShaderMat = new THREE.ShaderMaterial({
+            vertexShader: sunVertexShader,
+            fragmentShader: sunFragmentShader,
+            uniforms: { uTime: { value: 0 } },
+        });
+        const sun = new THREE.Mesh(sunGeo, sunShaderMat);
+
+        // Glow Sprite
+        const canvas = document.createElement('canvas');
+        canvas.width = 128; canvas.height = 128;
+        const context = canvas.getContext('2d');
+        const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gradient.addColorStop(0, 'rgba(255, 120, 0, 0.8)');
+        gradient.addColorStop(0.4, 'rgba(255, 80, 0, 0.3)');
+        gradient.addColorStop(1, 'rgba(0,0,0,0)');
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, 128, 128);
+        const glowTexture = new THREE.CanvasTexture(canvas);
+        const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTexture,
+            color: 0xffaa00,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        }));
+        sunGlow.scale.set(7, 7, 1);
+        sun.add(sunGlow);
+        celestialGroup.add(sun);
+
+        // Moon Texture
+        function createMoonTexture() {
+            const size = 512;
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#cccccc'; ctx.fillRect(0, 0, size, size);
+            for (let i = 0; i < 30; i++) {
+                const x = Math.random() * size, y = Math.random() * size, r = Math.random() * 20 + 5;
+                ctx.fillStyle = 'rgba(50,50,50,0.5)';
+                ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            }
+            return new THREE.CanvasTexture(c);
+        }
+        const moonTex = createMoonTexture();
+        const moonGeo = new THREE.SphereGeometry(0.8, 32, 32);
+        const moonMat = new THREE.MeshStandardMaterial({
+            map: moonTex, color: 0xeeeeff, roughness: 0.8, metalness: 0.2
+        });
+        const moon = new THREE.Mesh(moonGeo, moonMat);
+        celestialGroup.add(moon);
+
+        sun.position.set(5, 5, 0);
+        moon.position.set(-5, 5, 0);
+
+        // --- RECORDING & RESIZE ---
+        let currentAspectRatio = null;
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        window.setRatio = function (ratio, label) {
+            currentAspectRatio = ratio;
+            document.querySelectorAll('#record-panel button').forEach(b => b.classList.remove('active'));
+            Array.from(document.querySelectorAll('#record-panel button')).forEach(b => {
+                if (b.textContent.includes(label)) b.classList.add('active');
+            });
+            resizeRenderer();
+        };
+
+        function resizeRenderer() {
+            if (currentAspectRatio === null) {
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                camera.aspect = window.innerWidth / window.innerHeight;
+            } else {
+                const height = 1080;
+                const width = Math.round(height * currentAspectRatio);
+                renderer.setSize(width, height, false);
+                camera.aspect = width / height;
+            }
+            camera.updateProjectionMatrix();
+        }
+
+        const btnRecord = document.getElementById('btn-record');
+        btnRecord.addEventListener('click', () => {
+            isRecording ? stopRecording() : startRecording();
+        });
+
+        function startRecording() {
+            recordedChunks = [];
+            const stream = renderer.domElement.captureStream(60);
+            const options = { mimeType: 'video/webm;codecs=vp9' };
+            try { mediaRecorder = new MediaRecorder(stream, options); }
+            catch (e) { mediaRecorder = new MediaRecorder(stream); }
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none'; a.href = url; a.download = 'Achilles_Shield.webm';
+                document.body.appendChild(a); a.click();
+                window.URL.revokeObjectURL(url);
+                btnRecord.textContent = "Start Capture"; btnRecord.classList.remove('recording');
+            };
+            mediaRecorder.start();
+            isRecording = true;
+            btnRecord.textContent = "Stop Capture"; btnRecord.classList.add('recording');
+        }
+
+        function stopRecording() {
+            mediaRecorder.stop();
+            isRecording = false;
+        }
+
+        // --- ANIMATION LOOP ---
+        const clock = new THREE.Clock();
+        let isFlying = false;
+        let flyStartTime = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            material.uniforms.uTime.value = elapsedTime;
+            sunShaderMat.uniforms.uTime.value = elapsedTime;
+
+            celestialGroup.rotation.y = elapsedTime * 0.15;
+            sun.position.y = 5 + Math.sin(elapsedTime * 0.8) * 0.5;
+            moon.position.y = 5 + Math.cos(elapsedTime * 0.8) * 0.5;
+            shieldMesh.rotation.z = elapsedTime * 0.03;
+
+            if (isFlying) {
+                const progress = Math.min((Date.now() - flyStartTime) / CONFIG.flyDuration, 1.0);
+                const t = progress < 0.5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
+                const startVec = new THREE.Vector3(CONFIG.cameraStart.x, CONFIG.cameraStart.y, CONFIG.cameraStart.z);
+                const endVec = new THREE.Vector3(CONFIG.cameraEnd.x, CONFIG.cameraEnd.y, CONFIG.cameraEnd.z);
+                const currentPos = new THREE.Vector3().lerpVectors(startVec, endVec, t);
+
+                if (progress < 0.9) {
+                    const angle = t * Math.PI * 2;
+                    const radius = 10.0 * (1.0 - t);
+                    currentPos.x += Math.sin(angle) * radius;
+                    currentPos.z += Math.cos(angle) * radius;
+                }
+                camera.position.copy(currentPos);
+
+                const lookHorizon = new THREE.Vector3(0, 4, -20);
+                const lookCenter = new THREE.Vector3(0, 0, 0);
+                const currentLook = new THREE.Vector3().lerpVectors(lookCenter, lookHorizon, Math.pow(progress, 3));
+                camera.lookAt(currentLook);
+
+                if (progress >= 1.0) {
+                    isFlying = false;
+                    controls.target.copy(lookHorizon);
+                    controls.update();
+                }
+            } else {
+                controls.update();
+            }
+            renderer.render(scene, camera);
+        }
+
+        document.getElementById('btn-fly').addEventListener('click', () => {
+            isFlying = true; flyStartTime = Date.now(); controls.enabled = false;
+        });
+        document.getElementById('btn-orbit').addEventListener('click', () => {
+            isFlying = false; controls.enabled = true; camera.position.set(0, 30, 20); camera.lookAt(0, 0, 0);
+        });
+        window.addEventListener('resize', () => { if (currentAspectRatio === null) resizeRenderer(); });
+
+        animate();
+
+    </script>
+
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Operative Ekphrasis</title>
+    <style>
+        /* --- UI & LAYOUT STRUCTURE --- */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Cinzel', serif;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1a120b 0%, #000000 100%);
+        }
+
+        canvas {
+            display: block;
+            outline: none;
+        }
+
+        /* HUD Overlay */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            padding: 30px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        #title-block {
+            color: #d4af37;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+            max-width: 500px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #d4af37, #fcf6ba, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .verse {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+            color: #8c7e68;
+            margin-top: 5px;
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .annotation {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #ccc;
+            border-left: 2px solid #d4af37;
+            padding-left: 15px;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Control Panels */
+        #controls-right {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .control-group {
+            background: rgba(10, 10, 12, 0.9);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 4px;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+            min-width: 180px;
+        }
+
+        .label {
+            color: #888;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: block;
+            border-bottom: 1px solid #333;
+            padding-bottom: 4px;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid #444;
+            color: #aaa;
+            padding: 8px 12px;
+            width: 100%;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        button:hover {
+            border-color: #d4af37;
+            color: #d4af37;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        button.active {
+            background: #d4af37;
+            color: #000;
+            border-color: #d4af37;
+            font-weight: bold;
+        }
+
+        button.record-btn {
+            text-align: center;
+            border-color: #d4af37;
+            margin-top: 10px;
+        }
+
+        button.recording {
+            background: #800;
+            border-color: #f00;
+            color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(200, 0, 0, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(200, 0, 0, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(200, 0, 0, 0);
+            }
+        }
+
+        #loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease;
+        }
+
+        #loading-text {
+            color: #d4af37;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            animation: glow 2s infinite ease-in-out;
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+    <!-- Dependencies -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital@1&display=swap"
+        rel="stylesheet">
+    
+<style id="minimal-mode-button">
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+#gui-toggle:hover { opacity: 1; }
+/* Minimal class for body to flag state, but NO hiding rules here - JS handles it */
+body.minimal { }
+</style>
+<script id="minimal-mode-logic">
+(function() {
+    // 1. Detect Minimal Mode
+    const isMinimal = new URLSearchParams(window.location.search).get('minimal') === '1';
+    
+    // 2. Setup Toggle Function
+    window.toggleGUI = function() {
+        const body = document.body;
+        body.classList.toggle('minimal');
+        
+        // Update Button Text
+        const btn = document.getElementById('gui-toggle');
+        if (btn) btn.textContent = body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+        
+        // Robust Hiding Logic
+        const isHidden = body.classList.contains('minimal');
+        const children = document.body.children;
+        
+        for (let i = 0; i < children.length; i++) {
+            const child = children[i];
+            
+            // SKIP: The Toggle Button itself
+            if (child.id === 'gui-toggle') continue;
+            
+            // SKIP: The Canvas Container (by ID or if it contains canvas)
+            // Also check specific IDs known in this project
+            if (child.id === 'canvas-container' || 
+                child.id === 'canvas-panel' || 
+                child.id === 'container' || 
+                child.tagName === 'CANVAS' ||
+                child.querySelector('canvas')) {
+                
+                // Ensure it's visible if we are in minimal mode (fix any CSS side effects)
+                if (isHidden) {
+                    if (child.style.display === 'none') child.style.display = '';
+                    child.style.visibility = 'visible';
+                }
+                continue;
+            }
+            
+            // SKIP: Script/Style/Link tags to prevent breaking page logic
+            if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE' || child.tagName === 'LINK') continue;
+            
+            // HIDE/SHOW Everything Else
+            if (isHidden) {
+                // Store original display to restore later, if not already stored
+                if (!child.dataset.originalDisplay && child.style.display !== 'none') {
+                     child.dataset.originalDisplay = child.style.display;
+                }
+                child.style.display = 'none';
+            } else {
+                // Restore
+                child.style.display = child.dataset.originalDisplay || '';
+                // If clearing it results in none (from stylesheet) but it should be visible, clean deeper? 
+                // Usually removing inline 'none' is enough to let stylesheet take over.
+            }
+        }
+    };
+
+    // 3. Initialize
+    if (isMinimal) {
+        // Wait for DOM
+        const init = () => {
+            document.body.classList.add('minimal');
+            // Run toggle immediately to hide things
+            window.toggleGUI(); 
+            // Correct the toggle logic: toggleGUI filps the class, so if we add it first, toggle removes it.
+            // Actually implementation above says: classList.toggle('minimal').
+            // So if we start with minimal, toggleGUI will remove it.
+            // Let's adjust: We want to SET state, not toggle.
+            
+            // RE-IMPLEMENTATION for init:
+            const body = document.body;
+            // Ensure class is there
+            if (!body.classList.contains('minimal')) body.classList.add('minimal');
+            
+            const btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+
+            // Run the hiding loop directly
+            const children = document.body.children;
+            for (let i = 0; i < children.length; i++) {
+                const child = children[i];
+                if (child.id === 'gui-toggle') continue;
+                if (child.id === 'canvas-container' || child.id === 'canvas-panel' || child.id === 'container' || child.tagName === 'CANVAS' || child.querySelector('canvas')) {
+                    if (child.style.display === 'none') child.style.display = '';
+                    child.style.visibility = 'visible';
+                    continue;
+                }
+                if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE' || child.tagName === 'LINK') continue;
+                
+                if (!child.dataset.originalDisplay && child.style.display !== 'none') {
+                     child.dataset.originalDisplay = child.style.display;
+                }
+                child.style.display = 'none';
+            }
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    }
+    
+    // 4. Keyboard Shortcut
+    document.addEventListener('keydown', e => {
+        if (e.key === 'h' || e.key === 'H') window.toggleGUI();
+    });
+})();
+</script>
+</head>
+
+<body>
+
+    <!-- UI Layer -->
+    <div id="ui-layer">
+        <div id="title-block">
+            <h1>The Shield of Achilles</h1>
+            <span class="verse">"Ἐν μὲν γαῖαν ἔτευξ᾽, ἐν δ᾽ οὐρανόν, ἐν δὲ θάλασσαν..."</span>
+            <div class="annotation">
+                "He made the earth upon it, and the sky, and the sea,<br>
+                the weariless sun, and the moon waxing full,<br>
+                and all the constellations that crown the heavens."
+                <br><br>
+                <i>Pleiades · Hyades · Orion · The Bear that watches Orion</i>
+            </div>
+        </div>
+
+        <div id="controls-right">
+            <div class="control-group">
+                <span class="label">Composition</span>
+                <button onclick="setCamera('cinematic')">Cinematic Flyover</button>
+                <button onclick="setCamera('topdown')">Top-Down Map</button>
+                <button onclick="setCamera('oblique')">Oblique Detail</button>
+            </div>
+
+            <div class="control-group">
+                <span class="label">Aspect Ratio</span>
+                <button onclick="setRatio(2.35, '2.35:1')" class="ratio-btn">2.35:1 Anamorphic</button>
+                <button onclick="setRatio(1.77, '16:9')" class="ratio-btn active">16:9 Widescreen</button>
+                <button onclick="setRatio(1.0, '1:1')" class="ratio-btn">1:1 Square</button>
+                <button id="btn-record" class="record-btn">Start Capture</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loading-overlay">
+        <div id="loading-text">Forging The Two Cities...</div>
+    </div>
+    <div id="canvas-container"></div>
+
+    <script>
+        // --- 1. INITIALIZATION ---
+        const CONFIG = {
+            flyDuration: 20000,
+            metalness: 0.8,
+            roughness: 0.4
+        };
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x020202, 0.012);
+
+        const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 45, 0);
+
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            powerPreference: "high-performance",
+            preserveDrawingBuffer: true
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.9;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2.1;
+        controls.minDistance = 2;
+        controls.maxDistance = 60;
+
+        // --- 2. LIGHTING (The Forge) ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.05);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffd700, 1.2);
+        sunLight.position.set(15, 20, 15);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.bias = -0.0001;
+        scene.add(sunLight);
+
+        const moonLight = new THREE.DirectionalLight(0xaaccff, 0.6);
+        moonLight.position.set(-15, 10, -10);
+        scene.add(moonLight);
+
+        const forgeLight = new THREE.PointLight(0xff4500, 2.0, 50);
+        forgeLight.position.set(0, -5, 0);
+        scene.add(forgeLight);
+
+        const rimLight = new THREE.SpotLight(0xffffff, 1.0);
+        rimLight.position.set(0, 30, 20);
+        rimLight.lookAt(0, 0, 0);
+        rimLight.angle = Math.PI / 3;
+        scene.add(rimLight);
+
+        // --- 3. SHADERS: THE LIVING METAL & URBAN FABRIC ---
+
+        const noiseFunctions = `
+    // Simplex 3D Noise 
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
+    vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+    
+    float snoise(vec3 v) { 
+        const vec2  C = vec2(1.0/6.0, 1.0/3.0) ;
+        const vec4  D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy) );
+        vec3 x0 = v - i + dot(i, C.xxx) ;
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min( g.xyz, l.zxy );
+        vec3 i2 = max( g.xyz, l.zxy );
+        vec3 x1 = x0 - i1 + C.xxx;
+        vec3 x2 = x0 - i2 + C.yyy; 
+        vec3 x3 = x0 - D.yyy;      
+        i = mod289(i); 
+        vec4 p = permute( permute( permute( 
+                    i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
+                + i.y + vec4(0.0, i1.y, i2.y, 1.0 )) 
+                + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
+        float n_ = 0.142857142857; 
+        vec3  ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z); 
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_ );    
+        vec4 x = x_ *ns.x + ns.yyyy;
+        vec4 y = y_ *ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4( x.xy, y.xy );
+        vec4 b1 = vec4( x.zw, y.zw );
+        vec4 s0 = floor(b0)*2.0 + 1.0;
+        vec4 s1 = floor(b1)*2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy ;
+        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww ;
+        vec3 p0 = vec3(a0.xy,h.x);
+        vec3 p1 = vec3(a0.zw,h.y);
+        vec3 p2 = vec3(a1.xy,h.z);
+        vec3 p3 = vec3(a1.zw,h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+        p0 *= norm.x;
+        p1 *= norm.y;
+        p2 *= norm.z;
+        p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1), 
+                                    dot(p2,x2), dot(p3,x3) ) );
+    }
+    
+    // Fractal Brownian Motion for Detail
+    float fbm(vec3 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i=0; i<5; i++) {
+            v += a * snoise(p);
+            p *= 2.0;
+            a *= 0.5;
+        }
+        return v;
+    }
+    
+    // Housing Block Logic: Returns 0 for street, 1 for building mass
+    float cityBlocks(vec2 p, float density) {
+        vec2 grid = floor(p * density);
+        vec2 f = fract(p * density);
+        float noiseVal = snoise(vec3(grid, 1.0)); // Random block height
+        
+        // Create street gaps
+        float streetWidth = 0.15;
+        float buildX = smoothstep(streetWidth, streetWidth+0.05, f.x) * (1.0 - smoothstep(1.0-streetWidth-0.05, 1.0-streetWidth, f.x));
+        float buildY = smoothstep(streetWidth, streetWidth+0.05, f.y) * (1.0 - smoothstep(1.0-streetWidth-0.05, 1.0-streetWidth, f.y));
+        
+        return buildX * buildY * step(0.3, noiseVal); // Only build on some blocks
+    }
+    
+    // --- NAMED CONSTELLATIONS (Iliad 18.486-489) ---
+    
+    // Pleiades: Seven sisters cluster
+    float constellation_pleiades(vec2 p, vec2 center) {
+        float stars = 0.0;
+        vec2 offsets[7];
+        offsets[0] = vec2(0.0, 0.0);
+        offsets[1] = vec2(0.012, 0.008);
+        offsets[2] = vec2(-0.008, 0.012);
+        offsets[3] = vec2(0.015, -0.005);
+        offsets[4] = vec2(-0.012, -0.008);
+        offsets[5] = vec2(0.005, 0.018);
+        offsets[6] = vec2(-0.015, 0.005);
+        for (int i = 0; i < 7; i++) {
+            float d = distance(p, center + offsets[i]);
+            stars += exp(-d * 800.0);
+        }
+        return stars;
+    }
+    
+    // Hyades: V-shape cluster (bull's face)
+    float constellation_hyades(vec2 p, vec2 center) {
+        float stars = 0.0;
+        vec2 offsets[5];
+        offsets[0] = vec2(0.0, 0.0);       // Aldebaran (brightest)
+        offsets[1] = vec2(-0.02, 0.015);
+        offsets[2] = vec2(-0.03, 0.025);
+        offsets[3] = vec2(0.02, 0.015);
+        offsets[4] = vec2(0.03, 0.025);
+        for (int i = 0; i < 5; i++) {
+            float d = distance(p, center + offsets[i]);
+            float brightness = (i == 0) ? 1.5 : 1.0;
+            stars += exp(-d * 600.0) * brightness;
+        }
+        return stars;
+    }
+    
+    // Orion: The Hunter
+    float constellation_orion(vec2 p, vec2 center) {
+        float stars = 0.0;
+        // Belt
+        stars += exp(-distance(p, center + vec2(-0.015, 0.0)) * 700.0);
+        stars += exp(-distance(p, center + vec2(0.0, 0.0)) * 700.0);
+        stars += exp(-distance(p, center + vec2(0.015, 0.0)) * 700.0);
+        // Shoulders (Betelgeuse, Bellatrix)
+        stars += exp(-distance(p, center + vec2(-0.03, 0.04)) * 500.0) * 1.8; // Betelgeuse - red giant
+        stars += exp(-distance(p, center + vec2(0.03, 0.04)) * 600.0);
+        // Feet (Rigel, Saiph)
+        stars += exp(-distance(p, center + vec2(0.025, -0.05)) * 500.0) * 1.5; // Rigel - bright
+        stars += exp(-distance(p, center + vec2(-0.025, -0.05)) * 600.0);
+        // Sword (nebula hint)
+        stars += exp(-distance(p, center + vec2(0.0, -0.02)) * 400.0) * 0.5;
+        return stars;
+    }
+    
+    // The Bear (Ursa Major) - "alone has no share in Ocean's baths"
+    float constellation_bear(vec2 p, vec2 center, float time) {
+        float stars = 0.0;
+        // Big Dipper pattern
+        vec2 dipper[7];
+        dipper[0] = vec2(0.0, 0.0);     // Dubhe
+        dipper[1] = vec2(0.025, 0.005); // Merak
+        dipper[2] = vec2(0.05, 0.01);   // Phecda
+        dipper[3] = vec2(0.07, 0.0);    // Megrez
+        dipper[4] = vec2(0.09, -0.015); // Alioth
+        dipper[5] = vec2(0.11, -0.01);  // Mizar
+        dipper[6] = vec2(0.13, -0.005); // Alkaid (handle tip)
+        
+        // The Bear "watches" Orion - subtle rotation offset
+        float watchAngle = sin(time * 0.1) * 0.05;
+        mat2 watch = mat2(cos(watchAngle), -sin(watchAngle), sin(watchAngle), cos(watchAngle));
+        
+        for (int i = 0; i < 7; i++) {
+            vec2 pos = center + watch * dipper[i];
+            stars += exp(-distance(p, pos) * 650.0);
+        }
+        return stars;
+    }
+    
+    // Dance Circle Pattern (Daedalus's dancing floor for Ariadne)
+    float dancePattern(vec2 p, float time) {
+        // Concentric rings like a potter's wheel
+        float r = length(p);
+        float angle = atan(p.y, p.x);
+        
+        // Spinning dancers (dots moving in circles)
+        float dancers = 0.0;
+        for (int i = 0; i < 8; i++) {
+            float dancerAngle = float(i) * 0.785 + time * 0.5;
+            vec2 dancerPos = vec2(cos(dancerAngle), sin(dancerAngle)) * 0.12;
+            dancers += exp(-distance(p, dancerPos) * 300.0);
+        }
+        
+        // Counter-rotating inner ring
+        for (int i = 0; i < 6; i++) {
+            float dancerAngle = float(i) * 1.047 - time * 0.7;
+            vec2 dancerPos = vec2(cos(dancerAngle), sin(dancerAngle)) * 0.07;
+            dancers += exp(-distance(p, dancerPos) * 350.0);
+        }
+        
+        // Concentric groove lines (like lathe work)
+        float grooves = abs(sin(r * 60.0)) * 0.5;
+        
+        return dancers + grooves * 0.3;
+    }
+`;
+
+        const shieldVertexShader = `
+    uniform float uTime;
+    varying vec2 vUv;
+    varying vec3 vPos;
+    varying float vRadius;
+    varying float vHeight;
+    varying float vZoneCity;
+    varying float vZoneField;
+    varying float vZoneDance;   // NEW: Dance circle zone
+    varying float vZoneOcean;
+    
+    // City Type Identifiers
+    varying float vIsCityPeace; // 1.0 if Peace, 0.0 if War
+    varying float vIsWall;      // For War City
+    varying float vIsStreet;    // For Peace City
+    varying float vIsPlaza;     // For Peace City
+
+    ${noiseFunctions}
+
+    void main() {
+        vUv = uv;
+        
+        vec2 center = uv - 0.5;
+        float r = length(center) * 2.0; 
+        float angle = atan(center.y, center.x); // -PI to PI
+        
+        vRadius = r;
+        
+        vec3 pos = position;
+        float h = 0.0;
+
+        // --- ZONAL MASKS (5 Homeric Circles) ---
+        float maskCosmos = 1.0 - smoothstep(0.20, 0.25, r);
+        float maskCity   = smoothstep(0.20, 0.25, r) * (1.0 - smoothstep(0.50, 0.55, r));
+        float maskField  = smoothstep(0.50, 0.55, r) * (1.0 - smoothstep(0.75, 0.78, r));
+        float maskDance  = smoothstep(0.75, 0.78, r) * (1.0 - smoothstep(0.85, 0.88, r)); // NEW
+        float maskOcean  = smoothstep(0.85, 0.88, r);
+
+        vZoneCity = maskCity;
+        vZoneField = maskField;
+        vZoneDance = maskDance;
+        vZoneOcean = maskOcean;
+        
+        // Init Varyings
+        vIsCityPeace = 0.0;
+        vIsWall = 0.0;
+        vIsStreet = 0.0;
+        vIsPlaza = 0.0;
+        
+        // Determine City Sector (Right Hemisphere = Peace, Left = War)
+        // Using x > 0 for Peace
+        if (pos.x > 0.0) vIsCityPeace = 1.0;
+
+        // --- 1. COSMOS (Center) ---
+        float cosmosDetail = snoise(vec3(pos.xy * 8.0, 0.0)) * 0.02;
+        h += cosmosDetail * maskCosmos;
+        
+        // --- 2. THE TWO CITIES ---
+        if (maskCity > 0.01) {
+            float cityH = 0.0;
+            
+            // --- CITY AT PEACE (Right) ---
+            if (vIsCityPeace > 0.5) {
+                // Radial Streets
+                float radials = abs(sin(angle * 12.0)); // 12 Avenues
+                float rings = abs(sin(r * 40.0));       // Concentric Rings
+                
+                // Agora (Plaza)
+                // Plaza is a circle in the middle of the city band
+                float plazaDist = distance(vec2(r, angle), vec2(0.4, 0.0)); // Polar coords approx
+                // Actually easier to do cartesian check for plaza
+                vec2 plazaCenter = vec2(0.4, 0.0);
+                float dPlaza = distance(vec2(pos.x, pos.y), plazaCenter);
+                float isPlaza = 1.0 - smoothstep(0.08, 0.12, dPlaza);
+                vIsPlaza = isPlaza;
+
+                // Streets definition
+                float streetMask = step(0.15, min(radials, rings)); // 0 if street, 1 if block
+                
+                if (isPlaza > 0.5) {
+                    cityH = 0.01; // Flat smooth plaza
+                } else if (streetMask < 0.5) {
+                    cityH = 0.005; // Street level
+                    vIsStreet = 1.0;
+                } else {
+                    // Housing Blocks
+                    // Hard edged buildings
+                    float blockNoise = cityBlocks(pos.xy, 40.0);
+                    cityH = 0.05 * blockNoise; 
+                    
+                    // Add temple height
+                    if (dPlaza < 0.15 && blockNoise > 0.5) cityH += 0.03; 
+                }
+            } 
+            
+            // --- CITY AT WAR (Left) ---
+            else {
+                // 1. The Walls (Two Ridges)
+                float wall1 = exp(-pow((r - 0.32) * 40.0, 2.0)); // Inner Wall
+                float wall2 = exp(-pow((r - 0.50) * 40.0, 2.0)); // Outer Wall
+                float walls = max(wall1, wall2);
+                
+                // Towers on the walls
+                float towers = step(0.8, sin(angle * 20.0)) * step(0.5, walls);
+                
+                // 2. The River (Ambush spot)
+                // A sinuous noise channel
+                float riverPath = sin(pos.x * 5.0 + pos.y * 5.0) * 0.1;
+                float distRiver = abs(pos.y - riverPath - 0.3); // Offset river y
+                // Actually let's make river radial? No, meandering across.
+                float riverNoise = snoise(vec3(pos.xy * 3.0, 0.0));
+                float riverMask = 1.0 - smoothstep(0.02, 0.05, abs(riverNoise));
+                
+                // 3. Siege Chaos (Between/Outside walls)
+                float siegeNoise = fbm(vec3(pos.xy * 50.0, 1.0));
+                
+                if (walls > 0.2) {
+                    cityH = 0.12 * walls + 0.05 * towers;
+                    vIsWall = 1.0;
+                } else if (riverMask > 0.5) {
+                    cityH = -0.02; // River bed
+                } else {
+                    // Ground / Camps
+                    cityH = 0.02 * siegeNoise;
+                }
+            }
+            
+            // Smooth transition between city halves? 
+            // The split is at x=0. Let's make a small gap or keep it hard line (Metal engraving)
+            // Hard line is fine for bas-relief.
+            
+            h += cityH * maskCity;
+        }
+        
+        // --- 3. FIELDS (Plowing, Harvesting, Vintage) ---
+        if (maskField > 0.01) {
+            float furrow = sin(angle * 80.0 + r * 15.0 + fbm(pos * 2.0));
+            float patches = step(0.0, snoise(vec3(pos.xy * 4.0, 100.0)));
+            float fieldH = furrow * 0.03 * patches + fbm(pos * 5.0) * 0.02;
+            h += fieldH * maskField;
+        }
+        
+        // --- 4. THE DANCE (χορός - Daedalus's creation for Ariadne) ---
+        if (maskDance > 0.01) {
+            // Smooth polished floor with subtle radial grooves
+            float danceFloor = 0.02; // Raised platform
+            float grooves = sin(r * 80.0) * 0.003; // Lathe-like rings
+            h += (danceFloor + grooves) * maskDance;
+        }
+        
+        // --- 5. OCEANUS (Rim of the world) ---
+        if (maskOcean > 0.01) {
+            float wavePrimary = sin(r * 30.0 - uTime * 2.0);
+            float waveSecondary = sin(angle * 10.0 + uTime * 0.5);
+            float chop = fbm(vec3(pos.xy * 10.0, uTime * 0.8));
+            float oceanH = (wavePrimary + waveSecondary) * 0.04 + chop * 0.03;
+            h += oceanH * maskOcean;
+        }
+
+        // Global Shape
+        float domeShape = sqrt(max(0.0, 1.0 - r*r*0.6)) * 1.5; 
+        pos.z += domeShape * 0.5; 
+        pos.z += h;
+        
+        vHeight = h;
+        vPos = pos;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    }
+`;
+
+        const shieldFragmentShader = `
+    uniform float uTime;
+    varying vec2 vUv;
+    varying vec3 vPos;
+    varying float vRadius;
+    varying float vHeight;
+    varying float vZoneCity;
+    varying float vZoneField;
+    varying float vZoneDance;
+    varying float vZoneOcean;
+    
+    // Urban Data
+    varying float vIsCityPeace;
+    varying float vIsWall;
+    varying float vIsStreet;
+    varying float vIsPlaza;
+
+    ${noiseFunctions}
+
+    void main() {
+        // --- MATERIAL PALETTE ---
+        vec3 cGold     = vec3(1.00, 0.78, 0.34); 
+        vec3 cBronze   = vec3(0.65, 0.45, 0.25); 
+        vec3 cTin      = vec3(0.95, 0.95, 1.00); // Silver
+        vec3 cIron     = vec3(0.25, 0.25, 0.30); // Blue-ish Iron
+        vec3 cDarkIron = vec3(0.15, 0.12, 0.10); 
+        vec3 cKyanos   = vec3(0.02, 0.05, 0.25); 
+        
+        vec3 color = cBronze; 
+        float metalness = 1.0;
+        float roughness = 0.5;
+        
+        float detailNoise = fbm(vPos * 30.0);
+        
+        // --- ZONAL TEXTURING ---
+        
+        // 1. COSMOS (Sun, Moon, and the Named Constellations)
+        if (vRadius < 0.25) {
+            // Base night sky
+            vec3 skyColor = cKyanos * 0.5;
+            
+            // Background stars (faint dust)
+            float bgStars = step(0.97, snoise(vec3(vPos.xy * 80.0, 0.0)));
+            skyColor += cGold * bgStars * 0.3;
+            
+            // --- NAMED CONSTELLATIONS ---
+            // Pleiades (upper right of cosmos)
+            float pleiades = constellation_pleiades(vPos.xy, vec2(0.08, 0.12));
+            skyColor += vec3(0.7, 0.8, 1.0) * pleiades;
+            
+            // Hyades (V-shape, near center-right)
+            float hyades = constellation_hyades(vPos.xy, vec2(0.05, 0.0));
+            skyColor += vec3(1.0, 0.85, 0.6) * hyades; // Slightly orange (Aldebaran)
+            
+            // Orion (lower center) - "the strength of Orion"
+            float orion = constellation_orion(vPos.xy, vec2(-0.02, -0.08));
+            // Betelgeuse is reddish
+            float betelgeuse = exp(-distance(vPos.xy, vec2(-0.05, -0.04)) * 400.0);
+            skyColor += vec3(1.0, 0.9, 0.7) * orion;
+            skyColor += vec3(1.0, 0.4, 0.2) * betelgeuse * 0.5; // Red tint
+            
+            // The Bear (upper left) - "alone has no share in Ocean's baths"
+            // It circles but never sets - we make it "watch" Orion
+            float bear = constellation_bear(vPos.xy, vec2(-0.12, 0.08), uTime);
+            skyColor += vec3(0.9, 0.95, 1.0) * bear;
+            
+            color = mix(color, skyColor, 1.0 - smoothstep(0.2, 0.25, vRadius));
+            roughness = mix(roughness, 0.1, 1.0 - smoothstep(0.2, 0.25, vRadius)); 
+        }
+        
+        // 2. THE TWO CITIES
+        if (vZoneCity > 0.01) {
+            vec3 cityColor = cBronze;
+            
+            // --- CITY AT PEACE (Polished, Gold, Orderly) ---
+            if (vIsCityPeace > 0.5) {
+                if (vIsPlaza > 0.5) {
+                    cityColor = cGold; // Golden Agora
+                    roughness = 0.2;
+                } else if (vIsStreet > 0.5) {
+                    cityColor = mix(cBronze, cTin, 0.2); // Paved streets
+                    roughness = 0.7;
+                } else {
+                    // Housing
+                    cityColor = mix(cBronze, cGold, 0.5);
+                    roughness = 0.4;
+                    // Windows/Torches? (Emissive speckles)
+                    float lights = step(0.98, snoise(vec3(vPos.xy * 100.0, uTime * 0.5)));
+                    cityColor += vec3(1.0, 0.8, 0.5) * lights; 
+                }
+            } 
+            
+            // --- CITY AT WAR (Iron, Tin, Rough) ---
+            else {
+                if (vIsWall > 0.5) {
+                    cityColor = cTin; // Silver Walls
+                    roughness = 0.3; // Shiny but battered
+                    cityColor *= (0.8 + 0.2 * detailNoise); // Battered texture
+                } else if (vHeight < 0.0) {
+                    // River
+                    cityColor = cKyanos * 1.5; // Blue enamel river
+                    roughness = 0.1;
+                } else {
+                    // Siege Grounds
+                    cityColor = cDarkIron;
+                    roughness = 0.9;
+                    // Campfires (Red speckles)
+                    float fires = step(0.98, snoise(vec3(vPos.xy * 80.0, uTime * 2.0)));
+                    cityColor += vec3(1.0, 0.2, 0.0) * fires; 
+                }
+            }
+            
+            color = mix(color, cityColor, vZoneCity);
+        }
+        
+        // 3. FIELDS
+        if (vZoneField > 0.01) {
+            float grainPattern = smoothstep(-0.02, 0.02, vHeight);
+            vec3 fieldColor = mix(cDarkIron, cGold, grainPattern);
+            fieldColor += detailNoise * 0.1;
+            color = mix(color, fieldColor, vZoneField);
+            roughness = mix(roughness, 0.8, vZoneField); 
+        }
+        
+        // 4. THE DANCE (χορός)
+        if (vZoneDance > 0.01) {
+            // Polished dance floor - like Daedalus made for Ariadne at Knossos
+            vec3 danceColor = cGold * 0.9;
+            
+            // Spinning dancers visualization
+            vec2 danceCenter = vec2(0.0, 0.0); // Relative to this zone
+            float dancePattern = dancePattern(vPos.xy * 5.0, uTime);
+            
+            // The "youths and maidens" - alternating gold/silver
+            float dancerHighlight = dancePattern;
+            danceColor = mix(danceColor, cTin, dancerHighlight * 0.5);
+            
+            // "Gleaming softly with oil" - high metalness, low roughness
+            metalness = 1.0;
+            roughness = 0.15;
+            
+            // Concentric grooves (like a potter's wheel)
+            float grooves = abs(sin(vRadius * 100.0)) * 0.2;
+            danceColor *= (1.0 - grooves * 0.3);
+            
+            color = mix(color, danceColor, vZoneDance);
+        }
+        
+        // 5. OCEANUS (The River encircling the rim)
+        if (vZoneOcean > 0.01) {
+            float flow = sin(vRadius * 40.0 - uTime) * 0.5 + 0.5;
+            vec3 oceanColor = mix(cKyanos, cTin, flow);
+            float foam = smoothstep(0.03, 0.06, vHeight);
+            oceanColor = mix(oceanColor, vec3(1.0), foam * 0.5);
+            color = mix(color, oceanColor, vZoneOcean);
+            roughness = mix(roughness, 0.2, vZoneOcean); 
+        }
+
+        // --- LIGHTING ---
+        vec3 dX = dFdx(vPos);
+        vec3 dY = dFdy(vPos);
+        vec3 normal = normalize(cross(dX, dY));
+        normal = normalize(normal + vec3(detailNoise * 0.1));
+
+        vec3 lightDir = normalize(vec3(1.0, 2.0, 1.0));
+        vec3 viewDir = normalize(cameraPosition - vPos);
+        vec3 reflectDir = reflect(-lightDir, normal);
+        
+        float diff = max(dot(normal, lightDir), 0.0);
+        float spec = pow(max(dot(viewDir, reflectDir), 0.0), 16.0 * (1.0-roughness));
+        float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
+        
+        vec3 lighting = color * 0.1; 
+        lighting += color * diff * 1.2; 
+        lighting += vec3(1.0, 0.9, 0.8) * spec * metalness; 
+        lighting += cTin * fresnel * 0.5; 
+        
+        float alpha = 1.0 - smoothstep(0.98, 1.0, vRadius);
+        if (alpha < 0.01) discard;
+
+        gl_FragColor = vec4(lighting, alpha);
+        
+        vec3 x = gl_FragColor.rgb;
+        gl_FragColor.rgb = (x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14);
+        gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(1.0/2.2));
+    }
+`;
+
+        // --- 4. OBJECT CREATION ---
+
+        // High resolution mesh for city detail
+        const geometry = new THREE.PlaneGeometry(30, 30, 700, 700);
+        const material = new THREE.ShaderMaterial({
+            vertexShader: shieldVertexShader,
+            fragmentShader: shieldFragmentShader,
+            uniforms: {
+                uTime: { value: 0 }
+            },
+            side: THREE.DoubleSide,
+            extensions: { derivatives: true }
+        });
+
+        const shield = new THREE.Mesh(geometry, material);
+        shield.rotation.x = -Math.PI / 2;
+        scene.add(shield);
+
+        // --- CELESTIALS ---
+        const celestialGroup = new THREE.Group();
+        celestialGroup.position.y = 5;
+        scene.add(celestialGroup);
+
+        const sunGeo = new THREE.SphereGeometry(1.0, 32, 32);
+        const sunMat = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
+        const sun = new THREE.Mesh(sunGeo, sunMat);
+        sun.position.set(3, 2, 0);
+
+        const spriteMat = new THREE.SpriteMaterial({
+            map: new THREE.CanvasTexture(generateGlowTexture()),
+            color: 0xff8800,
+            blending: THREE.AdditiveBlending
+        });
+        const sunGlow = new THREE.Sprite(spriteMat);
+        sunGlow.scale.set(6, 6, 1);
+        sun.add(sunGlow);
+        celestialGroup.add(sun);
+
+        const moonGeo = new THREE.SphereGeometry(0.8, 32, 32);
+        const moonMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            roughness: 0.7,
+            emissive: 0x223344
+        });
+        const moon = new THREE.Mesh(moonGeo, moonMat);
+        moon.position.set(-3, 2, 0);
+        celestialGroup.add(moon);
+
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 150;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+            const r = Math.random() * 4;
+            const theta = Math.random() * Math.PI * 2;
+            starPos[i * 3] = r * Math.cos(theta);
+            starPos[i * 3 + 1] = (Math.random() - 0.5) * 2 + 1;
+            starPos[i * 3 + 2] = r * Math.sin(theta);
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.8 });
+        const stars = new THREE.Points(starGeo, starMat);
+        celestialGroup.add(stars);
+
+        function generateGlowTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64; canvas.height = 64;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+            grad.addColorStop(0, 'rgba(255,200,100,1)');
+            grad.addColorStop(0.5, 'rgba(255,100,0,0.5)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 64, 64);
+            return canvas;
+        }
+
+        // --- 5. LOGIC & ANIMATION ---
+
+        let isFlying = false;
+
+        window.addEventListener('resize', onWindowResize, false);
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        window.setCamera = function (mode) {
+            isFlying = false;
+            const duration = 2000;
+            const startPos = camera.position.clone();
+            let endPos;
+
+            if (mode === 'topdown') {
+                endPos = new THREE.Vector3(0, 30, 0);
+            } else if (mode === 'oblique') {
+                endPos = new THREE.Vector3(0, 8, 15);
+            } else if (mode === 'cinematic') {
+                isFlying = true;
+                flyLoop(Date.now());
+                return;
+            }
+
+            const startTime = Date.now();
+            function tween() {
+                const now = Date.now();
+                const progress = Math.min((now - startTime) / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+
+                camera.position.lerpVectors(startPos, endPos, ease);
+                camera.lookAt(0, 0, 0);
+
+                if (progress < 1) requestAnimationFrame(tween);
+                else controls.update();
+            }
+            tween();
+        };
+
+        function flyLoop(startTime) {
+            if (!isFlying) return;
+            const now = Date.now();
+            const t = (now - startTime) * 0.0001;
+
+            const r = 25 - Math.sin(t) * 12;
+            const h = 8 + Math.cos(t * 0.5) * 4;
+            camera.position.x = Math.cos(t) * r;
+            camera.position.z = Math.sin(t) * r;
+            camera.position.y = h;
+            camera.lookAt(0, 0, 0);
+
+            requestAnimationFrame(() => flyLoop(startTime));
+        }
+
+        window.setRatio = function (ratio, label) {
+            document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const w = window.innerWidth;
+            const h = w / ratio;
+
+            if (h > window.innerHeight) {
+                const newW = window.innerHeight * ratio;
+                renderer.setSize(newW, window.innerHeight);
+            } else {
+                renderer.setSize(w, h);
+            }
+            camera.aspect = ratio;
+            camera.updateProjectionMatrix();
+        };
+
+        const btnRecord = document.getElementById('btn-record');
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        btnRecord.addEventListener('click', () => {
+            if (!isRecording) {
+                startRecording();
+                btnRecord.textContent = "Stop Capture";
+                btnRecord.classList.add('recording');
+            } else {
+                stopRecording();
+                btnRecord.textContent = "Start Capture";
+                btnRecord.classList.remove('recording');
+            }
+        });
+
+        function startRecording() {
+            recordedChunks = [];
+            const stream = renderer.domElement.captureStream(60);
+            mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm; codecs=vp9' });
+            mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+            mediaRecorder.onstop = saveVideo;
+            mediaRecorder.start();
+            isRecording = true;
+        }
+
+        function saveVideo() {
+            isRecording = false;
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'shield_capture.webm';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('loading-overlay').style.opacity = 0;
+                setTimeout(() => document.getElementById('loading-overlay').remove(), 1000);
+            }, 1500);
+        };
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            material.uniforms.uTime.value = time;
+
+            shield.rotation.z = time * 0.05;
+
+            celestialGroup.rotation.z = time * 0.1;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+        setCamera('topdown');
+
+    </script>
+
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

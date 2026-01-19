@@ -1,0 +1,41 @@
+0 FILE a-08.mpd
+0 Name: a-08 Enhanced 5-Ring Shader
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-ring structure with detail masking
+0   Entities: Rings 0-4, vDetailMask mechanism
+0   Goals: Detail masking (ACHIEVED), Metallic materials (ACHIEVED)
+0   Obstacles: No narrative layers
+0   Shifts: Detail mask reveals micro-features
+0 //
+0 // IMPROVEMENT OVER a-06: vDetailMask for micro-feature differentiation
+0 //
+0 STEP 01: RING 0 - COSMIC BOSS
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+0 // Kyanos sky with celestial suggestion
+
+0 STEP 02: RING 1 - CITIES (with detail mask)
+1 1    45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 28  -45   6  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 // Peace (white) vs War (bronze) with height variation
+
+0 STEP 03: DETAIL MASK ELEMENTS
+1 334  50   6  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 334 -50   8  35    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // Micro-features enabled by vDetailMask
+
+0 STEP 04: RING 2 - AGRICULTURE
+1 28   85   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 28   90   2  15    1 0 0  0 1 0  0 0 1   parts/30374.dat
+
+0 STEP 05: RING 3 - DANCE
+1 15  125   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+
+0 STEP 06: RING 4 - OCEANUS
+1 272 155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 NOFILE

@@ -1,0 +1,116 @@
+title: "shield-territories: Territory Explorer"
+description: "Multi-panel interface with 8 explorable territories, material palette (9 materials with swatches), 5-fold laminate diagram, Lynch elements per zone, resizable panels."
+location: "8 territory zones across 5 rings"
+source: "shield-territories.html"
+
+entities:
+  - id: "e_cosmos_territory"
+    type: "territory"
+    name: "Celestial Dome"
+    ring: 0
+    logic: "FIXED ORIENTATION"
+    materials: ["gold", "silver", "kyanos", "quartz"]
+    lynch: ["Sun (landmark)", "Bear NORTH LOCK (landmark)", "Sky (district)"]
+    
+  - id: "e_peace_territory"
+    type: "territory"
+    name: "City at Peace"
+    ring: 1
+    logic: "EUNOMIA"
+    materials: ["gold", "silver", "copper", "tin"]
+    lynch: ["Wedding (path)", "Agora (node)", "Talents (landmark)"]
+    
+  - id: "e_war_territory"
+    type: "territory"
+    name: "City at War"
+    ring: 1
+    logic: "STASIS"
+    materials: ["bronze-high", "gold", "niello", "copper-blood"]
+    lynch: ["Walls (edge)", "Ambush (node)", "Ares MEIZONES (landmark)"]
+    
+  - id: "e_plow_territory"
+    type: "territory"
+    name: "Plowing Field"
+    ring: 2
+    logic: "RHYTHM / RECIPROCITY"
+    materials: ["gold", "niello", "bronze-low", "silver"]
+    lynch: ["Furrows (path)", "Headland (node)", "THAUMA (landmark)"]
+    mechanism: "SMA thermal actuation for Gold→Black"
+    
+  - id: "e_vintage_territory"
+    type: "territory"
+    name: "The Vineyard"
+    ring: 2
+    logic: "MAXIMUM ENCLOSURE"
+    materials: ["gold", "silver", "kyanos", "tin", "niello"]
+    lynch: ["Kyanos Ditch (edge)", "Tin Fence (edge)", "Single Path (path)", "Boy Lyre (landmark)"]
+    
+  - id: "e_pastoral_territory"
+    type: "territory"
+    name: "Herds & Lions"
+    ring: 2
+    logic: "PREDATION GRADIENT"
+    materials: ["gold", "tin", "bronze-high"]
+    lynch: ["Lion Attack (node)", "Dogs Frozen FAILURE (node)", "Sheepfold (district)"]
+    
+  - id: "e_dance_territory"
+    type: "territory"
+    name: "Dancing Floor"
+    ring: 3
+    logic: "PERPETUAL MOTION"
+    materials: ["gold", "silver"]
+    lynch: ["Wheel (path)", "Tumblers (node)", "Crowd Ring (edge)"]
+    mechanism: "Mirror-polished surface, shape-encoded rotation"
+    
+  - id: "e_oceanus_territory"
+    type: "territory"
+    name: "River Oceanus"
+    ring: 4
+    logic: "INFINITE ENCLOSURE"
+    materials: ["silver", "copper", "kyanos"]
+    lynch: ["Oceanus (edge)", "Triple Rim (edge)", "Bear Exemption (landmark)"]
+    mechanism: "Wave-trap Damascus pattern"
+    
+  - id: "e_laminate_diagram"
+    type: "ui_component"
+    name: "5-Fold Laminate Diagram"
+    layers: ["High-Tin Bronze (STRIKE)", "Tin (DAMPING)", "Gold (CORE)", "Tin (DAMPING)", "Bronze (BACKING)"]
+    
+  - id: "e_material_palette"
+    type: "ui_component"
+    name: "Material Palette"
+    count: 9
+    materials: ["gold", "silver", "bronze-high", "bronze-low", "tin", "kyanos", "niello", "copper-blood", "quartz"]
+
+goals:
+  - id: "g_territory_exploration"
+    name: "Explore 8 distinct territories"
+    status: "ACHIEVED"
+    
+  - id: "g_material_science"
+    name: "Show material palette per territory"
+    status: "ACHIEVED"
+    
+  - id: "g_laminate_physics"
+    name: "Display 5-fold laminate structure"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_poem_transclusion"
+    name: "No Homeric line mapping"
+
+shifts:
+  - id: "s_territory_select"
+    name: "User selects territory, panel updates"
+    mechanism: "Click territory button, detail panel shows materials + Lynch"
+
+relations:
+  - "[contains] e_peace_territory -> lynch_elements"
+  - "[displays] e_laminate_diagram -> impedance_physics"
+
+canon_compliance:
+  territories: true
+  materials: true
+  laminate: true
+  lynch_per_zone: true
+  poem_mapping: false

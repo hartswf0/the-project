@@ -1,0 +1,80 @@
+title: "shield-hephaestus-ultimate: Ultimate Integrated Simulation"
+description: "Ultimate simulation combining all 5 source documents. 5-mode navigation (Spatial/Fabrication/Lynch/Wiring/QC), ring-by-ring exploration, togglable Lynch elements, wiring diagrams, failure zones, QC checks, cinematic camera."
+location: "5-mode integrated simulation"
+source: "shield-hephaestus-ultimate.html"
+
+entities:
+  - id: "e_mode_spatial"
+    type: "mode"
+    name: "Spatial Mode"
+    content: "Topographic visualization of ring structure"
+    
+  - id: "e_mode_fabrication"
+    type: "mode"
+    name: "Fabrication Mode"
+    content: "12-step assembly sequence from ma.md"
+    stages: ["substrate", "boss", "ring1a", "ring1b", "ring2a", "ring2b", "ring2c", "ring3", "ring4"]
+    
+  - id: "e_mode_lynch"
+    type: "mode"
+    name: "Lynch Mode"
+    content: "46 elements by type"
+    
+  - id: "e_mode_wiring"
+    type: "mode"
+    name: "Wiring Diagrams"
+    content: "Acoustic cavities, SMA pathways, impedance zones"
+    
+  - id: "e_mode_qc"
+    type: "mode"
+    name: "QC Checks"
+    checks: ["Boss concentricity", "Bear orientation", "Impedance match", "Rim seal"]
+    
+  - id: "e_failure_zones"
+    type: "visualization"
+    name: "Failure Zones"
+    zones: ["Dogs FAILURE (R2)", "Acoustic trap (R1)", "Ker blood (R1)"]
+    color: "#c04040"
+    
+  - id: "e_interventions"
+    type: "toggle"
+    name: "Interventions Toggle"
+    shows: "Proposed fixes for failure zones"
+
+goals:
+  - id: "g_integration"
+    name: "Combine all 5 source documents"
+    status: "ACHIEVED"
+    sources: ["sa-01", "sa-02", "sa-03", "sa-04", "sa-05"]
+    
+  - id: "g_qc_system"
+    name: "Quality control checks"
+    status: "ACHIEVED"
+    
+  - id: "g_wiring"
+    name: "Wiring/mechanism diagrams"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_poem"
+    name: "No Homeric line transclusion"
+
+shifts:
+  - id: "s_mode_switch"
+    name: "Switch between 5 modes"
+    
+  - id: "s_qc_check"
+    name: "Run QC check, show pass/fail"
+
+relations:
+  - "[integrates] source -> sa-01..sa-05"
+  - "[highlights] e_failure_zones -> Dogs FAILURE"
+
+canon_compliance:
+  modes: 5
+  fabrication: true
+  lynch: true
+  wiring: true
+  qc: true
+  failure_zones: true
+  poem: false

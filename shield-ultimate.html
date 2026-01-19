@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Ultimate Synthesis</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-dim: #806020;
+            --gold-glow: rgba(212, 175, 55, 0.2);
+            --silver: #a8b0b8;
+            --kyanos: #1a5080;
+            --niello: #181818;
+            --ring0: #4a4a90;
+            --ring1: #607060;
+            --ring2: #606048;
+            --ring3: #604870;
+            --ring4: #304868;
+            --bg-void: #04040a;
+            --bg: #08080e;
+            --bg-panel: #0a0a12;
+            --bg-raised: #10101a;
+            --border: #1a1a24;
+            --text: #c8c8d0;
+            --text-dim: #707080;
+            --text-muted: #484858;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden
+        }
+
+        body {
+            background: var(--bg-void);
+            font-family: 'Crimson Pro', Georgia, serif;
+            color: var(--text);
+            font-size: 15px
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg)
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--gold) 0%, var(--gold-dim) 100%);
+            border-radius: 5px;
+            border: 2px solid var(--bg)
+        }
+
+        .layout {
+            display: flex;
+            flex-direction: column;
+            height: 100vh
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            height: 48px;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.04) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-transform: uppercase
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 4px
+        }
+
+        .mode-tab {
+            padding: 8px 14px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.3s
+        }
+
+        .mode-tab:hover {
+            border-color: var(--border);
+            color: var(--text)
+        }
+
+        .mode-tab.active {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold);
+            color: var(--gold)
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-panel);
+            min-width: 260px;
+            border-right: 1px solid var(--border)
+        }
+
+        .panel:last-child {
+            border-right: none;
+            border-left: 1px solid var(--border)
+        }
+
+        .panel-header {
+            padding: 12px 16px;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.03) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .panel-header h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            text-transform: uppercase
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px
+        }
+
+        .resize-handle {
+            width: 5px;
+            background: var(--border);
+            cursor: col-resize;
+            flex-shrink: 0
+        }
+
+        .resize-handle:hover {
+            background: var(--gold)
+        }
+
+        #canvas-panel {
+            flex: 1;
+            position: relative
+        }
+
+        .canvas-badge {
+            position: absolute;
+            padding: 10px 14px;
+            background: rgba(8, 8, 12, 0.94);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            backdrop-filter: blur(8px)
+        }
+
+        .canvas-badge.top-left {
+            top: 10px;
+            left: 10px;
+            color: var(--gold);
+            letter-spacing: 2px
+        }
+
+        .canvas-badge.top-right {
+            top: 10px;
+            right: 10px;
+            color: var(--text-dim)
+        }
+
+        .canvas-badge.bottom {
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            max-width: 500px
+        }
+
+        .badge-greek {
+            font-style: italic;
+            color: #b8b090;
+            font-size: 0.85rem
+        }
+
+        .badge-trans {
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            margin-top: 4px
+        }
+
+        footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px;
+            background: var(--bg);
+            border-top: 1px solid var(--border)
+        }
+
+        .ring-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 44px;
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s
+        }
+
+        .ring-btn:hover {
+            border-color: var(--border)
+        }
+
+        .ring-btn.active {
+            border-color: var(--gold);
+            box-shadow: 0 0 12px var(--gold-glow)
+        }
+
+        .ring-btn .num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--gold)
+        }
+
+        .ring-btn .name {
+            font-size: 0.45rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px
+        }
+
+        .list-item {
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            background: var(--bg-raised);
+            border-radius: 4px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.8rem
+        }
+
+        .list-item:hover {
+            background: rgba(212, 175, 55, 0.04)
+        }
+
+        .list-item.active {
+            border-left-color: var(--gold);
+            background: rgba(212, 175, 55, 0.08)
+        }
+
+        .item-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            color: var(--gold)
+        }
+
+        .item-sub {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            margin-top: 2px
+        }
+
+        .section {
+            margin-bottom: 12px
+        }
+
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.45rem;
+            letter-spacing: 2px;
+            color: var(--gold-dim);
+            margin-bottom: 6px;
+            text-transform: uppercase
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.75rem
+        }
+
+        .note-badge {
+            padding: 8px 10px;
+            background: rgba(212, 175, 55, 0.08);
+            border-left: 3px solid var(--gold);
+            border-radius: 3px;
+            font-size: 0.75rem;
+            color: var(--gold);
+            margin-top: 6px
+        }
+
+        .element-card {
+            padding: 8px;
+            background: var(--bg);
+            border-radius: 3px;
+            margin-bottom: 4px;
+            border-left: 3px solid var(--text-muted);
+            font-size: 0.75rem
+        }
+
+        .element-card.landmark {
+            border-left-color: #a060c0
+        }
+
+        .element-card.path {
+            border-left-color: #60a060
+        }
+
+        .element-card.node {
+            border-left-color: #c0a040
+        }
+
+        .element-card.edge {
+            border-left-color: #c04040
+        }
+
+        textarea.annotation {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 8px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.75rem;
+            resize: vertical;
+            min-height: 50px
+        }
+
+        textarea.annotation:focus {
+            border-color: var(--gold);
+            outline: none
+        }
+
+        .layer-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            border-radius: 3px
+        }
+
+        .layer-toggle:hover {
+            background: rgba(212, 175, 55, 0.04)
+        }
+
+        .layer-toggle input {
+            accent-color: var(--gold)
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div class="layout">
+        <header>
+            <div class="logo">Shield Ultimate</div>
+            <div class="mode-tabs">
+                <button class="mode-tab active" data-mode="poem">Poem</button>
+                <button class="mode-tab" data-mode="territory">Territory</button>
+                <button class="mode-tab" data-mode="lynch">Lynch</button>
+                <button class="mode-tab" data-mode="layers">Layers</button>
+            </div>
+        </header>
+        <main>
+            <div class="panel" id="left-panel" style="width:300px">
+                <div class="panel-header">
+                    <h3 id="left-title">Iliad XVIII</h3>
+                </div>
+                <div class="panel-body" id="left-body"></div>
+            </div>
+            <div class="resize-handle" data-resize="left"></div>
+            <div id="canvas-panel">
+                <div class="canvas-badge top-left" id="ring-label">COSMOS</div>
+                <div class="canvas-badge top-right" id="coord-display">R0</div>
+                <div class="canvas-badge bottom" id="active-line"></div>
+            </div>
+            <div class="resize-handle" data-resize="right"></div>
+            <div class="panel" id="right-panel" style="width:300px">
+                <div class="panel-header">
+                    <h3 id="right-title">Detail</h3>
+                </div>
+                <div class="panel-body" id="right-body"></div>
+            </div>
+        </main>
+        <footer>
+            <div class="ring-btn active" data-ring="0"><span class="num">0</span><span class="name">Cosmos</span></div>
+            <div class="ring-btn" data-ring="1"><span class="num">1</span><span class="name">Cities</span></div>
+            <div class="ring-btn" data-ring="2"><span class="num">2</span><span class="name">Agri</span></div>
+            <div class="ring-btn" data-ring="3"><span class="num">3</span><span class="name">Dance</span></div>
+            <div class="ring-btn" data-ring="4"><span class="num">4</span><span class="name">Ocean</span></div>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        const POEM = [
+            { n: 483, g: "Ἐν μὲν γαῖαν ἔτευξ', ἐν δ' οὐρανόν, ἐν δὲ θάλασσαν", t: "He wrought Earth, Sky, and Sea", ring: 0, zone: "Cosmos", layer: 0 }, { n: 484, g: "ἠέλιόν τ' ἀκάμαντα σελήνην τε πλήθουσαν", t: "The unwearied Sun and Moon at full", ring: 0, zone: "Cosmos", layer: 0 }, { n: 487, g: "Ἄρκτον θ', ἣν καὶ Ἄμαξαν ἐπίκλησιν καλέουσιν", t: "The Bear, which men call the Wain", ring: 0, zone: "Cosmos", layer: 0, note: "NORTH LOCK" }, { n: 489, g: "οἴη δ' ἄμμορός ἐστι λοετρῶν Ὠκεανοῖο", t: "Alone never bathes in Oceanus", ring: 0, zone: "Cosmos", layer: 0 }, { n: 504, g: "οἱ δὲ γέροντες ἥατ' ἐπὶ ξεστοῖσι λίθοις", t: "Elders sat on polished stones", ring: 1, zone: "Peace", layer: 1, note: "AGORA NODE" }, { n: 507, g: "κεῖτο δ' ἄρ' ἐν μέσσοισι δύω χρυσοῖο τάλαντα", t: "Two talents of gold in center", ring: 1, zone: "Peace", layer: 1, note: "LANDMARK" }, { n: 516, g: "οἱ δ' ἴσαν· ἦρχε δ' ἄρα σφιν Ἄρης καὶ Παλλὰς", t: "Ares and Athena led them", ring: 1, zone: "War", layer: 2, note: "MEIZONES" }, { n: 525, g: "τερπόμενοι σύριγξι· δόλον δ' οὔ τι προνόησαν", t: "Delighting in pipes, sensed no treachery", ring: 1, zone: "War", layer: 2, note: "ACOUSTIC FAILURE" }, { n: 548, g: "ἡ δὲ μελαίνετ' ὄπισθεν", t: "It darkened behind them", ring: 2, zone: "Plow", layer: 3.1, note: "THAUMA" }, { n: 549, g: "χρυσείη περ ἐοῦσα· τὸ δὴ περὶ θαῦμα τέτυκτο", t: "Though gold—a great wonder", ring: 2, zone: "Plow", layer: 3.1 }, { n: 556, g: "βασιλεὺς δ' ἐν τοῖσι σιωπῇ", t: "The king stood in silence", ring: 2, zone: "Reap", layer: 3.2, note: "σιωπῇ" }, { n: 564, g: "ἀμφὶ δὲ κυανέην κάπετον", t: "Around it a dark-blue ditch", ring: 2, zone: "Vintage", layer: 4, note: "KYANOS EDGE" }, { n: 566, g: "μία δ' οἴη ἀταρπιτὸς ἦεν", t: "One single path led to it", ring: 2, zone: "Vintage", layer: 4, note: "ACCESS CONTROL" }, { n: 570, g: "λίνον δ' ὑπὸ καλὸν ἄειδε", t: "Sang the Linos-song", ring: 2, zone: "Vintage", layer: 4, note: "LAMENT" }, { n: 579, g: "σμερδαλέω δὲ λέοντε δύ'", t: "Two terrible lions", ring: 2, zone: "Pastoral", layer: 0, note: "VIOLENCE" }, { n: 585, g: "τοὺς δὲ κύνες μετεκίαθον", t: "Dogs pursued them", ring: 2, zone: "Pastoral", layer: 0, note: "FAILURE" }, { n: 591, g: "τῷ ἴκελον οἷόν ποτ' ἐνὶ Κνωσῷ", t: "Like that in Knossos", ring: 3, zone: "Dance", layer: 5, note: "DAEDALUS" }, { n: 604, g: "δοιὼ δὲ κυβιστητῆρε", t: "Two tumblers among them", ring: 3, zone: "Dance", layer: 5, note: "CENTER VORTEX" }, { n: 607, g: "Ἐν δ' ἐτίθει ποταμοῖο μέγα σθένος Ὠκεανοῖο", t: "He set River Oceanus", ring: 4, zone: "Oceanus", layer: 0 }, { n: 608, g: "ἄντυγα πὰρ πυμάτην", t: "Along the uttermost rim", ring: 4, zone: "Oceanus", layer: 0, note: "FINAL SEAL" }
+        ];
+
+        const TERRITORIES = [
+            { id: 'cosmos', ring: 0, name: 'Celestial Dome', logic: 'FIXED ORIENTATION', color: '#4a4a90', lynch: [{ t: 'landmark', n: 'Sun', d: 'Electrum' }, { t: 'landmark', n: 'Bear', d: 'NORTH LOCK' }] }, { id: 'peace', ring: 1, name: 'City at Peace', logic: 'EUNOMIA', color: '#506860', lynch: [{ t: 'path', n: 'Wedding', d: 'Torchlit' }, { t: 'node', n: 'Agora', d: '12 Elders' }, { t: 'landmark', n: 'Talents', d: 'Gold prize' }] }, { id: 'war', ring: 1, name: 'City at War', logic: 'STASIS', color: '#804040', lynch: [{ t: 'edge', n: 'Walls', d: 'Besieged' }, { t: 'node', n: 'Ambush', d: 'River trap' }, { t: 'landmark', n: 'Ares', d: 'MEIZONES' }] }, { id: 'plow', ring: 2, name: 'Plowing', logic: 'RHYTHM', color: '#605830', lynch: [{ t: 'path', n: 'Furrows', d: '12 parallel' }, { t: 'landmark', n: 'THAUMA', d: 'Gold→Black' }] }, { id: 'vintage', ring: 2, name: 'Vineyard', logic: 'ENCLOSURE', color: '#404858', lynch: [{ t: 'edge', n: 'Kyanos', d: 'Strike-face' }, { t: 'path', n: 'Single Path', d: 'ONE entry' }, { t: 'node', n: 'Boy', d: 'Linos' }] }, { id: 'dance', ring: 3, name: 'Dance Floor', logic: 'PERPETUAL MOTION', color: '#604870', lynch: [{ t: 'path', n: 'Wheel', d: 'Circular' }, { t: 'node', n: 'Tumblers', d: 'Center vortex' }] }, { id: 'oceanus', ring: 4, name: 'River Oceanus', logic: 'INFINITE ENCLOSURE', color: '#304868', lynch: [{ t: 'edge', n: 'Oceanus', d: 'World limit' }, { t: 'edge', n: 'Rim', d: 'Triple' }] }
+        ];
+
+        const RING_NAMES = ['Cosmos', 'Cities', 'Agriculture', 'Dance', 'Oceanus'];
+        const LAYERS = [{ id: 0, name: 'Base' }, { id: 1, name: 'Agora' }, { id: 2, name: 'Ares/Athena' }, { id: 3.1, name: 'Plowing' }, { id: 3.2, name: 'Reaping' }, { id: 4, name: 'Vineyard' }, { id: 5, name: 'Dance' }];
+
+        let mode = 'poem', currentRing = 0, currentItem = 0, activeLayers = [0, 1, 2, 3.1, 3.2, 4, 5];
+        let mappings = {}; try { mappings = JSON.parse(localStorage.getItem('ultimateMappings') || '{}') } catch (e) { }
+
+        document.querySelectorAll('.mode-tab').forEach(t => t.onclick = () => { document.querySelectorAll('.mode-tab').forEach(x => x.classList.remove('active')); t.classList.add('active'); mode = t.dataset.mode; currentItem = 0; render() });
+        document.querySelectorAll('.ring-btn').forEach(b => b.onclick = () => { document.querySelectorAll('.ring-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); currentRing = +b.dataset.ring; document.getElementById('ring-label').textContent = RING_NAMES[currentRing].toUpperCase(); document.getElementById('coord-display').textContent = 'R' + currentRing; currentItem = 0; render(); updateShaderRing() });
+
+        function render() {
+            const lb = document.getElementById('left-body'), rb = document.getElementById('right-body');
+            document.getElementById('left-title').textContent = { poem: 'Iliad XVIII', territory: 'Territories', lynch: 'Lynch Elements', layers: 'Narrative Layers' }[mode];
+            if (mode === 'poem') renderPoem(lb, rb);
+            else if (mode === 'territory') renderTerritory(lb, rb);
+            else if (mode === 'lynch') renderLynch(lb, rb);
+            else if (mode === 'layers') renderLayers(lb, rb);
+        }
+
+        function renderPoem(lb, rb) {
+            const filtered = POEM.filter(p => p.ring === currentRing);
+            lb.innerHTML = filtered.map((p, i) => `<div class="list-item ${i === currentItem ? 'active' : ''}" data-idx="${i}"><div class="item-num">${p.n}</div><div>${p.t}</div><div class="item-sub">${p.zone}${p.note ? ' • ' + p.note : ''}</div></div>`).join('');
+            lb.querySelectorAll('.list-item').forEach((el, i) => el.onclick = () => { currentItem = i; render() });
+            const p = filtered[currentItem] || POEM[0];
+            document.getElementById('active-line').innerHTML = `<div class="badge-greek">${p.g}</div><div class="badge-trans">${p.t}</div>`;
+            rb.innerHTML = `<div class="section"><div class="section-title">Line ${p.n}</div><div class="info-row"><span>Ring</span><span>${RING_NAMES[p.ring]}</span></div><div class="info-row"><span>Zone</span><span>${p.zone}</span></div><div class="info-row"><span>Layer</span><span>${p.layer}</span></div>${p.note ? `<div class="note-badge">${p.note}</div>` : ''}</div><div class="section"><div class="section-title">Annotation</div><textarea class="annotation" placeholder="Notes...">${mappings[p.n]?.annotation || ''}</textarea></div>`;
+            rb.querySelector('.annotation').oninput = e => { mappings[p.n] = { ...(mappings[p.n] || {}), annotation: e.target.value }; localStorage.setItem('ultimateMappings', JSON.stringify(mappings)) };
+        }
+
+        function renderTerritory(lb, rb) {
+            const filtered = TERRITORIES.filter(t => t.ring === currentRing);
+            lb.innerHTML = filtered.map((t, i) => `<div class="list-item ${i === currentItem ? 'active' : ''}" style="border-left-color:${t.color}"><div>${t.name}</div><div class="item-sub">${t.logic}</div></div>`).join('');
+            lb.querySelectorAll('.list-item').forEach((el, i) => el.onclick = () => { currentItem = i; render() });
+            const t = filtered[currentItem] || TERRITORIES[0];
+            rb.innerHTML = `<div class="section"><div class="section-title">${t.name}</div><div class="info-row"><span>Logic</span><span>${t.logic}</span></div></div><div class="section"><div class="section-title">Lynch Elements</div>${t.lynch.map(e => `<div class="element-card ${e.t}"><div>${e.n}</div><div class="item-sub">${e.d}</div></div>`).join('')}</div>`;
+        }
+
+        function renderLynch(lb, rb) {
+            const allLynch = TERRITORIES.filter(t => t.ring === currentRing).flatMap(t => t.lynch.map(l => ({ ...l, territory: t.name })));
+            lb.innerHTML = allLynch.map((l, i) => `<div class="list-item ${i === currentItem ? 'active' : ''}" style="border-left-color:${l.t === 'landmark' ? '#a060c0' : l.t === 'path' ? '#60a060' : l.t === 'node' ? '#c0a040' : '#c04040'}"><div>${l.n}</div><div class="item-sub">${l.territory}</div></div>`).join('');
+            lb.querySelectorAll('.list-item').forEach((el, i) => el.onclick = () => { currentItem = i; render() });
+            const l = allLynch[currentItem];
+            rb.innerHTML = l ? `<div class="section"><div class="section-title">${l.t.toUpperCase()}</div><div class="info-row"><span>Name</span><span>${l.n}</span></div><div class="info-row"><span>Territory</span><span>${l.territory}</span></div><div class="note-badge">${l.d}</div></div>` : '';
+        }
+
+        function renderLayers(lb, rb) {
+            lb.innerHTML = `<div class="section"><div class="section-title">Toggle Layers</div>${LAYERS.map(l => `<label class="layer-toggle"><input type="checkbox" ${activeLayers.includes(l.id) ? 'checked' : ''} data-layer="${l.id}"><span>${l.name}</span></label>`).join('')}</div>`;
+            lb.querySelectorAll('input').forEach(inp => inp.onchange = () => { const lid = parseFloat(inp.dataset.layer); if (inp.checked) activeLayers.push(lid); else activeLayers = activeLayers.filter(x => x !== lid); updateShaderLayers() });
+            rb.innerHTML = `<div class="section"><div class="section-title">Active Layers</div><div style="font-size:0.75rem;color:var(--text-dim)">${activeLayers.sort().join(', ')}</div></div><div class="section"><div class="section-title">Layer Legend</div><div class="info-row"><span>0</span><span>Base geometry</span></div><div class="info-row"><span>1</span><span>Agora (Elders)</span></div><div class="info-row"><span>2</span><span>Ares/Athena (MEIZONES)</span></div><div class="info-row"><span>3.1</span><span>Plowing (THAUMA)</span></div><div class="info-row"><span>3.2</span><span>Reaping</span></div><div class="info-row"><span>4</span><span>Vineyard</span></div><div class="info-row"><span>5</span><span>Dance (Knossos)</span></div></div>`;
+        }
+
+        // THREE.JS + SHADERS
+        const container = document.getElementById('canvas-panel');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x04040a);
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(0, 10, 12);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        container.insertBefore(renderer.domElement, container.firstChild);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        const vertexShader = `
+uniform float uTime;
+uniform float uActiveRing;
+varying float vDist,vAngle,vRing,vLayer,vElevation;
+varying vec3 vPos;
+void main(){
+    vec3 pos=position;
+    vec2 uv2=uv-0.5;
+    float dist=length(uv2)*2.0;
+    float angle=atan(uv2.y,uv2.x);
+    vDist=dist;vAngle=angle;
+    float elev=0.0;
+    vRing=0.0;vLayer=0.0;
+    if(dist>0.88){elev=sin(dist*180.0-uTime*4.0)*0.04;vRing=4.0;}
+    else if(dist>0.70){elev=0.1;vRing=3.0;vLayer=5.0;}
+    else if(dist>0.46){vRing=2.0;elev=0.15;
+        if(angle>1.5){vLayer=3.1;elev+=sin(dist*350.0)*0.015;}
+        else if(angle>0.0){vLayer=3.2;}
+        else if(angle>-1.5){vLayer=4.0;elev+=step(0.9,fract(dist*100.0))*0.04;}
+    }
+    else if(dist>0.24){vRing=1.0;elev=0.2;
+        if(angle>0.0){float grid=step(0.1,fract(dist*180.0))*step(0.1,fract(angle*50.0));elev+=grid*0.12;if(length(vec2(dist-0.34,angle-1.5))<0.05){elev+=0.06;vLayer=1.0;}}
+        else{elev+=step(0.4,fract(dist*20.0))*0.2;if(length(vec2(dist-0.32,angle+1.5))<0.04){elev+=0.25;vLayer=2.0;}}
+    }
+    else{elev=0.4-dist*1.5;vRing=0.0;}
+    elev+=(1.0-dist*dist)*0.5;
+    float highlight=(vRing==uActiveRing)?0.08:0.0;
+    elev+=highlight;
+    pos.z+=elev;
+    vElevation=elev;vPos=pos;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.0);
+}`;
+
+        const fragmentShader = `
+uniform float uTime;
+uniform float uActiveRing;
+varying float vDist,vAngle,vRing,vLayer,vElevation;
+varying vec3 vPos;
+void main(){
+    vec3 cBronze=vec3(0.4,0.25,0.15);
+    vec3 cGold=vec3(1.0,0.85,0.35);
+    vec3 cSilver=vec3(0.9,0.92,1.0);
+    vec3 cKyanos=vec3(0.02,0.08,0.3);
+    vec3 cNiello=vec3(0.05,0.04,0.03);
+    vec3 color=cBronze;
+    if(vRing>3.5){color=mix(cKyanos,cSilver,0.4+0.2*sin(uTime*2.0+vDist*25.0));}
+    else if(vRing>2.5){float laby=step(0.5,fract(vDist*70.0))*step(0.5,fract(vAngle*35.0));color=mix(cGold,cBronze,laby);}
+    else if(vRing>1.5){
+        if(vLayer>3.05&&vLayer<3.15){color=mix(cNiello,cGold,0.1);if(fract(vDist*350.0)>0.85)color=cGold*0.9;}
+        else if(vLayer>3.15&&vLayer<3.25){color=mix(cGold,cBronze,0.4);}
+        else if(vLayer>3.5){color=mix(cKyanos,vec3(0.15,0.02,0.1),0.6);}
+        else{color=vec3(0.12,0.2,0.1);}
+    }
+    else if(vRing>0.5){
+        if(vAngle>0.0){color=vec3(0.95,0.93,0.9);if(vLayer>0.5&&vLayer<1.5)color=vec3(1.0);if(vElevation>0.35)color=cGold;}
+        else{color=mix(cBronze,vec3(0.5,0.05,0.02),0.35);if(vLayer>1.5&&vLayer<2.5)color=cGold*3.5;}
+    }
+    else{color=mix(cKyanos,cSilver,0.15);float stars=step(0.995,fract(sin(dot(vPos.xy,vec2(12.3,7.8)))*43758.5));color+=stars*vec3(2.0,2.0,3.0);}
+    vec3 dx=dFdx(vPos),dy=dFdy(vPos);
+    vec3 n=normalize(cross(dx,dy));
+    float diff=max(dot(n,normalize(vec3(10.0,25.0,8.0))),0.0);
+    float spec=pow(max(dot(reflect(-normalize(vec3(10.0,25.0,8.0)),n),vec3(0.0,0.0,1.0)),0.0),50.0);
+    vec3 lit=color*(0.3+diff*1.5)+cGold*spec*0.6;
+    float highlight=(vRing==uActiveRing)?0.15:0.0;
+    lit+=vec3(highlight*0.5,highlight*0.4,0.0);
+    float alpha=1.0-smoothstep(0.97,1.0,vDist);
+    if(alpha<0.01)discard;
+    gl_FragColor=vec4(pow(lit,vec3(0.75)),alpha);
+}`;
+
+        const shieldGeo = new THREE.PlaneGeometry(20, 20, 512, 512);
+        const shieldMat = new THREE.ShaderMaterial({
+            vertexShader, fragmentShader,
+            uniforms: { uTime: { value: 0 }, uActiveRing: { value: 0 } },
+            transparent: true, extensions: { derivatives: true }
+        });
+        const shield = new THREE.Mesh(shieldGeo, shieldMat);
+        shield.rotation.x = -Math.PI / 2;
+        scene.add(shield);
+
+        scene.add(new THREE.AmbientLight(0x404050, 0.4));
+        const sun = new THREE.DirectionalLight(0xffeedd, 0.6);
+        sun.position.set(10, 20, 10);
+        scene.add(sun);
+
+        function updateShaderRing() { shieldMat.uniforms.uActiveRing.value = currentRing }
+        function updateShaderLayers() {/* future: pass layer array to shader */ }
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            shieldMat.uniforms.uTime.value = clock.getElapsedTime();
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        let resizing = null;
+        document.querySelectorAll('.resize-handle').forEach(h => { h.onmousedown = () => { resizing = h.dataset.resize; document.body.style.cursor = 'col-resize' } });
+        document.addEventListener('mousemove', e => { if (!resizing) return; if (resizing === 'left') document.getElementById('left-panel').style.width = Math.max(240, Math.min(450, e.clientX)) + 'px'; else document.getElementById('right-panel').style.width = Math.max(240, Math.min(400, innerWidth - e.clientX)) + 'px'; camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight) });
+        document.addEventListener('mouseup', () => { resizing = null; document.body.style.cursor = '' });
+        window.addEventListener('resize', () => { camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight) });
+
+        render();
+        updateShaderRing();
+    </script>
+    
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

@@ -1,0 +1,94 @@
+title: "shield-vignette-assembly: Vignette Assembly System"
+description: "Complete implementation of Shield vignettes from ma.md. 7 navigable vignettes with elements, assembly scripts, generative descriptions, material hierarchy, balanced concentric ring layout."
+location: "7 vignettes from ma.md"
+source: "shield-vignette-assembly.html"
+
+entities:
+  - id: "e_vignette_001"
+    type: "vignette"
+    name: "Cosmic Boss"
+    ring: 0
+    elements: ["Earth", "Sky", "Sea", "Sun", "Moon", "Constellations"]
+    assembly: "install_cosmic_frame()"
+    
+  - id: "e_vignette_002"
+    type: "vignette"
+    name: "Wedding City (Peace)"
+    ring: 1
+    elements: ["Procession", "Torches", "Agora", "Elders", "Talents"]
+    assembly: "build_wedding_city()"
+    
+  - id: "e_vignette_003"
+    type: "vignette"
+    name: "Besieged City (War)"
+    ring: 1
+    elements: ["Walls", "Ambush", "Ares", "Athena", "Ker"]
+    assembly: "build_siege_city()"
+    
+  - id: "e_vignette_004"
+    type: "vignette"
+    name: "Plowing Field"
+    ring: 2
+    elements: ["Furrows", "Plowmen", "Headland", "Wine cup", "THAUMA"]
+    assembly: "install_plowing_field()"
+    mechanism: "SMA thermal actuation"
+    
+  - id: "e_vignette_005"
+    type: "vignette"
+    name: "Vintage Scene"
+    ring: 2
+    elements: ["Kyanos ditch", "Tin fence", "Path", "Grapes", "Boy", "Lions", "Dogs"]
+    assembly: "install_vintage_scene()"
+    
+  - id: "e_vignette_006"
+    type: "vignette"
+    name: "Dancing Choros"
+    ring: 3
+    elements: ["Floor", "Dancers male", "Dancers female", "Tumblers", "Crowd"]
+    assembly: "install_dancing_floor()"
+    parallel: "Daedalus at Knossos"
+    
+  - id: "e_vignette_007"
+    type: "vignette"
+    name: "River Oceanus"
+    ring: 4
+    elements: ["Oceanus", "Triple rim"]
+    assembly: "apply_oceanus_rim()"
+    
+  - id: "e_generative_descriptions"
+    type: "content"
+    name: "Generative Descriptions"
+    purpose: "Prose narration of each vignette"
+    style: "Ekphrastic + technical"
+
+goals:
+  - id: "g_vignette_complete"
+    name: "All 7 vignettes from ma.md"
+    status: "ACHIEVED"
+    
+  - id: "g_assembly_scripts"
+    name: "Show Python-style assembly functions"
+    status: "ACHIEVED"
+    
+  - id: "g_generative"
+    name: "Prose descriptions per vignette"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_execution"
+    name: "Assembly scripts are documentation, not executable"
+
+shifts:
+  - id: "s_vignette_select"
+    name: "Click vignette to see assembly script + description"
+
+relations:
+  - "[assembles] assembly_script -> vignette"
+  - "[describes] generative_description -> vignette"
+
+canon_compliance:
+  vignettes: 7
+  assembly: true
+  materials: true
+  generative: true
+  ma_md_source: true

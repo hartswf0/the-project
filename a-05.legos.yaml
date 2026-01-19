@@ -1,0 +1,22 @@
+title: "a-05: Terrain Variant 2"
+description: "Another Three.js Shield terrain visualization variant exploring different noise parameters."
+location: "Zone-based terrain structure"
+source: "a-05.html"
+
+entities:
+  - id: "e_terrain"
+    type: "mechanism"
+    name: "FBM Terrain Generation"
+
+goals:
+  - id: "g_terrain"
+    name: "Generate terrain via noise functions"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_rings"
+    name: "Missing ring structure"
+
+canon_compliance:
+  rings: false
+  terrain: true

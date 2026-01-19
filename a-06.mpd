@@ -1,0 +1,47 @@
+0 FILE a-06.mpd
+0 Name: a-06 5-Ring Shader Shield
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-ring concentric structure
+0   Entities: Ring 0-4, Peace City, War City
+0   Goals: Ring structure (ACHIEVED), City differentiation (ACHIEVED)
+0   Obstacles: Missing landmarks, No narrative layers
+0   Shifts: Ring determines material color
+0 //
+0 // CANON COMPLIANCE: Rings=YES, Peace/War=YES, Landmarks=NO, THAUMA=NO
+0 //
+0 STEP 01: RING 0 - COSMOS
+1 272   0   0   0    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // Center boss - dark blue cosmos
+
+0 STEP 02: RING 1A - PEACE CITY
+1 1    40   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 1    40   4  20    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 // Marble white city blocks with grid pattern
+
+0 STEP 03: RING 1B - WAR CITY
+1 28  -40   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 28  -40   8  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 28  -40   8  20    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 // Bronze/blood colored walls, higher for siege
+
+0 STEP 04: RING 2 - AGRICULTURE
+1 28   80   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 28   85   2  10    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 28   90   2  20    1 0 0  0 1 0  0 0 1   parts/30374.dat
+0 // Crop row pattern (furrows)
+
+0 STEP 05: RING 3 - DANCE
+1 15  120   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15  120   2  20    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Dance floor pattern
+
+0 STEP 06: RING 4 - OCEANUS
+1 272 150   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 // Animated wave pattern at rim
+
+0 NOFILE

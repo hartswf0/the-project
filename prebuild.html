@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Prebuild Blueprint</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --bronze: #8b4513;
+            --silver: #c0c0c0;
+            --tin: #7f7f7f;
+            --enamel: #1a3a5c;
+            --bg: #0a0a0a;
+            --text: #e0e0e0;
+            --muted: #888;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 400px 1fr 320px;
+            height: 100vh;
+        }
+
+        /* Left Panel: Line Index */
+        .line-index {
+            background: #111;
+            border-right: 1px solid #333;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .line-index h2 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .line-entry {
+            display: flex;
+            padding: 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .line-entry:hover {
+            background: #1a1a1a;
+        }
+
+        .line-entry.active {
+            background: #222;
+            border-left: 3px solid var(--gold);
+        }
+
+        .line-num {
+            color: var(--gold);
+            font-weight: bold;
+            width: 60px;
+            flex-shrink: 0;
+        }
+
+        .line-content {
+            color: var(--muted);
+            font-style: italic;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Center: Blueprint Canvas */
+        .blueprint {
+            background: #0d0d0d;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blueprint-title {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+        }
+
+        .blueprint-title h1 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--gold);
+        }
+
+        .blueprint-title p {
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        #shield-canvas {
+            display: block;
+            margin: auto;
+        }
+
+        /* Right Panel: Vignette Detail */
+        .vignette-panel {
+            background: #111;
+            border-left: 1px solid #333;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .vignette-panel h2 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .vignette-header {
+            margin-bottom: 20px;
+        }
+
+        .vignette-header h3 {
+            font-size: 0.9rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .vignette-header .lines {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .material-list {
+            list-style: none;
+        }
+
+        .material-list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .material-swatch {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        .material-name {
+            flex: 1;
+        }
+
+        .material-use {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        .element-list {
+            list-style: none;
+        }
+
+        .element-list li {
+            padding: 8px;
+            background: #1a1a1a;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            border-left: 3px solid #333;
+        }
+
+        .element-list li.path {
+            border-left-color: #4CAF50;
+        }
+
+        .element-list li.edge {
+            border-left-color: #f44336;
+        }
+
+        .element-list li.node {
+            border-left-color: #FF9800;
+        }
+
+        .element-list li.landmark {
+            border-left-color: #9C27B0;
+        }
+
+        .element-name {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .element-desc {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .greek-text {
+            font-style: italic;
+            color: #a89f91;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: 'Times New Roman', serif;
+            font-size: 0.85rem;
+        }
+
+        .assembly-step {
+            padding: 10px;
+            background: #1a1a1a;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .step-num {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            width: 20px;
+            height: 20px;
+            background: var(--gold);
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .step-content {
+            padding-left: 30px;
+        }
+
+        .step-content .technique {
+            font-size: 0.7rem;
+            color: var(--muted);
+        }
+
+        /* Ring indicator in canvas */
+        .ring-label {
+            fill: #444;
+            font-size: 10px;
+            text-anchor: middle;
+        }
+
+        .ring-label-active {
+            fill: var(--gold);
+        }
+
+        /* Zoom controls */
+        .zoom-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .zoom-btn {
+            width: 36px;
+            height: 36px;
+            background: #222;
+            border: 1px solid #444;
+            color: #888;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-btn:hover {
+            background: #333;
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Left: Line Index -->
+        <div class="line-index">
+            <h2>Iliad 18 — Line Index</h2>
+            <div id="line-list"></div>
+        </div>
+
+        <!-- Center: Blueprint Canvas -->
+        <div class="blueprint">
+            <div class="blueprint-title">
+                <h1>Shield Prebuild</h1>
+                <p>Vignette Assembly System • Click a zone to inspect</p>
+            </div>
+            <svg id="shield-canvas" viewBox="-300 -300 600 600"></svg>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="zoom(1.2)">+</button>
+                <button class="zoom-btn" onclick="zoom(0.8)">−</button>
+                <button class="zoom-btn" onclick="resetZoom()">⌂</button>
+            </div>
+        </div>
+
+        <!-- Right: Vignette Detail -->
+        <div class="vignette-panel">
+            <h2>Vignette Detail</h2>
+            <div id="vignette-content">
+                <div class="vignette-header">
+                    <h3>Select a Zone</h3>
+                    <div class="lines">Click on the blueprint to see assembly details</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // SHIELD DATA: Line-by-line with vignette assembly specs
+        // ============================================================
+        const shieldData = {
+            rings: [
+                {
+                    id: 'cosmos',
+                    name: 'The Cosmic Boss',
+                    innerR: 0,
+                    outerR: 60,
+                    color: '#1a1a40',
+                    lines: '483-489',
+                    spatialLogic: 'ORIENTATION',
+                    vignettes: ['V001']
+                },
+                {
+                    id: 'cities',
+                    name: 'The Two Cities',
+                    innerR: 60,
+                    outerR: 120,
+                    color: '#2a2520',
+                    lines: '490-540',
+                    spatialLogic: 'CONVERGENCE / BREACH',
+                    vignettes: ['V002', 'V003']
+                },
+                {
+                    id: 'agriculture',
+                    name: 'Agricultural Belt',
+                    innerR: 120,
+                    outerR: 190,
+                    color: '#252a20',
+                    lines: '541-589',
+                    spatialLogic: 'RHYTHM / ENCLOSURE',
+                    vignettes: ['V004', 'V005', 'V006', 'V007']
+                },
+                {
+                    id: 'dance',
+                    name: 'The Dance Floor',
+                    innerR: 190,
+                    outerR: 240,
+                    color: '#2a2025',
+                    lines: '590-606',
+                    spatialLogic: 'MOTION',
+                    vignettes: ['V008']
+                },
+                {
+                    id: 'oceanus',
+                    name: 'River Oceanus',
+                    innerR: 240,
+                    outerR: 260,
+                    color: '#152530',
+                    lines: '607-608',
+                    spatialLogic: 'CONTAINMENT',
+                    vignettes: ['V009']
+                }
+            ],
+
+            vignettes: {
+                'V001': {
+                    id: 'V001',
+                    name: 'The Cosmic Boss',
+                    zone: 'Central Dome',
+                    radius: '0-15cm from center',
+                    lines: [
+                        { num: 483, greek: 'Ἐν μὲν γαῖαν ἔτευξ᾽, ἐν δ᾽ οὐρανόν, ἐν δὲ θάλασσαν', trans: 'He made Earth, Sky, and Sea' },
+                        { num: 484, greek: 'ἠέλιόν τ᾽ ἀκάμαντα σελήνην τε πλήθουσαν', trans: 'And the weariless Sun and the Moon at full' },
+                        { num: 485, greek: 'ἐν δὲ τὰ τείρεα πάντα, τά τ᾽ οὐρανὸς ἐστεφάνωται', trans: 'And all the constellations that crown the sky' },
+                        { num: 486, greek: 'Πληϊάδας θ᾽ Ὑάδας τε τό τε σθένος Ὠρίωνος', trans: 'Pleiades, Hyades, and mighty Orion' },
+                        { num: 487, greek: 'Ἄρκτον θ᾽, ἣν καὶ Ἄμαξαν ἐπίκλησιν καλέουσιν', trans: 'And the Bear, which men also call the Wain' },
+                        { num: 488, greek: 'ἥ τ᾽ αὐτοῦ στρέφεται καί τ᾽ Ὠρίωνα δοκεύει', trans: 'Which circles in place and watches Orion' },
+                        { num: 489, greek: 'οἴη δ᾽ ἄμμορός ἐστι λοετρῶν Ὠκεανοῖο', trans: 'Alone has no share in the baths of Ocean' }
+                    ],
+                    materials: [
+                        { name: 'Gold', use: 'Earth disc, Sun (electrum)', color: '#d4af37' },
+                        { name: 'Silver', use: 'Moon, Bear stars, Sea ring', color: '#c0c0c0' },
+                        { name: 'Blue Enamel', use: 'Sky dome (cloisonné)', color: '#1a3a5c' }
+                    ],
+                    elements: [
+                        { type: 'landmark', name: 'Earth (γαῖα)', desc: 'Central gold disc, 8cm diameter' },
+                        { type: 'landmark', name: 'Weariless Sun', desc: 'Electrum disc, eastern quadrant, 12 rays' },
+                        { type: 'landmark', name: 'Full Moon', desc: 'Silver disc, western quadrant' },
+                        { type: 'landmark', name: 'The Bear', desc: 'NORTH LOCK — never bathes in Ocean' },
+                        { type: 'landmark', name: 'Orion', desc: 'Belt + shoulders, 7 gold studs' },
+                        { type: 'landmark', name: 'Pleiades', desc: '7 stars in tight cluster' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Raise boss from center', technique: 'Repoussé (hammer from reverse)' },
+                        { step: 2, action: 'Inlay gold Earth disc', technique: 'Chase channels, press-fit gold' },
+                        { step: 3, action: 'Apply blue enamel dome', technique: 'Cloisonné firing' },
+                        { step: 4, action: 'Set constellation studs', technique: 'Drill holes, press gold studs' },
+                        { step: 5, action: 'Verify Bear position', technique: 'CRITICAL: Must not touch Ocean rim' }
+                    ]
+                },
+                'V002': {
+                    id: 'V002',
+                    name: 'City at Peace',
+                    zone: 'Ring 1A (angle > 0°)',
+                    radius: '15-30cm from center',
+                    lines: [
+                        { num: 490, greek: 'Ἐν δὲ δύω ποίησε πόλεις μερόπων ἀνθρώπων', trans: 'He made two cities of mortal men' },
+                        { num: 491, greek: 'καλάς. ἐν τῇ μέν ῥα γάμοι τ᾽ ἔσαν εἰλαπίναι τε', trans: 'Beautiful. In one were weddings and feasts' },
+                        { num: 493, greek: 'νύμφας δ᾽ ἐκ θαλάμων...ἠγίνεον ἀνὰ ἄστυ', trans: 'Brides led from chambers through the city' },
+                        { num: 494, greek: 'πολὺς δ᾽ ὑμέναιος ὀρώρει', trans: 'And the wedding song rose high' },
+                        { num: 497, greek: 'λαοὶ δ᾽ εἰν ἀγορῇ ἔσαν ἁθρόοι', trans: 'The people were gathered in assembly' },
+                        { num: 504, greek: 'οἱ δὲ γέροντες ἥατ᾽ ἐπὶ ξεστοῖσι λίθοις ἱερῷ ἐνὶ κύκλῳ', trans: 'Elders sat on polished stones in sacred circle' },
+                        { num: 507, greek: 'κεῖτο δ᾽ ἄρ᾽ ἐν μέσσοισι δύω χρυσοῖο τάλαντα', trans: 'In the center lay two talents of gold' }
+                    ],
+                    materials: [
+                        { name: 'Gold', use: 'Torches, talents, city walls', color: '#d4af37' },
+                        { name: 'White Stone', use: 'Elder seats (limestone inlay)', color: '#f0f0e8' },
+                        { name: 'Tin', use: 'Crowd figures (common folk)', color: '#7f7f7f' }
+                    ],
+                    elements: [
+                        { type: 'path', name: 'Wedding Procession', desc: 'Torch-lit route through streets, sound: hymenaioi' },
+                        { type: 'node', name: 'The Agora', desc: 'Sacred circle of polished stones, 12 elders' },
+                        { type: 'node', name: 'Gold Talents', desc: 'Prize for straightest judgment — focal point' },
+                        { type: 'landmark', name: 'Herald Scepters', desc: 'Visual authority markers held by elders' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Chase city wall border', technique: '2mm gold-chased perimeter' },
+                        { step: 2, action: 'Engrave street paths', technique: 'Wavy lines = acoustic representation of song' },
+                        { step: 3, action: 'Install wedding figures', technique: '4mm gold brides, lean forward' },
+                        { step: 4, action: 'Create agora circle', technique: 'Inlay 12 white limestone seats' },
+                        { step: 5, action: 'Place gold talents', technique: '2x 8mm gold discs at exact center' }
+                    ]
+                },
+                'V003': {
+                    id: 'V003',
+                    name: 'City at War',
+                    zone: 'Ring 1B (angle < 0°)',
+                    radius: '15-30cm from center',
+                    lines: [
+                        { num: 509, greek: 'Τὴν δ᾽ ἑτέρην πόλιν ἀμφὶ δύω στρατοὶ ἥατο λαῶν', trans: 'Around the other city sat two armies' },
+                        { num: 516, greek: 'οἱ δ᾽ ἴσαν· ἦρχε δ᾽ ἄρα σφιν Ἄρης καὶ Παλλὰς Ἀθήνη', trans: 'They marched; Ares and Athena led them' },
+                        { num: 520, greek: 'ἐν ποταμῷ, ὅθι τ᾽ ἀρδμὸς ἔην πάντεσσι βοτοῖσιν', trans: 'By the river, the watering place for all herds' },
+                        { num: 525, greek: 'τερπόμενοι σύριγξι· δόλον δ᾽ οὔ τι προνόησαν', trans: 'Delighting in pipes; they sensed no treachery' },
+                        { num: 535, greek: 'ἐν δ᾽ Ἔρις ἐν δὲ Κυδοιμὸς ὁμίλεον, ἐν δ᾽ ὀλοὴ Κήρ', trans: 'Strife and Tumult mingled, and deadly Doom' }
+                    ],
+                    materials: [
+                        { name: 'Bronze', use: 'Warriors, armor (dark patina)', color: '#8b4513' },
+                        { name: 'Gold', use: 'Ares, Athena, Doom spirits', color: '#d4af37' },
+                        { name: 'Silver + Enamel', use: 'River', color: '#4a7a9c' },
+                        { name: 'Red Enamel', use: 'Blood on Ker\'s garment', color: '#8b0000' }
+                    ],
+                    elements: [
+                        { type: 'edge', name: 'City Wall', desc: 'Defended by wives, children, old men' },
+                        { type: 'node', name: 'Riverbed Ambush', desc: 'Soldiers in bronze, hidden in reeds' },
+                        { type: 'path', name: 'March to Ambush', desc: 'Led by 8mm golden Ares & Athena' },
+                        { type: 'landmark', name: 'Doom (Κήρ)', desc: 'Drags corpse, garment red with blood' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Raise city wall edge', technique: '3mm dark bronze perimeter' },
+                        { step: 2, action: 'Create river channel', technique: 'Silver inlay + blue enamel' },
+                        { step: 3, action: 'Install divine commanders', technique: 'CRITICAL: 8mm = MEIZONES (larger than mortals)' },
+                        { step: 4, action: 'Scatter corpse figures', technique: '15 bronze prone figures' },
+                        { step: 5, action: 'Apply blood patina to Ker', technique: 'Red enamel on shoulders' }
+                    ]
+                },
+                'V004': {
+                    id: 'V004',
+                    name: 'The Plowing Field',
+                    zone: 'Ring 2A',
+                    radius: '30-45cm from center',
+                    lines: [
+                        { num: 541, greek: 'Ἐν δ᾽ ἐτίθει νειὸν μαλακήν, πίειραν ἄρουραν', trans: 'He set a soft, rich plowland' },
+                        { num: 542, greek: 'εὐρεῖαν τρίπολον', trans: 'Broad, thrice-plowed' },
+                        { num: 545, greek: 'τοῖσι δ᾽ ἔπειτ᾽ ἐπὶ δέπας μελιηδέος οἴνου', trans: 'A man would come offering a cup of honey-sweet wine' },
+                        { num: 548, greek: 'ἡ δὲ μελαίνετ᾽ ὄπισθεν, ἀρηρομένῃ δὲ ἐῴκει', trans: 'It blackened behind, looking like plowed earth' },
+                        { num: 549, greek: 'χρυσείη περ ἐοῦσα· τὸ δὴ περὶ θαῦμα τέτυκτο', trans: 'Though it was gold — a great wonder of craft' }
+                    ],
+                    materials: [
+                        { name: 'Gold (blackened)', use: 'Field surface — MIRACLE: gold → black earth', color: '#2a2a1a' },
+                        { name: 'Bronze', use: 'Oxen (straining haunches)', color: '#8b4513' },
+                        { name: 'Silver', use: 'Plow blade (moldboard)', color: '#c0c0c0' }
+                    ],
+                    elements: [
+                        { type: 'path', name: 'Furrows (ὄγμοι)', desc: 'Parallel lines, 12 count, alternating direction' },
+                        { type: 'node', name: 'Headland Turn', desc: 'Wine-cup rest station at field ends' },
+                        { type: 'landmark', name: 'Wine Bearer', desc: 'Standing figure with cup — reward node' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Lay gold base field', technique: 'Polish to mirror finish first' },
+                        { step: 2, action: 'Engrave 12 furrows', technique: '3mm channels, burnished dark' },
+                        { step: 3, action: 'Install plowing teams', technique: '4 teams in alternating directions' },
+                        { step: 4, action: 'Apply black patina behind plows', technique: 'CRITICAL: Gold must appear as black earth' }
+                    ]
+                },
+                'V005': {
+                    id: 'V005',
+                    name: 'The Reaping Estate',
+                    zone: 'Ring 2B',
+                    radius: '30-45cm from center',
+                    lines: [
+                        { num: 550, greek: 'Ἐν δ᾽ ἐτίθει τέμενος βασιλήϊον', trans: 'He set a king\'s estate' },
+                        { num: 556, greek: 'βασιλεὺς δ᾽ ἐν τοῖσι σιωπῇ σκῆπτρον ἔχων ἑστήκει', trans: 'The king stood among them in silence, holding his scepter' },
+                        { num: 558, greek: 'κήρυκες δ᾽ ἀπάνευθεν ὑπὸ δρυῒ δαῖτα πένοντο', trans: 'Heralds apart, under an oak, prepared a feast' }
+                    ],
+                    materials: [
+                        { name: 'Gold', use: 'Scepter, king figure', color: '#d4af37' },
+                        { name: 'Bronze', use: 'Reapers with sickles', color: '#8b4513' },
+                        { name: 'Oak Inlay', use: 'The Great Oak (natural landmark)', color: '#5c4033' }
+                    ],
+                    elements: [
+                        { type: 'path', name: 'Reaper Lines', desc: 'Swath paths, children carrying sheaves' },
+                        { type: 'node', name: 'Herald\'s Feast', desc: 'Under the oak, ox sacrifice' },
+                        { type: 'landmark', name: 'The King', desc: 'Standing silent, heart rejoicing — hierarchy marker' },
+                        { type: 'landmark', name: 'The Great Oak', desc: 'Natural orientation anchor' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Create swath pattern', technique: 'Engraved parallel lines with fallen grain' },
+                        { step: 2, action: 'Install king figure', technique: '6mm gold, rigid posture, scepter vertical' },
+                        { step: 3, action: 'Inlay oak trunk', technique: 'Dark wood grain in bronze' },
+                        { step: 4, action: 'Add feast preparation', technique: 'Herald figures, slaughtered ox' }
+                    ]
+                },
+                'V006': {
+                    id: 'V006',
+                    name: 'The Vineyard',
+                    zone: 'Ring 2C',
+                    radius: '30-45cm from center',
+                    lines: [
+                        { num: 561, greek: 'Ἐν δ᾽ ἐτίθει σταφυλῇσι μέγα βρίθουσαν ἀλωήν', trans: 'He set a vineyard heavy with grapes' },
+                        { num: 563, greek: 'ἑστήκει δὲ κάμαξι διαμπερὲς ἀργυρέῃσιν', trans: 'It stood on silver poles throughout' },
+                        { num: 564, greek: 'ἀμφὶ δὲ κυανέην κάπετον, περὶ δ᾽ ἕρκος ἔλασσε κασσιτέρου', trans: 'Around it a dark-blue ditch, and outside a fence of tin' },
+                        { num: 566, greek: 'μία δ᾽ οἴη ἀταρπιτὸς ἦεν ἐπ᾽ αὐτήν', trans: 'One single path led to it' },
+                        { num: 569, greek: 'τοῖσιν δ᾽ ἐν μέσσοισι πάϊς φόρμιγγι λιγείῃ ἱμερόεν κιθάριζε', trans: 'Among them a boy played sweetly on his lyre' }
+                    ],
+                    materials: [
+                        { name: 'Gold', use: 'Vines', color: '#d4af37' },
+                        { name: 'Silver', use: 'Poles (κάμαξι)', color: '#c0c0c0' },
+                        { name: 'Blue Enamel', use: 'Ditch (κυανέην κάπετον)', color: '#1a3a5c' },
+                        { name: 'Tin', use: 'Outer fence (ἕρκος)', color: '#7f7f7f' },
+                        { name: 'Dark Grapes', use: 'Black inlay clusters', color: '#2a1a2a' }
+                    ],
+                    elements: [
+                        { type: 'edge', name: 'Blue Ditch', desc: 'Encircling enamel moat' },
+                        { type: 'edge', name: 'Tin Fence', desc: 'Double barrier around vines' },
+                        { type: 'path', name: 'Single Path', desc: 'CRITICAL: One way in/out — access control' },
+                        { type: 'node', name: 'Boy with Lyre', desc: 'Center, playing sweetly — sonic focal point' },
+                        { type: 'landmark', name: 'Silver Poles', desc: 'Grid of glinting markers' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Chase ditch channel', technique: 'Fill with blue enamel (κύανος)' },
+                        { step: 2, action: 'Install tin fence', technique: 'Raised rim outside ditch' },
+                        { step: 3, action: 'Create single entry path', technique: 'Visible gap in fence/ditch' },
+                        { step: 4, action: 'Set silver pole grid', technique: 'Vertical studs, regular spacing' },
+                        { step: 5, action: 'Inlay dark grape clusters', technique: 'Black niello between gold vines' },
+                        { step: 6, action: 'Place boy with lyre at center', technique: '4mm gold figure, seated' }
+                    ]
+                },
+                'V007': {
+                    id: 'V007',
+                    name: 'The Pastoral (Herds & Lions)',
+                    zone: 'Ring 2D',
+                    radius: '30-45cm from center',
+                    lines: [
+                        { num: 573, greek: 'Ἐν δ᾽ ἀγέλην ποίησε βοῶν ὀρθοκραιράων', trans: 'He made a herd of straight-horned cattle' },
+                        { num: 574, greek: 'αἱ δὲ βόες χρυσοῖο τετεύχατο κασσιτέρου τε', trans: 'The cattle were wrought of gold and tin' },
+                        { num: 579, greek: 'σμερδαλέω δὲ λέοντε δύ᾽ ἐν πρώτῃσι βόεσσι ταῦρον ἐρύγμηλον ἐχέτην', trans: 'Two terrible lions held a bellowing bull' },
+                        { num: 587, greek: 'Ἐν δὲ νομὸν ποίησε...μέγαν οἰῶν ἀργεννάων', trans: 'He made a pasture of white sheep' }
+                    ],
+                    materials: [
+                        { name: 'Gold', use: 'Herdsmen (4 figures)', color: '#d4af37' },
+                        { name: 'Gold + Tin', use: 'Cattle (mixed alloy)', color: '#b8a050' },
+                        { name: 'Bronze (dark)', use: 'Lions (terror patina)', color: '#5c3a1a' }
+                    ],
+                    elements: [
+                        { type: 'path', name: 'Cattle Track', desc: 'From byre to pasture along river' },
+                        { type: 'node', name: 'Lion Attack', desc: 'VIOLENCE NODE — 2 lions seize bellowing bull' },
+                        { type: 'node', name: 'Dogs Frozen', desc: 'Barking but not daring to bite' },
+                        { type: 'edge', name: 'Reedy River', desc: 'Separates pasture from wild' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Create river edge', technique: 'Silver channel with reed texture' },
+                        { step: 2, action: 'Install cattle herd', technique: '30 gold/tin figures, varied poses' },
+                        { step: 3, action: 'Position lion attack', technique: '2 dark lions on bull, bull mid-bellow' },
+                        { step: 4, action: 'Place frozen dogs', technique: '9 figures, close but hesitant' },
+                        { step: 5, action: 'Add sheepfold enclosure', technique: 'Roofed shelter in valley' }
+                    ]
+                },
+                'V008': {
+                    id: 'V008',
+                    name: 'The Dance Floor',
+                    zone: 'Ring 3',
+                    radius: '45-60cm from center',
+                    lines: [
+                        { num: 590, greek: 'Ἐν δὲ χορὸν ποίκιλλε περικλυτὸς ἀμφιγυήεις', trans: 'The famous Lame One wrought a dancing floor' },
+                        { num: 591, greek: 'τῷ ἴκελον οἷόν ποτ᾽ ἐνὶ Κνωσῷ εὐρείῃ Δαίδαλος ἤσκησεν', trans: 'Like that which Daedalus once made in wide Knossos' },
+                        { num: 599, greek: 'ὡς ὅτε τις τροχὸν ἄρμενον ἐν παλάμῃσιν ἑζόμενος κεραμεὺς πειρήσεται', trans: 'As when a potter tests his wheel fitted to his hands' },
+                        { num: 604, greek: 'δοιὼ δὲ κυβιστητῆρε κατ᾽ αὐτοὺς μολπῆς ἐξάρχοντες ἐδίνευον κατὰ μέσσους', trans: 'Two tumblers whirled in the center, leading the song' }
+                    ],
+                    materials: [
+                        { name: 'Fine Linen', use: 'Women\'s garments (white chased)', color: '#f5f5f0' },
+                        { name: 'Oil-gleaming Tunics', use: 'Men\'s garments (burnished)', color: '#c0a070' },
+                        { name: 'Gold Daggers', use: 'On silver baldrics', color: '#d4af37' },
+                        { name: 'Silver Baldrics', use: 'Sword straps', color: '#c0c0c0' }
+                    ],
+                    elements: [
+                        { type: 'path', name: 'Circular Track', desc: 'Potter\'s wheel motion — centripetal' },
+                        { type: 'path', name: 'Linear Runs', desc: 'Rows running toward each other' },
+                        { type: 'node', name: 'Two Tumblers', desc: 'Center, whirling, leading song — kinetic focus' },
+                        { type: 'node', name: 'The Crowd', desc: 'Passive ring bounding active center' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Polish dance floor smooth', technique: 'Mirror finish, no texture' },
+                        { step: 2, action: 'Install dancer ring', technique: 'Hand-holding figures, alternating M/F' },
+                        { step: 3, action: 'Create motion suggestion', technique: 'Slight lean in direction of spin' },
+                        { step: 4, action: 'Place tumblers at center', technique: '2 figures in mid-flip' }
+                    ]
+                },
+                'V009': {
+                    id: 'V009',
+                    name: 'River Oceanus',
+                    zone: 'Outer Rim',
+                    radius: 'Shield edge',
+                    lines: [
+                        { num: 607, greek: 'Ἐν δ᾽ ἐτίθει ποταμοῖο μέγα σθένος Ὠκεανοῖο', trans: 'He set the great might of the River Ocean' },
+                        { num: 608, greek: 'ἄντυγα πὰρ πυμάτην σάκεος πύκα ποιητοῖο', trans: 'Along the uttermost rim of the well-wrought shield' }
+                    ],
+                    materials: [
+                        { name: 'Threefold Rim', use: 'Glittering metal (τρίπλακα μαρμαρέην)', color: '#d4af37' },
+                        { name: 'Blue Enamel', use: 'River water suggestion', color: '#1a3a5c' }
+                    ],
+                    elements: [
+                        { type: 'edge', name: 'Oceanus', desc: 'ULTIMATE EDGE — contains entire microcosm' },
+                        { type: 'landmark', name: 'Bear\'s Exemption', desc: 'Only constellation that never touches Ocean' }
+                    ],
+                    assembly: [
+                        { step: 1, action: 'Raise threefold rim', technique: 'Triple concentric ridges' },
+                        { step: 2, action: 'Apply wave pattern', technique: 'Engraved flowing lines' },
+                        { step: 3, action: 'Verify Bear clearance', technique: 'CRITICAL: Bear must not touch rim' }
+                    ]
+                }
+            }
+        };
+
+        // ============================================================
+        // LINE INDEX DATA
+        // ============================================================
+        const lineIndex = [
+            { num: 478, text: 'He made a shield massive and sturdy...', vignette: null },
+            { num: 479, text: '...five-fold, and fashioned designs upon it...', vignette: null },
+            { num: 483, text: 'Earth, Sky, and Sea...', vignette: 'V001' },
+            { num: 484, text: '...the weariless Sun and Moon at full...', vignette: 'V001' },
+            { num: 485, text: '...all the constellations...', vignette: 'V001' },
+            { num: 486, text: 'Pleiades, Hyades, Orion...', vignette: 'V001' },
+            { num: 487, text: 'The Bear, which men call the Wain...', vignette: 'V001' },
+            { num: 489, text: '...alone has no share in Ocean\'s baths.', vignette: 'V001' },
+            { num: 490, text: 'Two cities of mortal men...', vignette: 'V002' },
+            { num: 493, text: 'Brides led through the city...', vignette: 'V002' },
+            { num: 494, text: '...wedding song rose high...', vignette: 'V002' },
+            { num: 497, text: 'People gathered in assembly...', vignette: 'V002' },
+            { num: 504, text: 'Elders on polished stones...', vignette: 'V002' },
+            { num: 507, text: 'Two talents of gold in center...', vignette: 'V002' },
+            { num: 509, text: 'Around the other city, two armies...', vignette: 'V003' },
+            { num: 516, text: 'Ares and Athena led them...', vignette: 'V003' },
+            { num: 520, text: 'By the river watering place...', vignette: 'V003' },
+            { num: 525, text: '...delighting in pipes, no foreboding...', vignette: 'V003' },
+            { num: 535, text: 'Strife, Tumult, and deadly Doom...', vignette: 'V003' },
+            { num: 541, text: 'A soft, rich plowland...', vignette: 'V004' },
+            { num: 545, text: '...cup of honey-sweet wine...', vignette: 'V004' },
+            { num: 548, text: 'It blackened behind, like plowed earth...', vignette: 'V004' },
+            { num: 549, text: '...though it was gold — great wonder.', vignette: 'V004' },
+            { num: 550, text: 'A king\'s estate...', vignette: 'V005' },
+            { num: 556, text: 'The king stood in silence...', vignette: 'V005' },
+            { num: 558, text: 'Heralds under an oak...', vignette: 'V005' },
+            { num: 561, text: 'A vineyard heavy with grapes...', vignette: 'V006' },
+            { num: 564, text: 'Dark-blue ditch, tin fence...', vignette: 'V006' },
+            { num: 566, text: 'One single path led to it...', vignette: 'V006' },
+            { num: 569, text: 'A boy played sweetly on lyre...', vignette: 'V006' },
+            { num: 573, text: 'A herd of straight-horned cattle...', vignette: 'V007' },
+            { num: 579, text: 'Two terrible lions seized a bull...', vignette: 'V007' },
+            { num: 587, text: 'A pasture of white sheep...', vignette: 'V007' },
+            { num: 590, text: 'A dancing floor like Daedalus made...', vignette: 'V008' },
+            { num: 599, text: '...as a potter tests his wheel...', vignette: 'V008' },
+            { num: 604, text: 'Two tumblers whirled in center...', vignette: 'V008' },
+            { num: 607, text: 'The great might of River Ocean...', vignette: 'V009' },
+            { num: 608, text: '...along the uttermost rim.', vignette: 'V009' }
+        ];
+
+        // ============================================================
+        // RENDER FUNCTIONS
+        // ============================================================
+        const svg = document.getElementById('shield-canvas');
+        let currentZoom = 1;
+        let selectedVignette = null;
+
+        function renderShield() {
+            svg.innerHTML = '';
+
+            // Background
+            const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            bg.setAttribute('cx', 0);
+            bg.setAttribute('cy', 0);
+            bg.setAttribute('r', 280);
+            bg.setAttribute('fill', '#0a0a0a');
+            svg.appendChild(bg);
+
+            // Rings
+            shieldData.rings.forEach((ring, i) => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'ring');
+                g.setAttribute('data-ring', ring.id);
+                g.style.cursor = 'pointer';
+
+                // Ring path
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = describeArc(0, 0, ring.innerR, ring.outerR, 0, 360);
+                path.setAttribute('d', d);
+                path.setAttribute('fill', ring.color);
+                path.setAttribute('stroke', '#333');
+                path.setAttribute('stroke-width', '1');
+
+                g.appendChild(path);
+
+                // Click handler
+                g.addEventListener('click', () => selectRing(ring));
+
+                svg.appendChild(g);
+
+                // Ring label
+                const labelR = (ring.innerR + ring.outerR) / 2;
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', 0);
+                label.setAttribute('y', -labelR);
+                label.setAttribute('class', 'ring-label');
+                label.textContent = ring.name;
+                svg.appendChild(label);
+            });
+
+            // Vignette markers
+            Object.values(shieldData.vignettes).forEach(v => {
+                const ring = shieldData.rings.find(r => r.vignettes.includes(v.id));
+                if (!ring) return;
+
+                const midR = (ring.innerR + ring.outerR) / 2;
+                const angleOffset = shieldData.rings.indexOf(ring) * 0.5;
+                const vignetteIndex = ring.vignettes.indexOf(v.id);
+                const angle = (vignetteIndex / ring.vignettes.length) * Math.PI * 2 - Math.PI / 2 + angleOffset;
+
+                const x = Math.cos(angle) * midR;
+                const y = Math.sin(angle) * midR;
+
+                const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                marker.setAttribute('cx', x);
+                marker.setAttribute('cy', y);
+                marker.setAttribute('r', 12);
+                marker.setAttribute('fill', '#d4af37');
+                marker.setAttribute('stroke', '#000');
+                marker.setAttribute('stroke-width', 2);
+                marker.setAttribute('data-vignette', v.id);
+                marker.style.cursor = 'pointer';
+                marker.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectVignette(v.id);
+                });
+                svg.appendChild(marker);
+
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('x', x);
+                label.setAttribute('y', y + 4);
+                label.setAttribute('text-anchor', 'middle');
+                label.setAttribute('fill', '#000');
+                label.setAttribute('font-size', '10');
+                label.setAttribute('font-weight', 'bold');
+                label.textContent = v.id.replace('V00', '');
+                label.style.pointerEvents = 'none';
+                svg.appendChild(label);
+            });
+
+            // Outer rim (Oceanus)
+            const rim = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            rim.setAttribute('cx', 0);
+            rim.setAttribute('cy', 0);
+            rim.setAttribute('r', 260);
+            rim.setAttribute('fill', 'none');
+            rim.setAttribute('stroke', '#d4af37');
+            rim.setAttribute('stroke-width', 4);
+            svg.appendChild(rim);
+        }
+
+        function describeArc(x, y, innerRadius, outerRadius, startAngle, endAngle) {
+            const startOuter = polarToCartesian(x, y, outerRadius, endAngle);
+            const endOuter = polarToCartesian(x, y, outerRadius, startAngle);
+            const startInner = polarToCartesian(x, y, innerRadius, startAngle);
+            const endInner = polarToCartesian(x, y, innerRadius, endAngle);
+            const largeArcFlag = endAngle - startAngle <= 180 ? 0 : 1;
+
+            return [
+                'M', startOuter.x, startOuter.y,
+                'A', outerRadius, outerRadius, 0, largeArcFlag, 0, endOuter.x, endOuter.y,
+                'L', startInner.x, startInner.y,
+                'A', innerRadius, innerRadius, 0, largeArcFlag, 1, endInner.x, endInner.y,
+                'Z'
+            ].join(' ');
+        }
+
+        function polarToCartesian(cx, cy, radius, angleInDegrees) {
+            const angleInRadians = (angleInDegrees - 90) * Math.PI / 180;
+            return {
+                x: cx + radius * Math.cos(angleInRadians),
+                y: cy + radius * Math.sin(angleInRadians)
+            };
+        }
+
+        function selectRing(ring) {
+            if (ring.vignettes.length === 1) {
+                selectVignette(ring.vignettes[0]);
+            } else {
+                // Show ring overview
+                const content = document.getElementById('vignette-content');
+                content.innerHTML = `
+                    <div class="vignette-header">
+                        <h3>${ring.name}</h3>
+                        <div class="lines">Lines ${ring.lines}</div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">Spatial Logic</div>
+                        <p style="color: #d4af37;">${ring.spatialLogic}</p>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">Vignettes in this Ring</div>
+                        <ul class="element-list">
+                            ${ring.vignettes.map(vid => {
+                    const v = shieldData.vignettes[vid];
+                    return `<li class="node" style="cursor:pointer" onclick="selectVignette('${vid}')">
+                                    <div class="element-name">${v.name}</div>
+                                    <div class="element-desc">${v.zone}</div>
+                                </li>`;
+                }).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+
+        function selectVignette(vid) {
+            selectedVignette = vid;
+            const v = shieldData.vignettes[vid];
+
+            // Highlight in line index
+            document.querySelectorAll('.line-entry').forEach(el => {
+                el.classList.toggle('active', el.dataset.vignette === vid);
+            });
+
+            // Render detail panel
+            const content = document.getElementById('vignette-content');
+            content.innerHTML = `
+                <div class="vignette-header">
+                    <h3>${v.id}: ${v.name}</h3>
+                    <div class="lines">${v.zone} | ${v.radius}</div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Homer Lines</div>
+                    ${v.lines.map(l => `
+                        <div style="margin-bottom: 10px;">
+                            <div style="color: #d4af37; font-weight: bold;">Line ${l.num}</div>
+                            <div class="greek-text">${l.greek}</div>
+                            <div style="color: #aaa; font-size: 0.8rem;">${l.trans}</div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Materials</div>
+                    <ul class="material-list">
+                        ${v.materials.map(m => `
+                            <li>
+                                <div class="material-swatch" style="background: ${m.color};"></div>
+                                <span class="material-name">${m.name}</span>
+                                <span class="material-use">${m.use}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Lynch Elements</div>
+                    <ul class="element-list">
+                        ${v.elements.map(e => `
+                            <li class="${e.type}">
+                                <div class="element-name">${e.name}</div>
+                                <div class="element-desc">${e.desc}</div>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Assembly Sequence</div>
+                    ${v.assembly.map(a => `
+                        <div class="assembly-step">
+                            <div class="step-num">${a.step}</div>
+                            <div class="step-content">
+                                <div>${a.action}</div>
+                                <div class="technique">${a.technique}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderLineIndex() {
+            const list = document.getElementById('line-list');
+            list.innerHTML = lineIndex.map(l => `
+                <div class="line-entry" data-vignette="${l.vignette || ''}" onclick="${l.vignette ? `selectVignette('${l.vignette}')` : ''}">
+                    <span class="line-num">${l.num}</span>
+                    <span class="line-content">${l.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // Zoom controls
+        function zoom(factor) {
+            currentZoom *= factor;
+            svg.style.transform = `scale(${currentZoom})`;
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            svg.style.transform = 'scale(1)';
+        }
+
+        // Initialize
+        renderShield();
+        renderLineIndex();
+
+        // Auto-select first vignette
+        selectVignette('V001');
+    </script>
+</body>
+
+</html>

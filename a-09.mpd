@@ -1,0 +1,24 @@
+0 FILE a-09.mpd
+0 Name: a-09 Fly Camera Visualization
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-ring structure with fly camera
+0   Entities: Fly camera, Lynch focus
+0   Goals: Fly camera (ACHIEVED), Recording (ACHIEVED)
+0 //
+0 STEP 01: COSMOS
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+0 STEP 02: CITIES
+1 1    45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 28  -45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+0 STEP 03: AGRICULTURE
+1 28   90   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+0 STEP 04: DANCE
+1 334 130   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 STEP 05: OCEANUS
+1 272 155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 NOFILE

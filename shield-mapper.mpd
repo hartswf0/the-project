@@ -1,0 +1,46 @@
+0 FILE shield-mapper.mpd
+0 Name: shield-mapper Spatial Poem Mapper
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: Poem lines → Shield coordinates
+0   Entities: Poem list (54), Click-to-place, Coordinate display, Markers
+0   Goals: Spatial mapping (ACHIEVED), Coords (ACHIEVED), Persistence (ACHIEVED)
+0   Obstacles: No JSON export
+0   Shifts: Click map, Auto-save
+0 //
+0 // CLICK-TO-PLACE with localStorage persistence
+0 //
+0 STEP 01: BASE SHIELD
+1 28    0   0   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 STEP 02: MAPPED MARKERS (Example Placements)
+0 // Each marker = one poem line placed at specific coords
+1 334  20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 484: Sun at (20, 0, R0)
+
+1 334 -20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 484: Moon at (-20, 0, R0)
+
+1 334   0  12  20    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 487: Bear at (0, 20, R0) NORTH LOCK
+
+1 334  55   6  40    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 504: Agora at (55, 40, R1)
+
+1 334 -55   8  40    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 516: Ares at (-55, 40, R1)
+
+1 334  90   4   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 548: THAUMA at (90, 0, R2)
+
+1 334 130   4   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 591: Dance at (130, 0, R3)
+
+1 334 155   4   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Line 607: Oceanus at (155, 0, R4)
+
+0 NOFILE

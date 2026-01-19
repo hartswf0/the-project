@@ -1,0 +1,89 @@
+title: "achilles-lynch: Lynch Element Toggles"
+description: "Three.js visualization with toggleable Lynch element layers (Paths, Edges, Districts, Nodes, Landmarks), hover info panels, and element counts per type."
+location: "5-ring structure with Lynch overlay"
+source: "achilles-lynch.html"
+
+entities:
+  - id: "e_landmarks"
+    type: "lynch_layer"
+    name: "Landmarks"
+    color: "#a060c0"
+    count: 12
+    examples: ["Sun", "Moon", "Bear", "Talents", "Ares"]
+    toggleable: true
+    
+  - id: "e_paths"
+    type: "lynch_layer"
+    name: "Paths"
+    color: "#60a060"
+    count: 8
+    examples: ["Wedding procession", "Furrows", "Single path"]
+    toggleable: true
+    
+  - id: "e_nodes"
+    type: "lynch_layer"
+    name: "Nodes"
+    color: "#c0a040"
+    count: 14
+    examples: ["Agora", "Ambush", "Headland", "Lions"]
+    toggleable: true
+    
+  - id: "e_edges"
+    type: "lynch_layer"
+    name: "Edges"
+    color: "#c04040"
+    count: 9
+    examples: ["Walls", "Kyanos ditch", "Oceanus", "Triple rim"]
+    toggleable: true
+    
+  - id: "e_districts"
+    type: "lynch_layer"
+    name: "Districts"
+    color: "#4080c0"
+    count: 3
+    examples: ["Peace City", "War City", "Vineyard"]
+    toggleable: true
+    
+  - id: "e_hover_panel"
+    type: "ui_component"
+    name: "Hover Info Panel"
+    shows: ["element name", "description", "Homeric line"]
+
+goals:
+  - id: "g_lynch_toggles"
+    name: "Toggle visibility of each Lynch type"
+    status: "ACHIEVED"
+    
+  - id: "g_hover_info"
+    name: "Show element details on hover"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_narrative_layers"
+    name: "No vNarrativeLayer in shader"
+    note: "Lynch elements are overlay, not shader-encoded"
+
+shifts:
+  - id: "s_toggle_visibility"
+    name: "User toggles Lynch layer visibility"
+    mechanism: "Checkbox controls mesh.visible"
+
+relations:
+  - "[toggles] ui_checkbox -> e_landmarks"
+  - "[toggles] ui_checkbox -> e_paths"
+  - "[toggles] ui_checkbox -> e_nodes"
+  - "[toggles] ui_checkbox -> e_edges"
+  - "[toggles] ui_checkbox -> e_districts"
+
+timeline:
+  - id: "t_interaction"
+    scenes:
+      - id: "sc_toggle"
+        description: "User clicks checkbox, layer visibility changes"
+      - id: "sc_hover"
+        description: "User hovers element, info panel appears"
+
+canon_compliance:
+  lynch_all_types: true
+  element_count_accurate: true
+  shader_encoding: false

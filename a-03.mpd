@@ -1,0 +1,36 @@
+0 FILE a-03.mpd
+0 Name: a-03 FBM Terrain Shield
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: Cosmos → Earth → Ocean zones
+0   Entities: Ocean Zone, Earth Zone, Cosmos Zone, City Clusters
+0   Goals: Generate realistic terrain, Color by biome
+0   Obstacles: Missing ring structure, No narrative layers
+0   Shifts: Elevation determines biome color
+0 //
+0 // VISUALIZATION TYPE: FBM Noise Terrain
+0 // MISSING FROM CANON: 5-ring structure, Lynch elements, THAUMA
+0 //
+0 STEP 01: OCEAN ZONE (Outer)
+1 272    0   0   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 // Deep blue ocean surrounds landmass
+
+0 STEP 02: EARTH ZONE (Landmass)
+1 28    0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+0 // Brown/green habitable zone with biome gradients
+
+0 STEP 03: COSMOS ZONE (Center)
+1 0     0   8   0    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // Dark center representing cosmos
+
+0 STEP 04: CITY CLUSTERS (Dots)
+1 15   20   6  10    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15  -15   6  20    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 15   10   6 -25    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Generic city dots within landmass
+
+0 NOFILE

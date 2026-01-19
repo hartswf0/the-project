@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="el">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Η Ασπίδα του Αχιλλέα: Λιντσεϊκή Χωρική Ανάλυση</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #050505;
+            font-family: 'Cinzel', serif;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+
+        canvas {
+            display: block;
+            box-shadow: 0 0 100px rgba(212, 175, 55, 0.3);
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        #ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #d4af37;
+            pointer-events: none;
+            max-width: 450px;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 1);
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 4px;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .blueprint-tag {
+            font-size: 0.7rem;
+            background: #d4af37;
+            color: #000;
+            padding: 2px 6px;
+            margin-right: 5px;
+            font-weight: bold;
+            border-radius: 2px;
+        }
+
+        p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #ffffff;
+            margin-top: 10px;
+        }
+
+        .greek {
+            font-style: italic;
+            color: #d4af37;
+            font-family: 'Times New Roman', serif;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        #record-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: auto;
+            z-index: 10;
+            background: rgba(20, 20, 20, 0.95);
+            padding: 20px;
+            border: 1px solid #d4af37;
+            backdrop-filter: blur(15px);
+            border-radius: 2px;
+        }
+
+        .panel-label {
+            color: #d4af37;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        button {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 8px 16px;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1.5px;
+        }
+
+        button:hover {
+            background: #d4af37;
+            color: #000;
+        }
+
+        button.recording {
+            background: #ff0000;
+            border-color: #ff0000;
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 0, 0, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+
+    <style id="minimal-mode">
+        /* Toggle button styling */
+        #gui-toggle {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            z-index: 99999;
+            padding: 6px 10px;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 4px;
+            color: #d4af37;
+            font-family: monospace;
+            font-size: 10px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        #gui-toggle:hover {
+            opacity: 1;
+        }
+
+        /* ONLY hide UI elements - never touch canvas */
+        body.minimal #ui-container,
+        body.minimal #controls,
+        body.minimal #record-panel,
+        body.minimal #loading,
+        body.minimal #info,
+        body.minimal #toggle,
+        body.minimal .panel:not(#canvas-panel),
+        body.minimal button:not(#gui-toggle) {
+            display: none !important;
+        }
+    </style>
+    <script>
+        (function () {
+            if (new URLSearchParams(location.search).get('minimal') === '1') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('minimal');
+                    var btn = document.getElementById('gui-toggle');
+                    if (btn) btn.textContent = 'SHOW UI';
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'h' || e.key === 'H') toggleGUI();
+            });
+        })();
+        function toggleGUI() {
+            document.body.classList.toggle('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="ui-container">
+        <h1>Ασπίδα του Αχιλλέα</h1>
+        <span class="greek">"Ἐν μὲν γαῖαν ἔτευξ᾽, ἐν δ᾽ οὐρανόν..."</span>
+        <div><span class="blueprint-tag">LYNCHIAN ANALYSIS v5.0</span><span class="blueprint-tag">OPERATIVE
+                LEGIBILITY</span></div>
+        <p>Χωρικό προσχέδιο: Μονοπάτια γάμου, Δικαστικοί Κύμβοι και ο Ακάματος Ήλιος. Ένας κόσμος αναγνώσιμος μέσα από
+            πέντε Λιντσεϊκά στοιχεία.</p>
+    </div>
+
+    <div id="record-panel">
+        <div class="panel-label">Λήψη Χωρικού Προσχεδίου</div>
+        <button onclick="setRatio(1.777, '16:9')">16:9 Κινηματογραφικό</button>
+        <button onclick="setRatio(0.5625, '9:16')">9:16 Κατακόρυφο</button>
+        <button onclick="setRatio(1, '1:1')">1:1 Τετράγωνο</button>
+        <button onclick="setRatio(null, 'Full')">Πλήρης Οθόνη</button>
+        <div style="height:10px"></div>
+        <button id="btn-record">Έναρξη Καταγραφής</button>
+    </div>
+
+    <div id="controls">
+        <button id="btn-fly">Αυτόματη Πτήση</button>
+        <button id="btn-orbit">Επαναφορά Κάμερας</button>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const CONFIG = {
+            cameraStart: { x: 0, y: 30, z: 25 },
+            cameraEnd: { x: 0, y: 3, z: 12 },
+            flyDuration: 25000,
+        };
+
+        // --- SHADERS ---
+        const sunVertexShader = `
+        varying vec3 vNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+            vNormal = normalize(normalMatrix * normal);
+            vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = worldPosition.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+    `;
+
+        const sunFragmentShader = `
+        uniform float uTime;
+        varying vec3 vNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+            float pulse = 0.5 + 0.5 * sin(uTime * 2.0);
+            vec3 color = mix(vec3(1.0, 0.6, 0.1), vec3(1.0, 1.0, 0.5), pulse);
+            vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+            float fresnel = pow(1.0 - dot(viewDir, vNormal), 2.0);
+            gl_FragColor = vec4(color + (fresnel * 1.5), 1.0);
+        }
+    `;
+
+        const vertexShader = `
+        uniform float uTime;
+        varying float vElevation;
+        varying vec3 vPosition;
+        varying vec3 vViewPosition;
+        varying float vDist;
+        varying float vAngle;
+        varying float vRing;
+        varying float vGreeble; // Detail specific mask
+
+        void main() {
+            vec3 pos = position;
+            vec2 centeredUv = uv - 0.5;
+            float dist = length(centeredUv) * 2.0;
+            float angle = atan(centeredUv.y, centeredUv.x);
+            vDist = dist;
+            vAngle = angle;
+
+            float elevation = 0.0;
+            vRing = 0.0;
+            vGreeble = 0.0;
+
+            // EDGE: OCEANUS (RIM)
+            if (dist > 0.86) {
+                elevation = sin(dist * 100.0 - uTime * 3.0) * 0.04;
+                vRing = 4.0;
+            }
+            // PATHS: THE DANCE FLOOR (Choros)
+            else if (dist > 0.68) {
+                elevation = 0.08;
+                // Spiral floor pattern (Potter's Wheel simile)
+                float spiral = step(0.9, fract(dist * 50.0 + angle * 5.0));
+                elevation += spiral * 0.02;
+                vRing = 3.0;
+            }
+            // DISTRICTS: AGRICULTURE
+            else if (dist > 0.45) {
+                elevation = 0.12;
+                // Furrow Paths
+                float furrows = sin(dist * 250.0) * 0.015;
+                elevation += furrows;
+                vRing = 2.0;
+                
+                // King's Landmark Node
+                if (angle > 1.4 && angle < 1.7) {
+                    elevation += 0.05; // Raised dais
+                    vGreeble = 1.0;
+                }
+            }
+            // DISTRICT: THE TWO CITIES
+            else if (dist > 0.22) {
+                elevation = 0.18;
+                // Peace vs War separation
+                if (angle > 0.0) {
+                    // CITY AT PEACE: Orderly blocks and Wedding Paths
+                    float blocks = step(0.15, fract(dist * 120.0)) * step(0.15, fract(angle * 45.0));
+                    elevation += blocks * 0.12;
+                    // Agora Node
+                    float agora = smoothstep(0.1, 0.08, length(vec2(dist-0.35, angle-1.5)));
+                    elevation += agora * 0.05;
+                } else {
+                    // CITY AT WAR: Permeable walls and rubble
+                    float wall = step(0.45, fract(dist * 20.0)) * 0.1;
+                    float chaos = fract(sin(dot(pos.xy, vec2(12.9, 78.2))) * 437.5);
+                    elevation += wall + chaos * 0.05;
+                }
+                vRing = 1.0;
+            }
+            // LANDMARK: COSMOS (BOSS)
+            else {
+                elevation = 0.35 - dist * 1.2;
+                vRing = 0.0;
+            }
+
+            // Global shield curvature
+            elevation += (1.0 - dist * dist) * 0.4;
+
+            pos.z += elevation;
+            vElevation = elevation;
+            vPosition = pos;
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            vViewPosition = -mvPosition.xyz;
+            gl_Position = projectionMatrix * mvPosition;
+        }
+    `;
+
+        const fragmentShader = `
+        uniform float uTime;
+        varying float vElevation;
+        varying float vDist;
+        varying float vAngle;
+        varying float vRing;
+        varying float vGreeble;
+        varying vec3 vPosition;
+        varying vec3 vViewPosition;
+
+        void main() {
+            vec3 cBronze = vec3(0.45, 0.28, 0.15);
+            vec3 cGold = vec3(1.1, 0.9, 0.3);
+            vec3 cSilver = vec3(0.85, 0.9, 1.0);
+            vec3 cKyanos = vec3(0.01, 0.05, 0.2); // Enamel Blue
+            vec3 cTin = vec3(0.65, 0.68, 0.7);
+            vec3 cBlood = vec3(0.4, 0.02, 0.02);
+            vec3 cLife = vec3(1.0, 1.0, 0.7); // Torch/Wedding light
+
+            vec3 color = cBronze;
+            float metalness = 0.85;
+
+            // LYNCHIAN ZONING
+            if (vRing > 3.5) { // RIM: OCEANUS (Absolute Edge)
+                color = mix(cKyanos, cTin, 0.3 + 0.2 * sin(uTime * 2.0));
+            } 
+            else if (vRing > 2.5) { // DISTRICT: DANCE FLOOR
+                float pattern = step(0.5, fract(vDist * 60.0)) * step(0.5, fract(vAngle * 30.0));
+                color = mix(cGold, cBronze, pattern);
+                // "Dancers" as tiny silver specks
+                float specks = step(0.99, fract(sin(vAngle * 100.0) * 437.0));
+                color += specks * cSilver * 2.0;
+            }
+            else if (vRing > 1.5) { // DISTRICT: AGRICULTURE
+                // Split quadrants
+                if (vAngle > 1.5) { // Plowing
+                    color = mix(vec3(0.1, 0.08, 0.05), cGold, 0.1);
+                    if (vGreeble > 0.5) color = cGold; // King's Landmark
+                } else if (vAngle > 0.0) { // Reaping
+                    color = mix(cGold, cBronze, 0.4);
+                } else if (vAngle > -1.5) { // Vineyard (Enclosed by Trench)
+                    color = mix(cKyanos, vec3(0.2, 0.0, 0.15), 0.5);
+                    float fence = step(0.95, fract(vDist * 10.0)); // Tin fence Edge
+                    color = mix(color, cTin, fence);
+                } else { // Pastoral
+                    color = vec3(0.2, 0.25, 0.1);
+                    float flocks = step(0.98, fract(vPosition.x * 120.0));
+                    color += flocks * cSilver;
+                }
+            }
+            else if (vRing > 0.5) { // DISTRICT: THE TWO CITIES
+                if (vAngle > 0.0) { // CITY AT PEACE
+                    color = vec3(0.9, 0.88, 0.85); // Marble Path
+                    // Wedding Procession Path lights
+                    float procession = step(0.95, fract(vAngle * 12.0 + uTime));
+                    if (procession > 0.5) color = cLife * 2.0;
+                    if (vElevation > 0.25) color = cGold;
+                } else { // CITY AT WAR
+                    color = mix(cBronze, cBlood, 0.4);
+                    // Ambush Node at river
+                    if (vDist > 0.38) color *= 0.6; 
+                }
+            }
+            else { // LANDMARK: COSMOS (Boss)
+                color = mix(cKyanos, cSilver, 0.1);
+                // The Bear Landmark (does not "bathe" in Ocean)
+                float stars = step(0.992, fract(sin(dot(vPosition.xy, vec2(12.3, 7.8))) * 4375.5));
+                color += stars * 3.0;
+            }
+
+            // High Fidelity Rendering
+            vec3 fdx = dFdx(vPosition);
+            vec3 fdy = dFdy(vPosition);
+            vec3 normal = normalize(cross(fdx, fdy));
+            vec3 viewDir = normalize(vViewPosition);
+            vec3 lightDir = normalize(vec3(8.0, 20.0, 5.0));
+            
+            float diff = max(dot(normal, lightDir), 0.0);
+            float rim = pow(1.0 - max(dot(normal, vec3(0,0,1)), 0.0), 3.0);
+            
+            vec3 finalColor = color * (0.35 + diff * 1.8) + (rim * cGold * 0.4);
+            
+            float alpha = 1.0 - smoothstep(0.98, 1.0, vDist);
+            if (alpha < 0.01) discard;
+
+            gl_FragColor = vec4(finalColor, alpha);
+        }
+    `;
+
+        // --- THREE.JS INITIALIZATION ---
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x010101);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(CONFIG.cameraStart.x, CONFIG.cameraStart.y, CONFIG.cameraStart.z);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.6;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        // OBJECTS
+        const shieldGeo = new THREE.PlaneGeometry(30, 30, 700, 700);
+        const shieldMat = new THREE.ShaderMaterial({
+            vertexShader, fragmentShader,
+            uniforms: { uTime: { value: 0 } },
+            transparent: true, extensions: { derivatives: true }
+        });
+        const shield = new THREE.Mesh(shieldGeo, shieldMat);
+        shield.rotation.x = -Math.PI / 2;
+        scene.add(shield);
+
+        const sunGeo = new THREE.SphereGeometry(2, 64, 64);
+        const sunMat = new THREE.ShaderMaterial({
+            vertexShader: sunVertexShader,
+            fragmentShader: sunFragmentShader,
+            uniforms: { uTime: { value: 0 } }
+        });
+        const sun = new THREE.Mesh(sunGeo, sunMat);
+        sun.position.set(12, 14, -12);
+        scene.add(sun);
+
+        // DYNAMIC LIGHTS
+        const mainLight = new THREE.DirectionalLight(0xffffff, 2.0);
+        mainLight.position.set(10, 25, 10);
+        scene.add(mainLight);
+
+        const secondaryLight = new THREE.PointLight(0xffaa00, 3, 60);
+        secondaryLight.position.set(-15, 15, 15);
+        scene.add(secondaryLight);
+
+        // --- ANIMATION ENGINE ---
+        const clock = new THREE.Clock();
+        let isFlying = false, flyStartTime = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+            shieldMat.uniforms.uTime.value = t;
+            sunMat.uniforms.uTime.value = t;
+
+            if (isFlying) {
+                const p = Math.min((Date.now() - flyStartTime) / CONFIG.flyDuration, 1.0);
+                const ease = p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p;
+
+                const start = new THREE.Vector3(CONFIG.cameraStart.x, CONFIG.cameraStart.y, CONFIG.cameraStart.z);
+                const end = new THREE.Vector3(CONFIG.cameraEnd.x, CONFIG.cameraEnd.y, CONFIG.cameraEnd.z);
+
+                camera.position.lerpVectors(start, end, ease);
+                camera.lookAt(0, 2, 0);
+                if (p >= 1.0) isFlying = false;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // --- UTILITIES ---
+        window.setRatio = (r) => {
+            if (!r) {
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                camera.aspect = window.innerWidth / window.innerHeight;
+            } else {
+                const h = 1080;
+                renderer.setSize(h * r, h, false);
+                camera.aspect = r;
+            }
+            camera.updateProjectionMatrix();
+        };
+
+        let mediaRecorder, chunks = [];
+        document.getElementById('btn-record').onclick = () => {
+            const btn = document.getElementById('btn-record');
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+                btn.textContent = "Έναρξη Καταγραφής";
+                btn.classList.remove('recording');
+            } else {
+                chunks = [];
+                const stream = renderer.domElement.captureStream(60);
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url; a.download = 'Shield_Achilles_Lynch_Legibility.webm'; a.click();
+                };
+                mediaRecorder.start();
+                btn.textContent = "Καταγραφή...";
+                btn.classList.add('recording');
+            }
+        };
+
+        document.getElementById('btn-fly').onclick = () => { isFlying = true; flyStartTime = Date.now(); controls.enabled = false; };
+        document.getElementById('btn-orbit').onclick = () => {
+            isFlying = false;
+            controls.enabled = true;
+            camera.position.set(CONFIG.cameraStart.x, CONFIG.cameraStart.y, CONFIG.cameraStart.z);
+            camera.lookAt(0, 0, 0);
+        };
+
+        window.addEventListener('resize', () => setRatio(null));
+
+        animate();
+    </script>
+
+    <button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

@@ -1,0 +1,76 @@
+title: "shield-mapper: Spatial Poem Mapper"
+description: "Click-to-place spatial mapping of each Homeric line to specific shield coordinates. 54 poem lines, coordinate display (x, y, ring), per-line annotations, localStorage persistence."
+location: "Poem lines → Shield coordinates"
+source: "shield-mapper.html"
+
+entities:
+  - id: "e_poem_list"
+    type: "ui_component"
+    name: "Poem Line List"
+    count: 54
+    status_indicator: ["mapped", "unmapped"]
+    
+  - id: "e_shield_click"
+    type: "mechanism"
+    name: "Click-to-Place Mapping"
+    output: ["x_coord", "y_coord", "ring"]
+    
+  - id: "e_coordinate_display"
+    type: "ui_component"
+    name: "Coordinate Display"
+    shows: ["x", "y", "ring", "distance", "angle"]
+    
+  - id: "e_annotations"
+    type: "ui_component"
+    name: "Per-Line Annotations"
+    storage: "localStorage"
+    
+  - id: "e_markers"
+    type: "visualization"
+    name: "Placed Markers"
+    style: "gold dots at mapped coordinates"
+    
+  - id: "e_persistence"
+    type: "mechanism"
+    name: "localStorage Persistence"
+    key: "shieldMappings"
+    stores: ["coords", "annotations"]
+
+goals:
+  - id: "g_spatial_mapping"
+    name: "Place each poem line at specific shield coordinate"
+    status: "ACHIEVED"
+    
+  - id: "g_coordinate_display"
+    name: "Show x, y, ring for each placement"
+    status: "ACHIEVED"
+    
+  - id: "g_persistence"
+    name: "Save mappings via localStorage"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_export"
+    name: "No JSON export of mappings"
+    note: "Data only in localStorage"
+
+shifts:
+  - id: "s_click_map"
+    name: "User clicks shield to map line"
+    mechanism: "Raycaster → intersection point → store coords"
+    
+  - id: "s_save"
+    name: "Changes persist to localStorage"
+    mechanism: "Auto-save on change"
+
+relations:
+  - "[stores] e_persistence -> e_annotations"
+  - "[stores] e_persistence -> e_markers"
+  - "[displays] e_coordinate_display -> click_position"
+
+canon_compliance:
+  spatial_coords: true
+  poem_full: true
+  annotations: true
+  persistence: true
+  export: false

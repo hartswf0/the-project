@@ -1,0 +1,129 @@
+title: "a-11: Narrative Layer Shield (Greek UI)"
+description: "Most advanced shader with vNarrativeLayer encoding specific landmarks (Agora=1, Ares=2, Harvest=3, Vineyard=4, Dance=5), Greek language UI, THAUMA black earth effect, labyrinth dance floor, Sun/Moon orbital animation."
+location: "5-ring structure with full narrative encoding"
+source: "a-11.html"
+
+entities:
+  - id: "e_ring0_cosmos"
+    type: "district"
+    name: "Celestial Dome"
+    layer: 0
+    features: ["sun orbital", "moon orbital", "star hash"]
+    
+  - id: "e_sun"
+    type: "landmark"
+    name: "Helios"
+    shader: "sunMat with fresnel"
+    animation: "orbital at t*0.1"
+    
+  - id: "e_moon"
+    type: "landmark"
+    name: "Selene"
+    shader: "canvas texture"
+    animation: "orbital at t*0.12+PI"
+    
+  - id: "e_agora"
+    type: "node"
+    name: "Sacred Circle (Agora)"
+    shader_var: "vNarrativeLayer=1.0"
+    location: "dist-0.34, angle-1.5"
+    elevation: "+0.08"
+    
+  - id: "e_ares"
+    type: "landmark"
+    name: "Ares & Athena"
+    shader_var: "vNarrativeLayer=2.0"
+    location: "dist-0.32, angle+1.5"
+    elevation: "+0.30"
+    note: "MEIZONES - looming divine scale"
+    
+  - id: "e_thauma"
+    type: "landmark"
+    name: "Black Earth Miracle"
+    shader_var: "vNarrativeLayer=3.1"
+    color: "mix(cBlackEarth, cGold, 0.12)"
+    mechanism: "Gold furrows reveal niello substrate"
+    
+  - id: "e_vineyard"
+    type: "district"
+    name: "Vineyard"
+    shader_var: "vNarrativeLayer=4.0"
+    features: ["kyanos color", "tin fence props"]
+    
+  - id: "e_dance"
+    type: "district"
+    name: "Dance Floor (Knossos Labyrinth)"
+    shader_var: "vNarrativeLayer=5.0"
+    pattern: "step(0.88, fract(dist*75+angle*10))"
+    features: ["labyrinth", "oil shimmer"]
+    
+  - id: "e_oceanus"
+    type: "edge"
+    name: "River Oceanus"
+    shader_var: "vRing=4"
+    animation: "sin(uTime*2+vDist*30)"
+
+goals:
+  - id: "g_narrative_encoding"
+    name: "Encode specific landmarks via vNarrativeLayer"
+    status: "ACHIEVED"
+    layers: [1, 2, 3.1, 3.2, 4, 5]
+    
+  - id: "g_thauma_effect"
+    name: "Implement Gold→Black miracle"
+    status: "ACHIEVED"
+    
+  - id: "g_celestial_animation"
+    name: "Orbital Sun/Moon"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_missing_boy"
+    name: "Boy with lyre not explicit"
+    
+  - id: "o_missing_tumblers"
+    name: "Two tumblers not explicit"
+    
+  - id: "o_missing_dogs"
+    name: "Dogs FAILURE zone not encoded"
+
+shifts:
+  - id: "s_layer_elevation"
+    name: "Narrative layer affects elevation"
+    examples: ["Agora +0.08", "Ares +0.30"]
+    
+  - id: "s_layer_color"
+    name: "Narrative layer affects color"
+    examples: ["Agora = white", "Ares = gold*4"]
+
+relations:
+  - "[encodes] vNarrativeLayer -> e_agora"
+  - "[encodes] vNarrativeLayer -> e_ares"
+  - "[encodes] vNarrativeLayer -> e_thauma"
+  - "[orbits] e_sun -> cosmos_center"
+  - "[orbits] e_moon -> cosmos_center"
+
+timeline:
+  - id: "t_vertex_pass"
+    scenes:
+      - id: "sc_ring_assign"
+        description: "Assign vRing by distance"
+      - id: "sc_layer_assign"
+        description: "Assign vNarrativeLayer by position tests"
+      - id: "sc_elevation"
+        description: "Modify elevation by layer"
+  - id: "t_fragment_pass"
+    scenes:
+      - id: "sc_material"
+        description: "Color by ring and layer"
+
+canon_compliance:
+  rings: true
+  narrative_layers: true
+  agora: true
+  ares_meizones: true
+  thauma: true
+  bear_north_lock: partial
+  dogs_failure: false
+  tumblers: false
+  greek_ui: true

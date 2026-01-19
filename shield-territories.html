@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Territory Explorer</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Material Palette */
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.3);
+            --silver: #a8b0b8;
+            --bronze-high: #6a5040;
+            --bronze-low: #8b6914;
+            --tin: #707880;
+            --kyanos: #1a5080;
+            --kyanos-glow: rgba(26, 80, 128, 0.4);
+            --niello: #181818;
+            --copper-blood: #8b2020;
+
+            /* Territory Colors */
+            --cosmos: #3a3a70;
+            --cosmos-glow: rgba(100, 100, 180, 0.15);
+            --peace: #4a6050;
+            --war: #6a4040;
+            --agriculture: #506040;
+            --kinetic: #604060;
+            --oceanus: #204060;
+
+            /* UI */
+            --bg-void: #05050a;
+            --bg: #0a0a10;
+            --bg-panel: #0c0c12;
+            --bg-raised: #12121a;
+            --border: #20202a;
+            --border-active: #40404a;
+            --text: #c8c8d0;
+            --text-dim: #707080;
+            --text-muted: #484858;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg-void);
+            font-family: 'Crimson Pro', Georgia, serif;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        /* Custom Scrollbar - Gold Theme */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+            border-left: 1px solid var(--border);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--gold) 0%, #806020 50%, #503010 100%);
+            border-radius: 6px;
+            border: 3px solid var(--bg);
+            box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #e8c040 0%, var(--gold) 100%);
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            min-width: 280px;
+            background: var(--bg-panel);
+        }
+
+        .panel-header {
+            padding: 18px 22px;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.06) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .panel-header p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Resize Handles */
+        .resize-handle {
+            width: 8px;
+            background: var(--border);
+            cursor: col-resize;
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .resize-handle::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 40px;
+            background: var(--text-muted);
+            border-radius: 2px;
+        }
+
+        .resize-handle:hover,
+        .resize-handle.active {
+            background: var(--gold);
+        }
+
+        .resize-handle:hover::after {
+            background: var(--bg);
+        }
+
+        /* Territory Navigation */
+        #territory-nav {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .territory-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: var(--bg-raised);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .territory-btn:hover {
+            border-color: var(--border-active);
+        }
+
+        .territory-btn.active {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .territory-swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .territory-label {
+            flex: 1;
+        }
+
+        .territory-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+
+        .territory-desc {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .territory-ring {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            color: var(--gold);
+        }
+
+        /* Material Legend */
+        .material-section {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .material-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .material-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .material-swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .material-info {
+            flex: 1;
+        }
+
+        .material-name {
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        .material-use {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        /* Canvas */
+        #canvas-panel {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(ellipse at center, #101018 0%, var(--bg-void) 100%);
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            padding: 16px 20px;
+            background: rgba(8, 8, 12, 0.94);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+        }
+
+        .canvas-header {
+            top: 16px;
+            left: 16px;
+        }
+
+        .canvas-header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .active-territory {
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            max-width: 700px;
+        }
+
+        .at-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .at-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .at-title {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        .at-logic {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            margin-top: 2px;
+        }
+
+        .at-desc {
+            font-size: 0.95rem;
+            color: var(--text);
+            line-height: 1.6;
+            margin-top: 8px;
+        }
+
+        /* Detail Panel */
+        #detail-panel {
+            width: 380px;
+            border-left: 1px solid var(--border);
+        }
+
+        .detail-section {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.85rem;
+        }
+
+        .spec-label {
+            color: var(--text-dim);
+        }
+
+        .spec-value {
+            color: var(--text);
+        }
+
+        .note-box {
+            padding: 12px 14px;
+            background: rgba(212, 175, 55, 0.08);
+            border-left: 3px solid var(--gold);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-top: 8px;
+        }
+
+        .element-card {
+            padding: 12px;
+            background: var(--bg-raised);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--text-muted);
+        }
+
+        .element-card.landmark {
+            border-left-color: #a060c0;
+        }
+
+        .element-card.path {
+            border-left-color: #60a060;
+        }
+
+        .element-card.node {
+            border-left-color: #c0a040;
+        }
+
+        .element-card.edge {
+            border-left-color: #c04040;
+        }
+
+        .element-card.district {
+            border-left-color: #4080c0;
+        }
+
+        .element-name {
+            font-size: 0.85rem;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .element-desc {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        .laminate-diagram {
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+        }
+
+        .laminate-layer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+            margin-bottom: 4px;
+            border-radius: 3px;
+        }
+
+        .layer-swatch {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+        }
+
+        .layer-name {
+            flex: 1;
+            color: var(--text);
+        }
+
+        .layer-role {
+            color: var(--text-dim);
+            font-size: 0.55rem;
+        }
+    </style>
+
+
+    <style id="minimal-mode">
+        /* Toggle button styling */
+        #gui-toggle {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            z-index: 99999;
+            padding: 6px 10px;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 4px;
+            color: #d4af37;
+            font-family: monospace;
+            font-size: 10px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        #gui-toggle:hover {
+            opacity: 1;
+        }
+
+        /* Minimal mode: hide UI panels }*/
+        body.minimal .panel,
+        body.minimal .resize-handle,
+        body.minimal .canvas-overlay {
+            display: none !important;
+        }
+
+        body.minimal .layout {
+            display: block !important;
+        }
+
+        body.minimal #canvas-panel {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+    <script>
+        (function () {
+            if (new URLSearchParams(location.search).get('minimal') === '1') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('minimal');
+                    var btn = document.getElementById('gui-toggle');
+                    if (btn) btn.textContent = 'SHOW UI';
+                    // Force resize after CSS applies
+                    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 100);
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'h' || e.key === 'H') toggleGUI();
+            });
+        })();
+        function toggleGUI() {
+            document.body.classList.toggle('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
+        }
+    </script>
+</head>
+
+<body>
+    <div class="layout">
+        <div class="panel" id="nav-panel" style="width:320px; border-right:1px solid var(--border);">
+            <div class="panel-header">
+                <h2>Territories</h2>
+                <p>Explore Shield Zones</p>
+            </div>
+            <div id="territory-nav"></div>
+            <div class="material-section">
+                <div class="material-title">Material Palette</div>
+                <div id="material-legend"></div>
+            </div>
+        </div>
+        <div class="resize-handle" data-resize="nav"></div>
+
+        <div id="canvas-panel">
+            <div class="canvas-overlay canvas-header">
+                <h1>Territory Explorer</h1>
+            </div>
+            <div class="canvas-overlay active-territory" id="active-territory"></div>
+        </div>
+
+        <div class="resize-handle" data-resize="detail"></div>
+        <div class="panel" id="detail-panel">
+            <div class="panel-header">
+                <h2>Technical Specs</h2>
+                <p>Material Science & Lynchian Mapping</p>
+            </div>
+            <div class="panel-body" id="detail-body"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // ══════════════════════════════════════════════════════════════════════════════
+        // TERRITORY DATA (from Blueprint)
+        // ══════════════════════════════════════════════════════════════════════════════
+        const TERRITORIES = [
+            {
+                id: 'cosmos', name: 'Celestial Dome', ring: 0, color: '#4a4a90', logic: 'FIXED ORIENTATION',
+                desc: 'Earth, Sky, Sea at center. Sun (electrum), Moon (silver), Bear constellation (NORTH LOCK—never touches Oceanus). Stars: Pleiades, Hyades, Orion—diamond/quartz inlays for scintillation.',
+                materials: ['gold', 'silver', 'kyanos', 'quartz'], mechanism: 'Maximum Gold/Bronze lamination. Central boss = thickest defensive zone.',
+                lynchElements: [{ t: 'landmark', n: 'The Sun (Helios)', d: 'Electrum disc, high reflectivity, eastern quadrant' }, { t: 'landmark', n: 'Bear (Arktos)', d: 'NORTH LOCK—fixed cosmic orientation' }, { t: 'district', n: 'Sky Vault', d: 'Deep blue kyanos frit ceramic' }]
+            }, {
+                id: 'peace', name: 'City at Peace', ring: 1, color: '#506860', logic: 'EUNOMIA (Good Order)',
+                desc: 'Weddings, dancing, law courts. Torches blaze with copper-inlay flames. Elders on polished stones in sacred circle. Two gold talents at center—gravitational landmark.',
+                materials: ['gold', 'silver', 'copper', 'tin'], mechanism: 'Acoustic cavities under dancing floor. Tuned resonant chambers amplify high-frequency sounds (pipes, lyres).',
+                lynchElements: [{ t: 'path', n: 'Wedding Procession', d: 'Torchlit route, hymenaioi encoded' }, { t: 'node', n: 'The Agora', d: 'Sacred circle, 12 elders' }, { t: 'landmark', n: 'Gold Talents', d: 'Prize for straightest judgment' }]
+            }, {
+                id: 'war', name: 'City at War', ring: 1, color: '#804040', logic: 'STASIS (Conflict)',
+                desc: 'Siege and ambush. Ares & Athena in gold (MEIZONES—1.5× mortal scale). Doom (Ker) drags corpse, garments red with blood. Dogs bark but won\'t bite—FAILURE ZONE.',
+                materials: ['bronze-high', 'gold', 'niello', 'copper-blood'], mechanism: 'Lenticular ambush: view-dependent gratings. Figures invisible frontally, appear at oblique angles.',
+                lynchElements: [{ t: 'edge', n: 'City Walls', d: 'High-tin bronze, steely grey' }, { t: 'node', n: 'River Ambush', d: 'Acoustic failure—pipes mask danger' }, { t: 'landmark', n: 'Ares & Athena', d: '8mm gold, divine scale' }]
+            }, {
+                id: 'plow', name: 'Plowing Field', ring: 2, color: '#605830', logic: 'RHYTHM / RECIPROCITY',
+                desc: 'THAUMA: gold appears as black earth. Furrows darken behind plough—the miracle. Bi-metallic Au/Niello strips with thermal actuation. Wine-cup at headland turn.',
+                materials: ['gold', 'niello', 'bronze-low', 'silver'], mechanism: 'Shape Memory Alloy effect. Heat triggers curl, revealing black substrate. "Though it was gold—a great wonder."',
+                lynchElements: [{ t: 'path', n: 'Furrows (12)', d: 'Parallel channels, alternating direction' }, { t: 'node', n: 'Headland Turn', d: 'Wine-cup rest station' }, { t: 'landmark', n: 'Black Earth', d: 'Gold + sulfur patina = niello' }]
+            }, {
+                id: 'vintage', name: 'The Vineyard', ring: 2, color: '#404858', logic: 'MAXIMUM ENCLOSURE',
+                desc: 'Double boundary: kyanos ditch (ceramic strike-face) + tin fence. ONE SINGLE PATH in. Boy at center plays Linos-song (lament for youth). Gold grapes on silver poles.',
+                materials: ['gold', 'silver', 'kyanos', 'tin', 'niello'], mechanism: 'Kyanos trench = ablative armor. Fractures to absorb kinetic energy, protecting inner layers.',
+                lynchElements: [{ t: 'edge', n: 'Kyanos Ditch', d: 'Blue enamel, ceramic strike-face' }, { t: 'edge', n: 'Tin Fence', d: 'Sacrificial outer barrier' }, { t: 'path', n: 'Single Path', d: 'Maximum access control' }, { t: 'landmark', n: 'Boy with Lyre', d: 'Linos-song, memento mori' }]
+            }, {
+                id: 'pastoral', name: 'Herds & Lions', ring: 2, color: '#586048', logic: 'PREDATION GRADIENT',
+                desc: 'Cattle of gold/tin alloy. Two bronze lions seize bellowing bull—violence node. Nine dogs pursue but won\'t bite (FAILURE). Sheepfold = safe counter-space.',
+                materials: ['gold', 'tin', 'bronze-high'], mechanism: 'Terror patina on lions. High-contrast violence against pastoral peace.',
+                lynchElements: [{ t: 'node', n: 'Lion Attack', d: 'Violence eruption, bellowing bull' }, { t: 'node', n: 'Dogs Frozen', d: 'Bark but don\'t bite—failure' }, { t: 'district', n: 'Sheepfold', d: 'Roofed shelter, safe zone' }]
+            }, {
+                id: 'dance', name: 'Dancing Floor', ring: 3, color: '#604870', logic: 'PERPETUAL MOTION',
+                desc: 'Like Daedalus made for Ariadne. Potter\'s wheel motion. Two tumblers (κυβιστητῆρε) at center vortex, leading song. Youths in oil-gleaming tunics, maidens worth many cattle.',
+                materials: ['gold', 'silver'], mechanism: 'Mirror-polished surface. Shape-encoded rotation: figures positioned to imply spin.',
+                lynchElements: [{ t: 'path', n: 'Circular Dance', d: 'Potter\'s wheel motion' }, { t: 'node', n: 'Two Tumblers', d: 'Center vortex, kinetic focus' }, { t: 'edge', n: 'Crowd Ring', d: 'Spectator boundary, faces inward' }]
+            }, {
+                id: 'oceanus', name: 'River Oceanus', ring: 4, color: '#304868', logic: 'INFINITE ENCLOSURE',
+                desc: 'THE FINAL SEAL. Pattern-welded Damascus Cu/Ag. World boundary—nothing lies beyond. Wave-trap scatters shock waves, protects interior from edge strikes.',
+                materials: ['silver', 'copper', 'kyanos'], mechanism: 'Twisted grain structure = wave-trap. Prevents delamination of pictorial center.',
+                lynchElements: [{ t: 'edge', n: 'Oceanus', d: 'Ultimate boundary, world limit' }, { t: 'edge', n: 'Triple Rim', d: 'Threefold glittering (τρίπλακα μαρμαρέην)' }, { t: 'landmark', n: 'Bear\'s Exemption', d: 'Only star that never touches rim' }]
+            }
+        ];
+
+        const MATERIALS = [
+            { id: 'gold', name: 'Gold', hex: '#d4af37', use: 'Divine/Royal • Sun, Kings, Landmarks' }, { id: 'silver', name: 'Silver', hex: '#a8b0b8', use: 'Moon, Sea, Poles, Baldrics' }, { id: 'bronze-high', name: 'High-Tin Bronze', hex: '#6a5040', use: 'Strike Face • 20-24% Sn' }, { id: 'bronze-low', name: 'Tough Bronze', hex: '#8b6914', use: 'Backing Plate • 10% Sn' }, { id: 'tin', name: 'Pure Tin', hex: '#707880', use: 'Damping Layer • Absorber' }, { id: 'kyanos', name: 'Kyanos', hex: '#1a5080', use: 'Ceramic Strike-Face • Ablative' }, { id: 'niello', name: 'Niello (Black Bronze)', hex: '#181818', use: 'Au-Cu alloy + patination' }, { id: 'copper-blood', name: 'Copper (Blood)', hex: '#8b2020', use: 'Oxidizes red • Death' }, { id: 'quartz', name: 'Quartz/Diamond', hex: '#e0e8f0', use: 'Star inlays • Scintillation' }
+        ];
+
+        const LAMINATE = [
+            { name: 'High-Tin Bronze', hex: '#6a5040', role: 'STRIKE FACE (Disruptor)' }, { name: 'Pure Tin', hex: '#707880', role: 'DAMPING (Absorber)' }, { name: 'Gold-Copper Alloy', hex: '#d4af37', role: 'CORE (Arrestor)' }, { name: 'Pure Tin', hex: '#707880', role: 'SECONDARY DAMPING' }, { name: 'Tough Bronze', hex: '#8b6914', role: 'BACKING (Structure)' }
+        ];
+
+        // Build UI
+        const navEl = document.getElementById('territory-nav');
+        TERRITORIES.forEach((t, i) => {
+            const btn = document.createElement('div');
+            btn.className = 'territory-btn' + (i === 0 ? ' active' : '');
+            btn.dataset.id = t.id;
+            btn.innerHTML = `<div class="territory-swatch" style="background:${t.color}"></div><div class="territory-label"><div class="territory-name">${t.name}</div><div class="territory-desc">${t.logic}</div></div><span class="territory-ring">R${t.ring}</span>`;
+            btn.onclick = () => selectTerritory(t.id);
+            navEl.appendChild(btn);
+        });
+
+        const matEl = document.getElementById('material-legend');
+        MATERIALS.forEach(m => {
+            matEl.innerHTML += `<div class="material-row"><div class="material-swatch" style="background:${m.hex}"></div><div class="material-info"><div class="material-name">${m.name}</div><div class="material-use">${m.use}</div></div></div>`;
+        });
+
+        let currentTerritory = TERRITORIES[0];
+
+        function selectTerritory(id) {
+            currentTerritory = TERRITORIES.find(t => t.id === id);
+            document.querySelectorAll('.territory-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+
+            const t = currentTerritory;
+            document.getElementById('active-territory').innerHTML = `
+        <div class="at-header"><div class="at-swatch" style="background:${t.color}"></div><div><div class="at-title">${t.name.toUpperCase()}</div><div class="at-logic">Ring ${t.ring} • ${t.logic}</div></div></div>
+        <div class="at-desc">${t.desc}</div>`;
+
+            document.getElementById('detail-body').innerHTML = `
+        <div class="detail-section">
+            <div class="section-title">Spatial Logic</div>
+            <div class="spec-row"><span class="spec-label">Ring</span><span class="spec-value">${t.ring}</span></div>
+            <div class="spec-row"><span class="spec-label">Logic</span><span class="spec-value">${t.logic}</span></div>
+            ${t.mechanism ? `<div class="note-box">${t.mechanism}</div>` : ''}
+        </div>
+        <div class="detail-section">
+            <div class="section-title">Materials</div>
+            ${t.materials.map(mid => {
+                const m = MATERIALS.find(x => x.id === mid);
+                return m ? `<div class="material-row"><div class="material-swatch" style="background:${m.hex}"></div><div class="material-info"><div class="material-name">${m.name}</div><div class="material-use">${m.use}</div></div></div>` : '';
+            }).join('')}
+        </div>
+        <div class="detail-section">
+            <div class="section-title">Lynch Elements</div>
+            ${t.lynchElements.map(e => `<div class="element-card ${e.t}"><div class="element-name">${e.n}</div><div class="element-desc">${e.d}</div></div>`).join('')}
+        </div>
+        <div class="detail-section">
+            <div class="section-title">5-Fold Laminate</div>
+            <div class="laminate-diagram">
+                ${LAMINATE.map(l => `<div class="laminate-layer"><div class="layer-swatch" style="background:${l.hex}"></div><span class="layer-name">${l.name}</span><span class="layer-role">${l.role}</span></div>`).join('')}
+            </div>
+        </div>`;
+
+            highlightRing(t.ring);
+        }
+
+        // THREE.JS
+        const container = document.getElementById('canvas-panel');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x05050a);
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(0, 30, 25);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        container.insertBefore(renderer.domElement, container.firstChild);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        scene.add(new THREE.AmbientLight(0x303040, 0.5));
+        const sun = new THREE.DirectionalLight(0xffeedd, 0.6);
+        sun.position.set(5, 10, 5);
+        scene.add(sun);
+        scene.add(new THREE.PointLight(0xd4af37, 0.3, 20));
+
+        const R = 4.5;
+        const ringSpecs = [
+            { i: 0, o: 0.8, c: 0x4a4a90 }, { i: 0.85, o: 1.7, c: 0x506860 }, { i: 1.75, o: 3.2, c: 0x505848 }, { i: 3.25, o: 4.0, c: 0x604870 }, { i: 4.05, o: 4.5, c: 0x304868 }
+        ];
+        const ringMeshes = [];
+        ringSpecs.forEach((s, i) => {
+            const geo = new THREE.RingGeometry(s.i, s.o, 64);
+            const mat = new THREE.MeshStandardMaterial({ color: s.c, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = 0.04;
+            scene.add(mesh);
+            ringMeshes.push({ mesh, mat, color: new THREE.Color(s.c) });
+        });
+
+        const boss = new THREE.Mesh(new THREE.SphereGeometry(0.6, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }));
+        boss.position.y = 0.04;
+        scene.add(boss);
+
+        for (let i = 0; i < 3; i++) {
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(R + i * 0.05, 0.025, 8, 64),
+                new THREE.MeshStandardMaterial({ color: i === 1 ? 0xd4af37 : 0xa8b0b8, metalness: 0.9, roughness: 0.2 }));
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.06 + i * 0.012;
+            scene.add(rim);
+        }
+
+        function highlightRing(ringIdx) {
+            ringMeshes.forEach((rm, i) => {
+                const active = i === ringIdx || (ringIdx === 1 && i === 1) || (ringIdx === 2 && i === 2);
+                rm.mat.emissive = active ? rm.color.clone().multiplyScalar(0.5) : new THREE.Color(0);
+                rm.mat.emissiveIntensity = active ? 0.6 : 0;
+            });
+        }
+
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+        animate();
+
+        // Resize
+        let resizing = null;
+        document.querySelectorAll('.resize-handle').forEach(h => {
+            h.addEventListener('mousedown', () => { resizing = h.dataset.resize; h.classList.add('active'); document.body.style.cursor = 'col-resize'; });
+        });
+        document.addEventListener('mousemove', e => {
+            if (!resizing) return;
+            if (resizing === 'nav') document.getElementById('nav-panel').style.width = Math.max(280, Math.min(500, e.clientX)) + 'px';
+            else document.getElementById('detail-panel').style.width = Math.max(300, Math.min(500, innerWidth - e.clientX)) + 'px';
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+        document.addEventListener('mouseup', () => { if (resizing) { document.querySelector(`.resize-handle[data-resize="${resizing}"]`).classList.remove('active'); resizing = null; document.body.style.cursor = ''; } });
+        window.addEventListener('resize', () => { camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); });
+
+        selectTerritory('cosmos');
+    </script>
+
+    <button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

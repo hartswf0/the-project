@@ -1,0 +1,338 @@
+# SHIELD OF ACHILLES: CANONICAL LEGOS MODEL
+# This is the unified semantic specification that ALL HTML visualizations must conform to.
+# Format: LEGOS YAML (narrative) + MPD (spatial)
+
+title: "Shield of Achilles"
+description: "Divine defensive artifact forged by Hephaestus for Achilles. Five-fold laminate armor with polychromatic narrative surface depicting cosmos, civilization, and cosmos."
+location: "Forge of Hephaestus → Battlefield at Troy"
+source: "Iliad XVIII.478-608 (Homer)"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ENTITIES
+# ═══════════════════════════════════════════════════════════════════════════════
+entities:
+  # FABRICATOR
+  - id: "e_hephaestus"
+    type: "divine_artisan"
+    name: "Hephaestus"
+    traits: ["lame", "cunning", "master_of_automata"]
+    role: "creator"
+    
+  # MATERIALS (physical entities)
+  - id: "e_bronze_high"
+    type: "material"
+    name: "High-Tin Bronze"
+    properties: {sn_percent: 24, z_impedance: 41.4, role: "strike_face"}
+    
+  - id: "e_tin"
+    type: "material"
+    name: "Pure Tin"
+    properties: {z_impedance: 18.3, role: "damping_layer"}
+    
+  - id: "e_gold"
+    type: "material"
+    name: "Gold-Copper Alloy"
+    properties: {density: 19300, z_impedance: 62.5, role: "core_arrestor"}
+    note: "CENTER OF GRAVITY - physical, acoustic, narrative"
+    
+  - id: "e_kyanos"
+    type: "material"
+    name: "Kyanos (Cobalt Glass)"
+    properties: {role: "ceramic_strike_face", ablative: true}
+    
+  - id: "e_niello"
+    type: "material"
+    name: "Black Bronze (Niello)"
+    properties: {composition: "Cu94-Au4-Ag1.5", role: "THAUMA_effect"}
+    
+  # CELESTIAL ENTITIES (Ring 0)
+  - id: "e_sun"
+    type: "landmark"
+    name: "Helios (Sun)"
+    location: "ring_0_east"
+    material: "electrum"
+    line: 484
+    
+  - id: "e_moon"
+    type: "landmark"
+    name: "Selene (Moon)"
+    location: "ring_0_west"
+    material: "silver"
+    line: 484
+    
+  - id: "e_bear"
+    type: "landmark"
+    name: "Bear/Wain (Ursa Major)"
+    location: "ring_0_north"
+    property: "NORTH_LOCK"
+    line: 487
+    critical: "Never bathes in Oceanus - cosmic orientation anchor"
+    
+  # URBAN ENTITIES (Ring 1)
+  - id: "e_agora"
+    type: "node"
+    name: "Sacred Circle (Agora)"
+    location: "ring_1_peace"
+    elements: ["12 elders", "polished stones", "2 gold talents"]
+    line: 504
+    
+  - id: "e_ares"
+    type: "landmark"
+    name: "Ares & Athena"
+    location: "ring_1_war"
+    property: "MEIZONES"
+    scale: 1.5
+    line: 516
+    critical: "Divine figures at 8mm gold - scale rupture"
+    
+  - id: "e_ambush"
+    type: "node"
+    name: "River Ambush"
+    location: "ring_1_war"
+    property: "ACOUSTIC_FAILURE"
+    line: 525
+    critical: "Pipes mask danger - sensory treachery"
+    
+  # AGRICULTURAL ENTITIES (Ring 2)
+  - id: "e_thauma"
+    type: "landmark"
+    name: "Black Earth Miracle"
+    location: "ring_2_plow"
+    mechanism: "Gold appears as black earth behind plough"
+    line: 548
+    critical: "χρυσείη περ ἐοῦσα - Though it was gold"
+    
+  - id: "e_vineyard"
+    type: "district"
+    name: "Vineyard"
+    location: "ring_2"
+    elements: ["kyanos ditch", "tin fence", "single path", "boy with lyre"]
+    line: 561
+    
+  - id: "e_lions"
+    type: "node"
+    name: "Two Lions Attack"
+    location: "ring_2_pastoral"
+    property: "VIOLENCE_NODE"
+    line: 579
+    
+  - id: "e_dogs"
+    type: "node"
+    name: "Nine Dogs"
+    location: "ring_2_pastoral"
+    property: "FAILURE"
+    line: 585
+    critical: "Dogs won't bite - behavioral breakdown"
+    
+  # KINETIC ENTITIES (Ring 3)
+  - id: "e_dance"
+    type: "district"
+    name: "Dancing Floor"
+    location: "ring_3"
+    parallel: "Daedalus made for Ariadne at Knossos"
+    line: 590
+    
+  - id: "e_tumblers"
+    type: "node"
+    name: "Two Tumblers"
+    location: "ring_3_center"
+    property: "CENTER_VORTEX"
+    line: 604
+    
+  # BOUNDARY ENTITIES (Ring 4)
+  - id: "e_oceanus"
+    type: "edge"
+    name: "River Oceanus"
+    location: "ring_4"
+    property: "FINAL_SEAL"
+    line: 607
+    critical: "World boundary - nothing lies beyond"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# GOALS
+# ═══════════════════════════════════════════════════════════════════════════════
+goals:
+  - id: "g_protect_achilles"
+    name: "Defend Achilles in combat"
+    owner: "e_hephaestus"
+    mechanism: "5-fold impedance-matched laminate"
+    
+  - id: "g_encode_cosmos"
+    name: "Encode complete world-image on surface"
+    owner: "e_hephaestus"
+    scope: ["cosmos", "civilization", "nature", "boundary"]
+    
+  - id: "g_simulate_life"
+    name: "Create 'living' surface via biotechne"
+    owner: "e_hephaestus"
+    mechanisms: ["SMA thermal actuation", "lenticular gratings", "acoustic resonance"]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# OBSTACLES
+# ═══════════════════════════════════════════════════════════════════════════════
+obstacles:
+  - id: "o_static_medium"
+    name: "Metal cannot show motion"
+    affects: "g_simulate_life"
+    resolution: "THAUMA - gold/niello bi-metallic SMA strips"
+    
+  - id: "o_acoustic_silence"
+    name: "Metal cannot produce sound"
+    affects: "g_encode_cosmos"
+    resolution: "Tuned resonant cavities between laminate layers"
+    
+  - id: "o_penetration"
+    name: "Spear/arrow must not penetrate"
+    affects: "g_protect_achilles"
+    resolution: "Impedance mismatch at Z boundaries reflects 55% shock energy"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SHIFTS (State Changes)
+# ═══════════════════════════════════════════════════════════════════════════════
+shifts:
+  - id: "s_gold_to_black"
+    name: "THAUMA: Gold becomes Black Earth"
+    trigger: "thermal_actuation"
+    line: 548
+    mechanism: "Au-Cu SMA curls, revealing niello substrate"
+    
+  - id: "s_shock_reflection"
+    name: "Shock wave trapped in outer layers"
+    trigger: "impact"
+    mechanism: "Bronze→Tin (39%) + Tin→Gold (55%) reflection"
+    
+  - id: "s_acoustic_generation"
+    name: "Shield 'sings' on impact"
+    trigger: "impact"
+    mechanism: "Resonant cavity harmonics"
+    
+  - id: "s_lenticular_reveal"
+    name: "Ambush figures appear at oblique angle"
+    trigger: "viewing_angle_change"
+    location: "ring_1_war"
+    line: 516
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# RELATIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+relations:
+  - "[forges] e_hephaestus -> shield"
+  - "[anchors] e_bear -> cosmos"
+  - "[never_touches] e_bear -> e_oceanus"
+  - "[watches] e_bear -> e_orion"
+  - "[contrasts] e_agora <-> e_ambush"
+  - "[enables] e_gold -> s_gold_to_black"
+  - "[reflects] e_gold -> shock_wave"
+  - "[bounds] e_oceanus -> all_content"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# TIMELINE (Fabrication Sequence)
+# ═══════════════════════════════════════════════════════════════════════════════
+timeline:
+  - id: "t_substrate"
+    description: "Pour 5-fold laminate"
+    scenes:
+      - id: "sc_layer1"
+        description: "High-tin bronze strike face"
+        entities: ["e_bronze_high"]
+      - id: "sc_layer2"
+        description: "Tin damping layer"
+        entities: ["e_tin"]
+      - id: "sc_layer3"
+        description: "Gold-copper core (CoG)"
+        entities: ["e_gold"]
+      - id: "sc_layer4"
+        description: "Tin damping layer"
+        entities: ["e_tin"]
+      - id: "sc_layer5"
+        description: "Tough bronze backing"
+        entities: ["e_bronze_high"]
+        
+  - id: "t_boss"
+    description: "Raise central boss via repoussé"
+    scenes:
+      - id: "sc_cosmos"
+        description: "Install celestial array"
+        entities: ["e_sun", "e_moon", "e_bear"]
+        lines: [483, 484, 487, 489]
+        
+  - id: "t_ring1"
+    description: "Chase two cities"
+    scenes:
+      - id: "sc_peace"
+        description: "City at Peace - weddings, law court"
+        entities: ["e_agora"]
+        lines: [490, 504, 507]
+      - id: "sc_war"
+        description: "City at War - siege, ambush"
+        entities: ["e_ares", "e_ambush"]
+        lines: [509, 516, 525]
+        
+  - id: "t_ring2"
+    description: "Engrave agricultural belt"
+    scenes:
+      - id: "sc_plow"
+        description: "Plowing with THAUMA"
+        entities: ["e_thauma"]
+        lines: [541, 548, 549]
+      - id: "sc_vintage"
+        description: "Vineyard with kyanos ditch"
+        entities: ["e_vineyard"]
+        lines: [561, 564, 566, 570]
+      - id: "sc_pastoral"
+        description: "Herds, lions, dogs"
+        entities: ["e_lions", "e_dogs"]
+        lines: [573, 579, 585]
+        
+  - id: "t_ring3"
+    description: "Polish dancing floor"
+    scenes:
+      - id: "sc_dance"
+        description: "Daedalus-pattern choros"
+        entities: ["e_dance", "e_tumblers"]
+        lines: [590, 591, 604]
+        
+  - id: "t_ring4"
+    description: "Cut Oceanus channel, apply triple rim"
+    scenes:
+      - id: "sc_oceanus"
+        description: "River Oceanus as world boundary"
+        entities: ["e_oceanus"]
+        lines: [607, 608]
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# CENTER OF GRAVITY ANALYSIS
+# ═══════════════════════════════════════════════════════════════════════════════
+cog_analysis:
+  physical:
+    layer: 3
+    material: "e_gold"
+    z_position_mm: 2.05
+    note: "Gold density (19.3 g/cm³) pulls CoG toward inner surface"
+    
+  acoustic:
+    interface: "Tin → Gold"
+    z_impedance: 62.5
+    reflection: "55%"
+    note: "Gold acts as wave reflector wall"
+    
+  narrative:
+    lines: [516, 548]
+    zone: "War → THAUMA"
+    weight: "24.6% of text in War City"
+    note: "Maximum semantic density at MEIZONES + THAUMA"
+    
+  lynch:
+    ring: 1
+    element_count: 18
+    percent: "39% of all elements"
+    note: "Two Cities have highest navigational density"
+    
+  material:
+    dominant: "e_gold"
+    percent: "45%"
+    note: "Gold is structural, acoustic, narrative, and visual center"
+    
+  convergence:
+    conclusion: "All CoGs converge on GOLD (Layer 3, Ring 1-2, Z=62.5)"
+    thauma_significance: "Gold appearing as black earth is miracle at center of center"

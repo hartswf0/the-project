@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield Meridian Map</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050508;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Courier New', monospace;
+            color: #888;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 12px 20px;
+            background: #08080c;
+            border-bottom: 1px solid #1a1a24;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: #d4af37;
+            font-weight: normal;
+        }
+
+        .stats {
+            font-size: 9px;
+            color: #555;
+        }
+
+        .stats span {
+            color: #d4af37;
+            margin: 0 8px;
+        }
+
+        #map-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .ring-label {
+            font-size: 8px;
+            fill: #d4af37;
+            text-anchor: middle;
+        }
+
+        .degree-label {
+            font-size: 6px;
+            fill: #444;
+            text-anchor: middle;
+        }
+
+        .radian-label {
+            font-size: 5px;
+            fill: #333;
+            text-anchor: middle;
+        }
+
+        .shield-marker {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .shield-marker:hover circle {
+            fill: #d4af37;
+            r: 8;
+        }
+
+        .shield-marker:hover text {
+            fill: #fff;
+        }
+
+        .shield-name {
+            font-size: 5px;
+            fill: #666;
+            text-anchor: start;
+        }
+
+        .grid-line {
+            stroke: #1a1a24;
+            stroke-width: 0.5;
+        }
+
+        .ring-line {
+            stroke: #252530;
+            stroke-width: 1;
+            fill: none;
+        }
+
+        .ring-line.major {
+            stroke: #353540;
+        }
+
+        .meridian {
+            stroke: #1a1a24;
+            stroke-width: 0.5;
+            stroke-dasharray: 2, 4;
+        }
+
+        .axis {
+            stroke: #d4af37;
+            stroke-width: 1;
+            opacity: 0.3;
+        }
+
+        .scale-tick {
+            stroke: #333;
+            stroke-width: 0.5;
+        }
+
+        .scale-label {
+            font-size: 5px;
+            fill: #444;
+        }
+
+        .legend {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #1a1a24;
+            padding: 12px;
+            font-size: 8px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .info-panel {
+            position: fixed;
+            top: 60px;
+            right: 20px;
+            width: 200px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #1a1a24;
+            padding: 12px;
+            font-size: 8px;
+            display: none;
+        }
+
+        .info-panel.active {
+            display: block;
+        }
+
+        .info-title {
+            color: #d4af37;
+            font-size: 10px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .info-label {
+            color: #555;
+        }
+
+        .info-value {
+            color: #888;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            width: 90%;
+            height: 85%;
+            max-width: 1200px;
+            background: #08080c;
+            border: 1px solid #1a1a24;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 10px 16px;
+            background: #0c0c14;
+            border-bottom: 1px solid #1a1a24;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 9px;
+            color: #d4af37;
+            letter-spacing: 2px;
+        }
+
+        .modal-close {
+            background: none;
+            border: 1px solid #333;
+            color: #666;
+            padding: 4px 10px;
+            font-size: 8px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            border-color: #d4af37;
+            color: #d4af37;
+        }
+
+        .modal-body {
+            flex: 1;
+        }
+
+        .modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>SHIELD MERIDIAN MAP</h1>
+        <div class="stats">
+            SHIELDS:<span id="count">0</span>
+            RINGS:<span>5</span>
+            RADIUS:<span>18 LDU</span>
+            SCALE:<span>1:100</span>
+        </div>
+    </header>
+
+    <div id="map-container">
+        <svg id="map" viewBox="-220 -220 440 440"></svg>
+    </div>
+
+    <div class="legend">
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#d4af37"></div>Ring 0: COSMOS (Boss)
+        </div>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#607060"></div>Ring 1: A-SERIES
+        </div>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#606048"></div>Ring 2: ACHILLES
+        </div>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#604870"></div>Ring 3: TOOLS
+        </div>
+        <div class="legend-row">
+            <div class="legend-dot" style="background:#304868"></div>Ring 4: OCEANUS
+        </div>
+    </div>
+
+    <div class="info-panel" id="info">
+        <div class="info-title" id="info-title">-</div>
+        <div class="info-row"><span class="info-label">Ring</span><span class="info-value" id="info-ring">-</span></div>
+        <div class="info-row"><span class="info-label">Radius</span><span class="info-value" id="info-radius">-</span>
+        </div>
+        <div class="info-row"><span class="info-label">Angle</span><span class="info-value" id="info-angle">-</span>
+        </div>
+        <div class="info-row"><span class="info-label">Radians</span><span class="info-value" id="info-radians">-</span>
+        </div>
+        <div class="info-row"><span class="info-label">Cartesian</span><span class="info-value" id="info-xy">-</span>
+        </div>
+    </div>
+
+    <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-title"></span>
+                <button class="modal-close" onclick="closeModal()">ESC CLOSE</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="modal-frame"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const RINGS = [
+            { r: 20, color: '#d4af37', name: 'COSMOS', shields: ['a-11', 'shield-forge'] },
+            { r: 50, color: '#607060', name: 'A-SERIES', shields: ['a-08', 'a-09', 'a-10'] },
+            { r: 90, color: '#606048', name: 'ACHILLES', shields: ['achilles-03', 'achilles-04', 'achilles-05', 'achilles-06', 'achilles-07', 'achilles-08', 'achilles-09', 'achilles-lynch'] },
+            { r: 130, color: '#604870', name: 'TOOLS', shields: ['shield-comprehensive', 'shield-territories', 'shield-vignette-assembly', 'shield-ultimate', 'shield-hephaestus-ultimate', 'shield-valhalla'] },
+            { r: 170, color: '#304868', name: 'OCEANUS', shields: ['shield-hyperclay', 'shield-analytics', 'shield-drydock', 'shield-image-city', 'shield-lynch-recursive', 'shield-mapper', 'shield-movie-player', 'shield-phase2'] }
+        ];
+
+        const svg = document.getElementById('map');
+        let totalShields = 0;
+
+        // Draw background grid
+        for (let r = 10; r <= 200; r += 10) {
+            const cls = r % 50 === 0 ? 'ring-line major' : 'ring-line';
+            svg.innerHTML += `<circle cx="0" cy="0" r="${r}" class="${cls}"/>`;
+        }
+
+        // Draw meridians (every 15 degrees)
+        for (let deg = 0; deg < 360; deg += 15) {
+            const rad = deg * Math.PI / 180;
+            const x = Math.cos(rad) * 200;
+            const y = Math.sin(rad) * 200;
+            svg.innerHTML += `<line x1="0" y1="0" x2="${x}" y2="${y}" class="meridian"/>`;
+        }
+
+        // Draw axes
+        svg.innerHTML += `<line x1="-200" y1="0" x2="200" y2="0" class="axis"/>`;
+        svg.innerHTML += `<line x1="0" y1="-200" x2="0" y2="200" class="axis"/>`;
+
+        // Draw degree labels
+        for (let deg = 0; deg < 360; deg += 30) {
+            const rad = deg * Math.PI / 180;
+            const x = Math.cos(rad) * 195;
+            const y = Math.sin(rad) * 195;
+            svg.innerHTML += `<text x="${x}" y="${y + 2}" class="degree-label">${deg}°</text>`;
+
+            // Radian labels (every 90 degrees)
+            if (deg % 90 === 0) {
+                const rx = Math.cos(rad) * 208;
+                const ry = Math.sin(rad) * 208;
+                const radLabel = deg === 0 ? '0' : deg === 90 ? 'π/2' : deg === 180 ? 'π' : '3π/2';
+                svg.innerHTML += `<text x="${rx}" y="${ry + 2}" class="radian-label">${radLabel}</text>`;
+            }
+        }
+
+        // Draw scale ticks on x-axis
+        for (let x = -180; x <= 180; x += 20) {
+            if (x === 0) continue;
+            svg.innerHTML += `<line x1="${x}" y1="-3" x2="${x}" y2="3" class="scale-tick"/>`;
+            if (x % 50 === 0) {
+                svg.innerHTML += `<text x="${x}" y="12" class="scale-label" text-anchor="middle">${Math.abs(x / 10)}LDU</text>`;
+            }
+        }
+
+        // Draw ring boundaries with labels
+        RINGS.forEach((ring, idx) => {
+            svg.innerHTML += `<circle cx="0" cy="0" r="${ring.r}" stroke="${ring.color}" stroke-width="2" fill="none" opacity="0.4"/>`;
+            svg.innerHTML += `<text x="0" y="${-ring.r - 5}" class="ring-label" fill="${ring.color}">R${idx}</text>`;
+        });
+
+        // Draw shield markers
+        RINGS.forEach((ring, ringIdx) => {
+            const count = ring.shields.length;
+            ring.shields.forEach((name, i) => {
+                const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
+                const x = Math.cos(angle) * ring.r;
+                const y = Math.sin(angle) * ring.r;
+                const deg = ((angle + Math.PI / 2) * 180 / Math.PI + 360) % 360;
+
+                totalShields++;
+
+                svg.innerHTML += `
+                    <g class="shield-marker" 
+                       data-name="${name}" 
+                       data-ring="${ringIdx}" 
+                       data-radius="${ring.r}" 
+                       data-angle="${deg.toFixed(1)}"
+                       data-radians="${(angle + Math.PI / 2).toFixed(3)}"
+                       data-x="${x.toFixed(1)}"
+                       data-y="${y.toFixed(1)}"
+                       onclick="openModal('${name}')"
+                       onmouseenter="showInfo(this)"
+                       onmouseleave="hideInfo()">
+                        <circle cx="${x}" cy="${y}" r="6" fill="${ring.color}" stroke="#fff" stroke-width="0.5" opacity="0.8"/>
+                        <text x="${x + 10}" y="${y + 2}" class="shield-name">${name}</text>
+                    </g>
+                `;
+            });
+        });
+
+        // Central boss marker
+        svg.innerHTML += `<circle cx="0" cy="0" r="12" fill="#d4af37" stroke="#fff" stroke-width="1"/>`;
+        svg.innerHTML += `<text x="0" y="2" text-anchor="middle" fill="#000" font-size="6">BOSS</text>`;
+
+        document.getElementById('count').textContent = totalShields;
+
+        function showInfo(el) {
+            const d = el.dataset;
+            document.getElementById('info').classList.add('active');
+            document.getElementById('info-title').textContent = d.name.toUpperCase();
+            document.getElementById('info-ring').textContent = 'Ring ' + d.ring + ' (' + RINGS[d.ring].name + ')';
+            document.getElementById('info-radius').textContent = (d.radius / 10).toFixed(1) + ' LDU';
+            document.getElementById('info-angle').textContent = d.angle + '°';
+            document.getElementById('info-radians').textContent = d.radians + ' rad';
+            document.getElementById('info-xy').textContent = '(' + (d.x / 10).toFixed(2) + ', ' + (-d.y / 10).toFixed(2) + ')';
+        }
+
+        function hideInfo() {
+            document.getElementById('info').classList.remove('active');
+        }
+
+        function openModal(name) {
+            document.getElementById('modal-title').textContent = name.toUpperCase();
+            document.getElementById('modal-frame').src = name + '.html';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            setTimeout(() => { document.getElementById('modal-frame').src = ''; }, 300);
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+    </script>
+</body>
+
+</html>

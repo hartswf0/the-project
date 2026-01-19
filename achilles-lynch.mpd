@@ -1,0 +1,49 @@
+0 FILE achilles-lynch.mpd
+0 Name: achilles-lynch Lynch Element Toggles
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-ring structure with Lynch overlay
+0   Entities: Landmarks(12), Paths(8), Nodes(14), Edges(9), Districts(3)
+0   Goals: Lynch toggles (ACHIEVED), Hover info (ACHIEVED)
+0   Obstacles: No shader encoding
+0   Shifts: User toggles layer visibility
+0 //
+0 // UI-FOCUSED VISUALIZATION
+0 // Lynch elements as overlay meshes, not shader-encoded
+0 //
+0 STEP 01: BASE SHIELD
+1 28    0   0   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 // Bronze base plate
+
+0 STEP 02: LANDMARKS (Purple) - 12 total
+1 22   20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 22  -20  10   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 22   50   6  50    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Color 22 = Purple (Landmarks)
+
+0 STEP 03: PATHS (Green) - 8 total
+1 10   40   4  30    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 10   85   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+0 // Color 10 = Bright Green (Paths)
+
+0 STEP 04: NODES (Yellow) - 14 total
+1 14   55   6  40    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 14  -55   6  55    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 14  100   4 -60    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // Color 14 = Yellow (Nodes)
+
+0 STEP 05: EDGES (Red) - 9 total
+1 4   150   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 4   100   2  80    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Color 4 = Red (Edges)
+
+0 STEP 06: DISTRICTS (Blue) - 3 total
+1 1    45   2  45    1 0 0  0 1 0  0 0 1   parts/3035.dat
+1 1   -45   2  45    1 0 0  0 1 0  0 0 1   parts/3035.dat
+0 // Color 1 = Blue (Districts)
+
+0 NOFILE

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Image of the City</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --silver: #c0c0c0;
+            --bronze: #8b4513;
+            --tin: #7f7f7f;
+            --kyanos: #1a3a5c;
+            --cosmic: #1a1a40;
+            --urban: #2a2520;
+            --agri: #252a20;
+            --kinetic: #2a2025;
+            --oceanus: #152530;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050508;
+            font-family: 'Georgia', serif;
+            color: #e0e0e0;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Title Banner */
+        #banner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(10, 10, 15, 0.98), rgba(5, 5, 8, 0.9));
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        #banner h1 {
+            font-size: 1rem;
+            font-weight: normal;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        #banner .author {
+            position: absolute;
+            right: 20px;
+            font-size: 0.65rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* Step Navigator */
+        #step-nav {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            z-index: 100;
+        }
+
+        .step-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            background: #0a0a0a;
+            color: #666;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .step-btn.active {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .step-btn .label {
+            position: absolute;
+            top: 50px;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .step-btn:hover .label,
+        .step-btn.active .label {
+            opacity: 1;
+        }
+
+        /* Left Panel: Step Content */
+        #content-panel {
+            position: absolute;
+            top: 140px;
+            left: 20px;
+            bottom: 80px;
+            width: 340px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .content-header {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), transparent);
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .step-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .step-title {
+            font-size: 1.1rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .step-subtitle {
+            font-size: 0.75rem;
+            color: #888;
+            font-style: italic;
+        }
+
+        .content-body {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #222;
+        }
+
+        .element-item {
+            display: flex;
+            padding: 10px;
+            background: #0d0d10;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            border-left: 3px solid transparent;
+        }
+
+        .element-item.landmark {
+            border-left-color: #9C27B0;
+        }
+
+        .element-item.path {
+            border-left-color: #4CAF50;
+        }
+
+        .element-item.node {
+            border-left-color: #FF9800;
+        }
+
+        .element-item.edge {
+            border-left-color: #f44336;
+        }
+
+        .element-item.district {
+            border-left-color: #2196F3;
+        }
+
+        .element-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .element-info {
+            flex: 1;
+        }
+
+        .element-name {
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 2px;
+        }
+
+        .element-desc {
+            font-size: 0.7rem;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        .element-material {
+            font-size: 0.6rem;
+            color: var(--gold);
+            margin-top: 4px;
+        }
+
+        .logic-box {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), transparent);
+            border: 1px solid #333;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .logic-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .logic-text {
+            font-size: 0.75rem;
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        .logic-principle {
+            font-size: 0.85rem;
+            color: var(--gold);
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        /* Right Panel: Summary Table */
+        #summary-panel {
+            position: absolute;
+            top: 140px;
+            right: 20px;
+            width: 280px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            padding: 15px;
+            z-index: 100;
+        }
+
+        .summary-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #222;
+        }
+
+        .summary-row {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #1a1a1a;
+            font-size: 0.7rem;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-element {
+            flex: 1;
+            color: #888;
+        }
+
+        .summary-material {
+            width: 60px;
+            text-align: center;
+            color: var(--gold);
+        }
+
+        .summary-type {
+            width: 70px;
+            text-align: right;
+            font-size: 0.6rem;
+        }
+
+        .summary-type.landmark {
+            color: #9C27B0;
+        }
+
+        .summary-type.path {
+            color: #4CAF50;
+        }
+
+        .summary-type.node {
+            color: #FF9800;
+        }
+
+        .summary-type.edge {
+            color: #f44336;
+        }
+
+        .summary-type.district {
+            color: #2196F3;
+        }
+
+        /* Footer */
+        #footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(8, 8, 12, 0.95);
+            border-top: 1px solid #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            z-index: 100;
+        }
+
+        .footer-ring {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+        }
+
+        .ring-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div id="banner">
+        <h1>The Shield of Achilles: Image of the City</h1>
+        <span class="author">ARCHITECT_HEPHAESTUS | Recursive Construction</span>
+    </div>
+
+    <div id="step-nav">
+        <button class="step-btn active" data-step="1">1<span class="label">Cosmic Boss</span></button>
+        <button class="step-btn" data-step="2">2<span class="label">Urban Ring</span></button>
+        <button class="step-btn" data-step="3">3<span class="label">Agricultural</span></button>
+        <button class="step-btn" data-step="4">4<span class="label">Kinetic</span></button>
+        <button class="step-btn" data-step="5">5<span class="label">Global Edge</span></button>
+    </div>
+
+    <div id="content-panel"></div>
+    <div id="summary-panel"></div>
+
+    <div id="footer">
+        <div class="footer-ring">
+            <div class="ring-marker" style="border-color: var(--cosmic); background: var(--cosmic);"></div>Cosmos
+        </div>
+        <div class="footer-ring">
+            <div class="ring-marker" style="border-color: var(--urban); background: var(--urban);"></div>Urban
+        </div>
+        <div class="footer-ring">
+            <div class="ring-marker" style="border-color: var(--agri); background: var(--agri);"></div>Agriculture
+        </div>
+        <div class="footer-ring">
+            <div class="ring-marker" style="border-color: var(--kinetic); background: var(--kinetic);"></div>Kinetic
+        </div>
+        <div class="footer-ring">
+            <div class="ring-marker" style="border-color: var(--oceanus); background: var(--oceanus);"></div>Oceanus
+        </div>
+    </div>
+
+    <div id="container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // ============================================================
+        // STEP DATA: The 5-Step Concentric Expansion
+        // ============================================================
+        const stepData = {
+            1: {
+                title: 'The Cosmic Boss',
+                subtitle: 'Fixed Orientation — The Center',
+                logic: 'By placing the Bear in the north and establishing its circumpolar path, Hephaestus provides a North/South meridian. The center is the "core" node from which all structures radiate.',
+                principle: 'FIXED ORIENTATION',
+                elements: [
+                    { type: 'landmark', name: 'The Untiring Sun', material: 'Gold', desc: 'Global temporal anchor for work and ritual. Diurnal orientation.' }, { type: 'landmark', name: 'The Full Moon', material: 'Silver', desc: 'Nocturnal processions and timekeeping reference.' }, { type: 'landmark', name: 'The Bear (Arktos)', material: 'Bronze/Stars', desc: 'Northern Axis fixed point. Never dips into Oceanus.' }, { type: 'landmark', name: 'Orion the Hunter', material: 'Bronze/Stars', desc: 'Seasonal marker. Faces the Bear in eternal pursuit.' }, { type: 'landmark', name: 'Pleiades & Hyades', material: 'Bronze/Stars', desc: 'Seasonal indicators for agricultural rhythms.' }, { type: 'path', name: "The Bear's Orbit", material: 'Celestial', desc: 'Circumpolar path around the north pole. The absolute fixed point.' }, { type: 'district', name: 'Celestial Dome', material: 'Heavens', desc: 'District of immortal work, contrasting mortal chaos below.' }, { type: 'edge', name: 'The Threefold Horizon', material: 'Earth/Sky/Sea', desc: 'Transition between cosmic and human realms.' }
+                ],
+                summary: [
+                    { element: 'The Sun', material: 'Gold', type: 'landmark' }, { element: 'The Moon', material: 'Silver', type: 'landmark' }, { element: 'The Bear', material: 'Bronze', type: 'path' }, { element: 'Orion', material: 'Bronze', type: 'landmark' }, { element: 'The Sky', material: '—', type: 'district' }
+                ]
+            },
+            2: {
+                title: 'The Urban Ring',
+                subtitle: 'Binary of Civilization — Two Cities',
+                logic: 'The City of Peace functions through Regulated Flow (wedding paths) and Node-based Resolution (the Agora). The City of War functions through Contained Stasis (siege) and Violent Disruption (ambush).',
+                principle: 'ENCLOSURE vs. FLOW',
+                elements: [
+                    { type: 'path', name: 'Wedding Procession', material: 'Torches/Gold', desc: 'Brides led through streets under blazing torches with hymenaeal song.' }, { type: 'node', name: 'The Agora (Law Court)', material: 'Stone/Gold', desc: 'Sacred circle of polished stones where elders judge disputes.' }, { type: 'landmark', name: 'Elders on Stones', material: 'Gold Scepters', desc: 'Wise conferring with heralds\' scepters — signal of authority.' }, { type: 'landmark', name: 'Two Gold Talents', material: 'Gold', desc: 'Prize for the judge with the straightest opinion.' }, { type: 'edge', name: 'City Wall (War)', material: 'Stone/Bronze', desc: 'Massive defensive barrier. Women and elderly defend from atop.' }, { type: 'node', name: 'Riverbed Ambush', material: 'Reeds/Bronze', desc: 'Watering place where defenders lie in wait for enemy flocks.' }, { type: 'path', name: 'Sallying Force', material: 'Bronze Armor', desc: 'Warriors rush out in linear motion toward the river.' }, { type: 'landmark', name: 'Ares & Athena', material: 'Gold (Large)', desc: 'Divine figures depicted larger than mortals — scale hierarchy.' }
+                ],
+                summary: [
+                    { element: 'Peace (Marriage)', material: 'Torches', type: 'path' }, { element: 'Peace (Agora)', material: 'Gold', type: 'node' }, { element: 'War (Siege)', material: 'Stone', type: 'edge' }, { element: 'War (Ambush)', material: 'Bronze', type: 'node' }
+                ]
+            },
+            3: {
+                title: 'The Agricultural Ring',
+                subtitle: 'Cyclical Flow — The Year of Labor',
+                logic: 'Movement is dictated by the seasons—plowing in spring, reaping in summer, vintage in autumn. The Node is always a point of community: wine cup, feast, or song.',
+                principle: 'SEASONALITY & RECIPROCITY',
+                elements: [
+                    { type: 'path', name: 'The Furrows', material: 'Gold (Black)', desc: 'Triple-plowed fallow. Furrow after furrow of parallel paths.' }, { type: 'node', name: 'The Turn-row', material: 'Wine Cup', desc: 'Rest point where heralds offer wine at field\'s end.' }, { type: 'landmark', name: 'Black Soil (Marvel)', material: 'Niello/Gold', desc: 'Soil looks black though made of gold — miracle of craft.' }, { type: 'landmark', name: 'The King', material: 'Gold Staff', desc: 'Stands silently by the swaths, staff in hand. Authority.' }, { type: 'node', name: 'Herald\'s Feast', material: 'Oak/Bronze', desc: 'Under the great oak, heralds prepare sacrifice.' }, { type: 'edge', name: 'Kyanos Ditch', material: 'Blue Enamel', desc: 'Vineyard boundary — dark metal trench of exclusion.' }, { type: 'edge', name: 'Tin Fence', material: 'Tin', desc: 'Access control around the precious golden grapes.' }, { type: 'path', name: 'Single Access Path', material: 'Earth', desc: 'Only one path into the vineyard. Highly legible flow.' }, { type: 'node', name: 'Linus-song', material: 'Lyre/Voice', desc: 'Boy plays sweetly — auditory node of celebration.' }, { type: 'node', name: 'Lion Attack', material: 'Gold Lions', desc: 'Violent node at front of herd. Two lions seize the bull.' }
+                ],
+                summary: [
+                    { element: 'Plowing', material: 'Gold/Black', type: 'path' }, { element: 'Reaping', material: 'Gold Staff', type: 'landmark' }, { element: 'Vintage', material: 'Tin Fence', type: 'edge' }, { element: 'Pastoral', material: 'Lion Attack', type: 'node' }
+                ]
+            },
+            4: {
+                title: 'The Kinetic Ring',
+                subtitle: 'Recursive Circularity — The Choros',
+                logic: 'A Path-dominated District where the environment exists only to support the "whirling around." The potter\'s wheel links human movement to artisan craft to cosmic rotation.',
+                principle: 'FORMAL MOTION',
+                elements: [
+                    { type: 'district', name: 'The Dancing Floor', material: 'Electrum', desc: 'Like that which Daedalus wrought in Knossos for Ariadne.' }, { type: 'path', name: "Potter's Wheel Circuit", material: 'Motion', desc: 'Circular path — dancers spin like a potter testing his wheel.' }, { type: 'path', name: 'Intersecting Rows', material: 'Motion', desc: 'Rows that crisscross one another — network of channels.' }, { type: 'node', name: 'The Tumblers', material: 'Gold', desc: 'Pair at center, dashing and springing through the group.' }, { type: 'landmark', name: 'Golden Daggers', material: 'Gold', desc: 'Boys carry daggers on silver belts — flash in the light.' }, { type: 'landmark', name: 'Fresh Garlands', material: 'Flowers', desc: 'Girls wear wreaths — local landmarks of beauty.' }, { type: 'edge', name: 'Spectator Ring', material: 'Crowd', desc: 'Ring of watchers defining the edge of the performance.' }
+                ],
+                summary: [
+                    { element: 'Dancing Floor', material: 'Electrum', type: 'district' }, { element: 'Circular Path', material: '—', type: 'path' }, { element: 'Tumblers', material: 'Gold', type: 'node' }, { element: 'Daggers/Belts', material: 'Gold/Silver', type: 'landmark' }
+                ]
+            },
+            5: {
+                title: 'The Global Edge',
+                subtitle: 'Universal Containment — The Rim',
+                logic: 'Oceanus ensures the Image of the City is complete. It acts as a boundary not used as a path by mortals, but as a lateral reference that defines reality.',
+                principle: 'INFINITE ENCLOSURE',
+                elements: [
+                    { type: 'edge', name: 'River Oceanus', material: 'Silver/Tin', desc: 'The definitive Lynchian Edge. Separates known world from void.' }, { type: 'path', name: 'Circular Flow', material: 'Water', desc: 'River flows back into itself — perpetual containment.' }, { type: 'landmark', name: 'Girdle of the World', material: 'Triple Rim', desc: 'Outermost element holding all districts together.' }, { type: 'edge', name: 'Triple Glittering Rim', material: 'Gold/Bronze', desc: 'Final structural integrity of the huge and heavy shield.' }
+                ],
+                summary: [
+                    { element: 'Oceanus', material: 'Silver', type: 'edge' }, { element: 'Circular Flow', material: 'Water', type: 'path' }, { element: 'Triple Rim', material: 'Gold', type: 'landmark' }
+                ]
+            }
+        };
+
+        const typeColors = {
+            landmark: '#9C27B0', path: '#4CAF50', node: '#FF9800', edge: '#f44336', district: '#2196F3'
+        };
+        const typeIcons = {
+            landmark: '★', path: '→', node: '●', edge: '│', district: '◻'
+        };
+
+        // ============================================================
+        // THREE.JS SETUP
+        // ============================================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050508);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 10, 12);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.2;
+        controls.minDistance = 8;
+        controls.maxDistance = 25;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x333340, 0.8));
+        const sunLight = new THREE.DirectionalLight(0xfff8e0, 0.6);
+        sunLight.position.set(3, 10, 5);
+        scene.add(sunLight);
+        const moonLight = new THREE.PointLight(0xc0c0ff, 0.3, 30);
+        moonLight.position.set(-3, 8, -3);
+        scene.add(moonLight);
+        const goldRim = new THREE.PointLight(0xd4af37, 0.4, 20);
+        goldRim.position.set(0, 2, 0);
+        scene.add(goldRim);
+
+        // ============================================================
+        // MATERIALS
+        // ============================================================
+        const mats = {
+            gold: new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }),
+            silver: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.25 }),
+            bronze: new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.8, roughness: 0.3 }),
+            tin: new THREE.MeshStandardMaterial({ color: 0x7f7f7f, metalness: 0.6, roughness: 0.5 }),
+            kyanos: new THREE.MeshStandardMaterial({ color: 0x1a3a5c, metalness: 0.4, roughness: 0.6 }),
+            electrum: new THREE.MeshStandardMaterial({ color: 0xc9b037, metalness: 0.95, roughness: 0.1 }),
+            niello: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.3, roughness: 0.8 }),
+            cosmic: new THREE.MeshStandardMaterial({ color: 0x1a1a40, metalness: 0.5, roughness: 0.6 }),
+            urban: new THREE.MeshStandardMaterial({ color: 0x2a2520, metalness: 0.5, roughness: 0.6 }),
+            agri: new THREE.MeshStandardMaterial({ color: 0x252a20, metalness: 0.5, roughness: 0.6 }),
+            kinetic: new THREE.MeshStandardMaterial({ color: 0x2a2025, metalness: 0.5, roughness: 0.6 }),
+            oceanus: new THREE.MeshStandardMaterial({ color: 0x152530, metalness: 0.5, roughness: 0.6 })
+        };
+
+        // ============================================================
+        // SHIELD CONSTRUCTION
+        // ============================================================
+        const shieldGroup = new THREE.Group();
+        scene.add(shieldGroup);
+        const R = 6;
+
+        // Base
+        const baseGeo = new THREE.CylinderGeometry(R, R, 0.08, 64);
+        shieldGroup.add(new THREE.Mesh(baseGeo, mats.bronze));
+
+        // Concentric Rings
+        const ringDefs = [
+            { inner: 0, outer: 1.0, mat: mats.cosmic, step: 1 }, { inner: 1.0, outer: 2.3, mat: mats.urban, step: 2 }, { inner: 2.3, outer: 4.2, mat: mats.agri, step: 3 }, { inner: 4.2, outer: 5.4, mat: mats.kinetic, step: 4 }, { inner: 5.4, outer: 5.9, mat: mats.oceanus, step: 5 }
+        ];
+        const ringMeshes = [];
+        ringDefs.forEach(r => {
+            const geo = new THREE.RingGeometry(r.inner, r.outer, 64);
+            const mesh = new THREE.Mesh(geo, r.mat.clone());
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = 0.05;
+            mesh.userData.step = r.step;
+            shieldGroup.add(mesh);
+            ringMeshes.push(mesh);
+        });
+
+        // Triple Rim
+        for (let i = 0; i < 3; i++) {
+            const rimGeo = new THREE.TorusGeometry(R - 0.05 - i * 0.06, 0.03, 8, 64);
+            const rim = new THREE.Mesh(rimGeo, mats.gold);
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.1 + i * 0.02;
+            shieldGroup.add(rim);
+        }
+
+        // ============================================================
+        // STEP-SPECIFIC ELEMENTS
+        // ============================================================
+        const stepGroups = {};
+        for (let i = 1; i <= 5; i++) {
+            stepGroups[i] = new THREE.Group();
+            stepGroups[i].visible = (i === 1);
+            shieldGroup.add(stepGroups[i]);
+        }
+
+        // STEP 1: Cosmic Boss
+        function buildStep1(g) {
+            // Central Boss
+            const bossGeo = new THREE.SphereGeometry(0.8, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+            g.add(new THREE.Mesh(bossGeo, mats.gold));
+
+            // Sun
+            const sunGeo = new THREE.SphereGeometry(0.18, 16, 16);
+            const sunMat = new THREE.MeshStandardMaterial({ color: 0xffdd44, emissive: 0xffaa00, emissiveIntensity: 0.6 });
+            const sun = new THREE.Mesh(sunGeo, sunMat);
+            sun.position.set(0.45, 0.7, 0);
+            g.add(sun);
+
+            // Moon
+            const moonGeo = new THREE.SphereGeometry(0.14, 16, 16);
+            const moon = new THREE.Mesh(moonGeo, mats.silver);
+            moon.position.set(-0.45, 0.65, 0);
+            g.add(moon);
+
+            // Bear constellation (circumpolar)
+            const bearStars = [[0, 0.6, 0.5], [0.12, 0.55, 0.55], [0.24, 0.5, 0.5], [0.2, 0.45, 0.42], [0.32, 0.4, 0.35], [0.38, 0.45, 0.28], [0.44, 0.5, 0.22]];
+            bearStars.forEach(pos => {
+                const starGeo = new THREE.OctahedronGeometry(0.04);
+                const star = new THREE.Mesh(starGeo, mats.gold);
+                star.position.set(...pos);
+                g.add(star);
+            });
+
+            // Orion (opposite)
+            const orionStars = [[0, 0.6, -0.5], [-0.1, 0.55, -0.48], [-0.2, 0.5, -0.5], [-0.15, 0.45, -0.4], [-0.15, 0.45, -0.6]];
+            orionStars.forEach(pos => {
+                const starGeo = new THREE.OctahedronGeometry(0.035);
+                const star = new THREE.Mesh(starGeo, mats.silver);
+                star.position.set(...pos);
+                g.add(star);
+            });
+
+            // Bear's orbital path ring
+            const orbitGeo = new THREE.TorusGeometry(0.45, 0.01, 8, 32);
+            const orbit = new THREE.Mesh(orbitGeo, new THREE.MeshBasicMaterial({ color: 0x4CAF50, transparent: true, opacity: 0.5 }));
+            orbit.rotation.x = Math.PI / 3;
+            orbit.position.set(0.2, 0.5, 0.4);
+            g.add(orbit);
+        }
+        buildStep1(stepGroups[1]);
+
+        // STEP 2: Urban Ring
+        function buildStep2(g) {
+            // City of Peace Zone
+            const peaceAngle = 0.5;
+            const peaceR = 1.6;
+
+            // Agora (node)
+            const agoraGeo = new THREE.CylinderGeometry(0.25, 0.25, 0.02, 16);
+            const agora = new THREE.Mesh(agoraGeo, mats.silver);
+            agora.position.set(Math.cos(peaceAngle) * peaceR, 0.06, Math.sin(peaceAngle) * peaceR);
+            g.add(agora);
+
+            // Gold talents
+            for (let i = 0; i < 2; i++) {
+                const talentGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.02, 12);
+                const talent = new THREE.Mesh(talentGeo, mats.gold);
+                talent.position.set(Math.cos(peaceAngle) * peaceR + (i - 0.5) * 0.1, 0.08, Math.sin(peaceAngle) * peaceR);
+                g.add(talent);
+            }
+
+            // Wedding procession path (torches)
+            for (let i = 0; i < 6; i++) {
+                const a = peaceAngle + 0.4 + i * 0.08;
+                const torchGeo = new THREE.CylinderGeometry(0.015, 0.02, 0.15, 6);
+                const torch = new THREE.Mesh(torchGeo, mats.gold);
+                torch.position.set(Math.cos(a) * (peaceR + 0.3), 0.12, Math.sin(a) * (peaceR + 0.3));
+                g.add(torch);
+            }
+
+            // City of War Zone
+            const warAngle = -0.5;
+            const warR = 1.7;
+
+            // Wall (edge)
+            const wallGeo = new THREE.TorusGeometry(0.35, 0.03, 8, 16, Math.PI);
+            const wall = new THREE.Mesh(wallGeo, mats.bronze);
+            wall.position.set(Math.cos(warAngle) * warR, 0.08, Math.sin(warAngle) * warR);
+            wall.rotation.x = Math.PI / 2;
+            wall.rotation.z = warAngle;
+            g.add(wall);
+
+            // Ares & Athena (large landmarks)
+            for (let i = 0; i < 2; i++) {
+                const godGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.3, 8);
+                const god = new THREE.Mesh(godGeo, mats.gold);
+                god.position.set(Math.cos(warAngle + (i - 0.5) * 0.15) * (warR + 0.25), 0.2, Math.sin(warAngle + (i - 0.5) * 0.15) * (warR + 0.25));
+                g.add(god);
+            }
+
+            // Soldiers (smaller scale)
+            for (let i = 0; i < 8; i++) {
+                const a = warAngle - 0.3 + i * 0.06;
+                const soldierGeo = new THREE.CylinderGeometry(0.025, 0.03, 0.12, 6);
+                const soldier = new THREE.Mesh(soldierGeo, i % 2 ? mats.bronze : mats.tin);
+                soldier.position.set(Math.cos(a) * (warR + 0.5), 0.1, Math.sin(a) * (warR + 0.5));
+                g.add(soldier);
+            }
+
+            // Riverbed ambush node
+            const riverGeo = new THREE.PlaneGeometry(0.5, 0.15, 8, 2);
+            const river = new THREE.Mesh(riverGeo, mats.kyanos);
+            river.rotation.x = -Math.PI / 2;
+            river.position.set(Math.cos(warAngle - 0.4) * (warR + 0.6), 0.055, Math.sin(warAngle - 0.4) * (warR + 0.6));
+            river.rotation.z = warAngle - 0.4;
+            g.add(river);
+        }
+        buildStep2(stepGroups[2]);
+
+        // STEP 3: Agricultural Ring
+        function buildStep3(g) {
+            // Zone A: Plowing
+            const plowAngle = 1.0;
+            const plowR = 3.0;
+
+            // Furrows (paths)
+            for (let i = 0; i < 8; i++) {
+                const furrowGeo = new THREE.PlaneGeometry(0.8, 0.025);
+                const furrow = new THREE.Mesh(furrowGeo, mats.niello);
+                furrow.rotation.x = -Math.PI / 2;
+                const offset = (i - 3.5) * 0.06;
+                furrow.position.set(
+                    Math.cos(plowAngle) * plowR + Math.sin(plowAngle) * offset,
+                    0.055,
+                    Math.sin(plowAngle) * plowR - Math.cos(plowAngle) * offset
+                );
+                furrow.rotation.z = plowAngle;
+                g.add(furrow);
+            }
+
+            // Zone B: Reaping — King landmark
+            const kingAngle = 0.2;
+            const kingR = 3.2;
+            const kingGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.25, 8);
+            const king = new THREE.Mesh(kingGeo, mats.gold);
+            king.position.set(Math.cos(kingAngle) * kingR, 0.17, Math.sin(kingAngle) * kingR);
+            g.add(king);
+
+            // Staff
+            const staffGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.35, 6);
+            const staff = new THREE.Mesh(staffGeo, mats.gold);
+            staff.position.set(Math.cos(kingAngle) * kingR + 0.08, 0.22, Math.sin(kingAngle) * kingR);
+            g.add(staff);
+
+            // Zone C: Vineyard
+            const vineAngle = -1.4;
+            const vineR = 3.3;
+
+            // Kyanos ditch (edge)
+            const ditchGeo = new THREE.TorusGeometry(0.4, 0.03, 8, 24);
+            const ditch = new THREE.Mesh(ditchGeo, mats.kyanos);
+            ditch.rotation.x = Math.PI / 2;
+            ditch.position.set(Math.cos(vineAngle) * vineR, 0.06, Math.sin(vineAngle) * vineR);
+            g.add(ditch);
+
+            // Tin fence
+            const fenceGeo = new THREE.TorusGeometry(0.45, 0.02, 6, 24);
+            const fence = new THREE.Mesh(fenceGeo, mats.tin);
+            fence.rotation.x = Math.PI / 2;
+            fence.position.set(Math.cos(vineAngle) * vineR, 0.08, Math.sin(vineAngle) * vineR);
+            g.add(fence);
+
+            // Zone D: Pastoral — Lions
+            const lionAngle = 2.4;
+            const lionR = 3.0;
+            for (let i = 0; i < 2; i++) {
+                const lionGeo = new THREE.BoxGeometry(0.12, 0.08, 0.18);
+                const lion = new THREE.Mesh(lionGeo, mats.gold);
+                lion.position.set(Math.cos(lionAngle + i * 0.1) * lionR, 0.1, Math.sin(lionAngle + i * 0.1) * lionR);
+                g.add(lion);
+            }
+
+            // Cattle
+            for (let i = 0; i < 10; i++) {
+                const a = lionAngle + 0.3 + i * 0.05;
+                const cowGeo = new THREE.BoxGeometry(0.08, 0.05, 0.12);
+                const cow = new THREE.Mesh(cowGeo, new THREE.MeshStandardMaterial({ color: 0xb8a050, metalness: 0.7, roughness: 0.4 }));
+                cow.position.set(Math.cos(a) * (lionR + (i % 2) * 0.2), 0.07, Math.sin(a) * (lionR + (i % 2) * 0.2));
+                g.add(cow);
+            }
+        }
+        buildStep3(stepGroups[3]);
+
+        // STEP 4: Kinetic Ring (Dance)
+        function buildStep4(g) {
+            // Dancing floor
+            const floorGeo = new THREE.RingGeometry(4.3, 5.3, 48);
+            const floor = new THREE.Mesh(floorGeo, mats.electrum);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = 0.055;
+            g.add(floor);
+
+            // Dancers in circle
+            for (let i = 0; i < 20; i++) {
+                const angle = (i / 20) * Math.PI * 2;
+                const r = 4.8;
+                const isMaiden = i % 2 === 0;
+                const dancerGeo = new THREE.CylinderGeometry(0.04, 0.05, 0.2, 8);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: isMaiden ? 0xf5f5f0 : 0xc0a070,
+                    metalness: isMaiden ? 0.6 : 0.8,
+                    roughness: isMaiden ? 0.4 : 0.2
+                });
+                const dancer = new THREE.Mesh(dancerGeo, mat);
+                dancer.position.set(Math.cos(angle) * r, 0.15, Math.sin(angle) * r);
+                dancer.rotation.z = 0.2;
+                dancer.rotation.y = angle + Math.PI / 2;
+                g.add(dancer);
+            }
+
+            // Tumblers at center
+            for (let i = 0; i < 2; i++) {
+                const tumblerGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.18, 8);
+                const tumbler = new THREE.Mesh(tumblerGeo, mats.gold);
+                tumbler.position.set((i - 0.5) * 0.25, 0.2, 4.8);
+                tumbler.rotation.z = Math.PI; // inverted
+                g.add(tumbler);
+            }
+
+            // Circular path indicator
+            const pathGeo = new THREE.TorusGeometry(4.8, 0.02, 8, 64);
+            const pathMat = new THREE.MeshBasicMaterial({ color: 0x4CAF50, transparent: true, opacity: 0.4 });
+            const pathMesh = new THREE.Mesh(pathGeo, pathMat);
+            pathMesh.rotation.x = Math.PI / 2;
+            pathMesh.position.y = 0.06;
+            g.add(pathMesh);
+        }
+        buildStep4(stepGroups[4]);
+
+        // STEP 5: Oceanus
+        function buildStep5(g) {
+            // Ocean ring
+            const oceanGeo = new THREE.RingGeometry(5.5, 5.85, 64);
+            const ocean = new THREE.Mesh(oceanGeo, new THREE.MeshStandardMaterial({
+                color: 0x1a3a5c,
+                metalness: 0.7,
+                roughness: 0.3
+            }));
+            ocean.rotation.x = -Math.PI / 2;
+            ocean.position.y = 0.055;
+            g.add(ocean);
+
+            // Wave pattern
+            for (let i = 0; i < 40; i++) {
+                const angle = (i / 40) * Math.PI * 2;
+                const waveGeo = new THREE.TorusGeometry(0.06, 0.015, 6, 8, Math.PI);
+                const wave = new THREE.Mesh(waveGeo, mats.silver);
+                wave.position.set(Math.cos(angle) * 5.7, 0.08, Math.sin(angle) * 5.7);
+                wave.rotation.y = angle;
+                wave.rotation.x = Math.PI / 2;
+                g.add(wave);
+            }
+        }
+        buildStep5(stepGroups[5]);
+
+        // ============================================================
+        // UI RENDERING
+        // ============================================================
+        function renderStep(step) {
+            const data = stepData[step];
+
+            // Content Panel
+            document.getElementById('content-panel').innerHTML = `
+            <div class="content-header">
+                <div class="step-label">Step ${step}</div>
+                <div class="step-title">${data.title}</div>
+                <div class="step-subtitle">${data.subtitle}</div>
+            </div>
+            <div class="content-body">
+                <div class="section">
+                    <div class="section-title">Lynchian Elements</div>
+                    ${data.elements.map(el => `
+                        <div class="element-item ${el.type}">
+                            <div class="element-icon" style="background: ${typeColors[el.type]}">${typeIcons[el.type]}</div>
+                            <div class="element-info">
+                                <div class="element-name">${el.name}</div>
+                                <div class="element-desc">${el.desc}</div>
+                                <div class="element-material">Material: ${el.material}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="logic-box">
+                    <div class="logic-title">Spatial Logic</div>
+                    <div class="logic-text">${data.logic}</div>
+                    <div class="logic-principle">${data.principle}</div>
+                </div>
+            </div>
+        `;
+
+            // Summary Panel
+            document.getElementById('summary-panel').innerHTML = `
+            <div class="summary-title">${data.title} — Summary Table</div>
+            ${data.summary.map(s => `
+                <div class="summary-row">
+                    <span class="summary-element">${s.element}</span>
+                    <span class="summary-material">${s.material}</span>
+                    <span class="summary-type ${s.type}">${s.type.toUpperCase()}</span>
+                </div>
+            `).join('')}
+        `;
+        }
+
+        // Step navigation
+        let currentStep = 1;
+        document.querySelectorAll('.step-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStep = parseInt(btn.dataset.step);
+
+                // Toggle visibility
+                Object.keys(stepGroups).forEach(k => {
+                    stepGroups[k].visible = (parseInt(k) === currentStep);
+                });
+
+                // Highlight ring
+                ringMeshes.forEach(m => {
+                    m.material.emissive = (m.userData.step === currentStep)
+                        ? new THREE.Color(0xd4af37) : new THREE.Color(0x000000);
+                    m.material.emissiveIntensity = (m.userData.step === currentStep) ? 0.15 : 0;
+                });
+
+                renderStep(currentStep);
+            });
+        });
+
+        renderStep(1);
+
+        // ============================================================
+        // ANIMATION
+        // ============================================================
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            controls.update();
+
+            // Rotate stars
+            if (stepGroups[1].visible) {
+                stepGroups[1].children.forEach((child, i) => {
+                    if (child.geometry && child.geometry.type === 'OctahedronGeometry') {
+                        child.rotation.y = time + i * 0.3;
+                    }
+                });
+            }
+
+            // Spin dancers
+            if (stepGroups[4].visible) {
+                stepGroups[4].rotation.y = Math.sin(time * 0.3) * 0.1;
+            }
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

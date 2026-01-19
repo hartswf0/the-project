@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reimagined Shield: Recursive Lynchian Morphology</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --silver: #c0c0c0;
+            --bronze: #8b4513;
+            --tin: #7f7f7f;
+            --kyanos: #1a3a5c;
+            --path: #4CAF50;
+            --edge: #f44336;
+            --node: #FF9800;
+            --landmark: #9C27B0;
+            --district: #2196F3;
+            --bg: #0a0a0a;
+            --panel: rgba(10, 10, 10, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #e0e0e0;
+            font-size: 12px;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Header */
+        #header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--panel);
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        #header h1 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+        }
+
+        #header .subtitle {
+            font-size: 0.65rem;
+            color: #666;
+            margin-left: 15px;
+        }
+
+        .legibility-score {
+            margin-left: auto;
+            font-size: 0.7rem;
+        }
+
+        .legibility-score span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* Lynch Layer Panel */
+        #lynch-panel {
+            position: absolute;
+            top: 60px;
+            left: 10px;
+            width: 200px;
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            z-index: 100;
+        }
+
+        .panel-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .lynch-toggle {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            cursor: pointer;
+        }
+
+        .lynch-toggle input {
+            display: none;
+        }
+
+        .lynch-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 3px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .lynch-toggle.disabled {
+            opacity: 0.4;
+        }
+
+        .lynch-name {
+            flex: 1;
+            font-size: 0.75rem;
+        }
+
+        .lynch-count {
+            font-size: 0.65rem;
+            color: #666;
+        }
+
+        /* Recursive Level Panel */
+        #level-panel {
+            position: absolute;
+            top: 280px;
+            left: 10px;
+            width: 200px;
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            z-index: 100;
+        }
+
+        .level-btn {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 6px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #888;
+            font-size: 0.7rem;
+            cursor: pointer;
+            border-radius: 3px;
+            text-align: left;
+        }
+
+        .level-btn:hover {
+            border-color: var(--gold);
+        }
+
+        .level-btn.active {
+            background: var(--gold);
+            color: #000;
+        }
+
+        /* Detail Panel */
+        #detail-panel {
+            position: absolute;
+            top: 60px;
+            right: 10px;
+            bottom: 10px;
+            width: 320px;
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .detail-header {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            background: var(--panel);
+        }
+
+        .detail-header h2 {
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .detail-header .type {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .detail-content {
+            padding: 15px;
+        }
+
+        .detail-section {
+            margin-bottom: 15px;
+        }
+
+        .detail-section h3 {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .intervention {
+            background: #1a1510;
+            border-left: 3px solid var(--gold);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .intervention-label {
+            font-size: 0.6rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .element-row {
+            display: flex;
+            padding: 8px;
+            background: #1a1a1a;
+            margin-bottom: 4px;
+            border-radius: 3px;
+        }
+
+        .element-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 3px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .element-info {
+            flex: 1;
+        }
+
+        .element-name {
+            font-weight: bold;
+            font-size: 0.75rem;
+        }
+
+        .element-desc {
+            font-size: 0.65rem;
+            color: #888;
+        }
+
+        /* Legend */
+        #legend {
+            position: absolute;
+            bottom: 10px;
+            left: 220px;
+            background: var(--panel);
+            border: 1px solid #333;
+            padding: 10px 15px;
+            border-radius: 4px;
+            display: flex;
+            gap: 15px;
+            font-size: 0.65rem;
+            z-index: 100;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Material Legend */
+        #material-legend {
+            position: absolute;
+            bottom: 10px;
+            right: 340px;
+            background: var(--panel);
+            border: 1px solid #333;
+            padding: 10px 15px;
+            border-radius: 4px;
+            display: flex;
+            gap: 12px;
+            font-size: 0.65rem;
+            z-index: 100;
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div id="header">
+        <h1>Reimagined Shield of Achilles</h1>
+        <span class="subtitle">Recursive Lynchian Morphology via Kevin Lynch</span>
+        <div class="legibility-score">Legibility Score: <span id="score">6</span>/10</div>
+    </div>
+
+    <div id="lynch-panel">
+        <div class="panel-title">Lynch Elements</div>
+        <div class="lynch-toggle" data-layer="paths">
+            <input type="checkbox" id="t-paths" checked>
+            <label for="t-paths" style="display:flex;align-items:center;flex:1;cursor:pointer;">
+                <div class="lynch-icon" style="background:var(--path)">→</div>
+                <span class="lynch-name">Paths</span>
+                <span class="lynch-count" id="paths-count">12</span>
+            </label>
+        </div>
+        <div class="lynch-toggle" data-layer="edges">
+            <input type="checkbox" id="t-edges" checked>
+            <label for="t-edges" style="display:flex;align-items:center;flex:1;cursor:pointer;">
+                <div class="lynch-icon" style="background:var(--edge)">│</div>
+                <span class="lynch-name">Edges</span>
+                <span class="lynch-count" id="edges-count">8</span>
+            </label>
+        </div>
+        <div class="lynch-toggle" data-layer="districts">
+            <input type="checkbox" id="t-districts" checked>
+            <label for="t-districts" style="display:flex;align-items:center;flex:1;cursor:pointer;">
+                <div class="lynch-icon" style="background:var(--district)">◻</div>
+                <span class="lynch-name">Districts</span>
+                <span class="lynch-count" id="districts-count">9</span>
+            </label>
+        </div>
+        <div class="lynch-toggle" data-layer="nodes">
+            <input type="checkbox" id="t-nodes" checked>
+            <label for="t-nodes" style="display:flex;align-items:center;flex:1;cursor:pointer;">
+                <div class="lynch-icon" style="background:var(--node)">●</div>
+                <span class="lynch-name">Nodes</span>
+                <span class="lynch-count" id="nodes-count">14</span>
+            </label>
+        </div>
+        <div class="lynch-toggle" data-layer="landmarks">
+            <input type="checkbox" id="t-landmarks" checked>
+            <label for="t-landmarks" style="display:flex;align-items:center;flex:1;cursor:pointer;">
+                <div class="lynch-icon" style="background:var(--landmark)">★</div>
+                <span class="lynch-name">Landmarks</span>
+                <span class="lynch-count" id="landmarks-count">16</span>
+            </label>
+        </div>
+
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #333;">
+            <label style="display: flex; align-items: center; cursor: pointer;">
+                <input type="checkbox" id="show-reimagined" checked style="margin-right: 8px;">
+                <span style="font-size: 0.7rem;">Show 🆕 Interventions</span>
+            </label>
+        </div>
+    </div>
+
+    <div id="level-panel">
+        <div class="panel-title">Recursive Levels</div>
+        <button class="level-btn active" data-level="0">Level 0: Macrocosm</button>
+        <button class="level-btn" data-level="1">Level 1: Districts</button>
+        <button class="level-btn" data-level="2">Level 2: Scenes</button>
+        <button class="level-btn" data-level="3">Level 3: Materials</button>
+    </div>
+
+    <div id="detail-panel">
+        <div class="detail-header">
+            <h2>Select an Element</h2>
+            <div class="type" style="color: #888;">Click on the shield to inspect</div>
+        </div>
+        <div class="detail-content" id="detail-content">
+            <p style="color: #666;">The Reimagined Shield transforms Homer's taxonomic display into a navigable urban
+                environment through specific Lynchian interventions.</p>
+        </div>
+    </div>
+
+    <div id="legend">
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--path)"></div>Path
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--edge)"></div>Edge
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--district)"></div>District
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--node)"></div>Node
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--landmark)"></div>Landmark
+        </div>
+    </div>
+
+    <div id="material-legend">
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--gold)"></div>Gold
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--silver)"></div>Silver
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--bronze)"></div>Bronze
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--tin)"></div>Tin
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot" style="background:var(--kyanos)"></div>Kyanos
+        </div>
+    </div>
+
+    <div id="container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // ============================================================
+        // SHIELD DATA: All Lynch Elements (Original + Reimagined)
+        // ============================================================
+        const shieldData = {
+            paths: [
+                // Original
+                { id: 'p1', name: 'Wedding Procession', ring: 'peace', angle: 0.4, dist: 0.32, original: true, desc: 'Torch-lit route through the city (implicit)' }, { id: 'p2', name: 'Tactical Approach', ring: 'war', angle: -0.6, dist: 0.38, original: true, desc: 'River-bound route to ambush site' }, { id: 'p3', name: 'Furrows', ring: 'plow', angle: 1.2, dist: 0.55, original: true, desc: 'Back-and-forth lanes of labor' }, { id: 'p4', name: 'Single Vineyard Path', ring: 'vine', angle: -1.4, dist: 0.58, original: true, desc: 'μία οἴη ἀταρπιτὸς — one way in/out' },
+                // Reimagined (8 Radial Spokes)
+                { id: 'p5', name: 'Radial Avenue N', ring: 'global', angle: 0, dist: 0.5, original: false, desc: '🆕 Bronze avenue connecting center to Oceanus' }, { id: 'p6', name: 'Radial Avenue NE', ring: 'global', angle: Math.PI / 4, dist: 0.5, original: false, desc: '🆕 Inter-ring transit infrastructure' }, { id: 'p7', name: 'Radial Avenue E', ring: 'global', angle: Math.PI / 2, dist: 0.5, original: false, desc: '🆕 Primary path for global integration' }, { id: 'p8', name: 'Radial Avenue SE', ring: 'global', angle: 3 * Math.PI / 4, dist: 0.5, original: false, desc: '🆕 Connective tissue to rural valleys' }, { id: 'p9', name: 'Via Sacra', ring: 'peace', angle: 0.5, dist: 0.30, original: false, desc: '🆕 Paved silver path for processions' }, { id: 'p10', name: 'Siege Ramp', ring: 'war', angle: -0.5, dist: 0.42, original: false, desc: '🆕 Permanent visual approach path' }, { id: 'p11', name: 'Drove-Way', ring: 'pastoral', angle: 2.4, dist: 0.65, original: false, desc: '🆕 Route from byre to river' }, { id: 'p12', name: 'Trellis-Way', ring: 'vine', angle: -1.5, dist: 0.56, original: false, desc: '🆕 Winding path to improve texture' }
+            ],
+            edges: [
+                // Original
+                { id: 'e1', name: 'River Oceanus', ring: 'rim', angle: 0, dist: 0.97, original: true, desc: 'Triple rim — absolute cosmological boundary' }, { id: 'e2', name: 'City Walls (War)', ring: 'war', angle: -0.4, dist: 0.40, original: true, desc: 'Defensive barrier between domestic and siege' }, { id: 'e3', name: 'Kyanos Ditch', ring: 'vine', angle: -1.3, dist: 0.60, original: true, desc: 'Blue enamel moat — Edge of Exclusion' }, { id: 'e4', name: 'Tin Fence', ring: 'vine', angle: -1.6, dist: 0.59, original: true, desc: 'Access control for precious grapes' },
+                // Reimagined
+                { id: 'e5', name: 'Artisan Quarter Boundary', ring: 'peace', angle: 0.6, dist: 0.35, original: false, desc: '🆕 Doric colonnade separating zones' }, { id: 'e6', name: 'Hedged Seams', ring: 'agri', angle: 0.8, dist: 0.52, original: false, desc: '🆕 Visual differentiation between fields' }, { id: 'e7', name: 'River-as-Seam', ring: 'pastoral', angle: 2.6, dist: 0.68, original: false, desc: '🆕 Dual edge/path separating pasture from wild' }, { id: 'e8', name: 'Rope Barrier (Dance)', ring: 'dance', angle: 0, dist: 0.78, original: false, desc: '🆕 Golden braid separating dancers from crowd' }
+            ],
+            districts: [
+                { id: 'd1', name: 'The Cosmos', ring: 'center', angle: 0, dist: 0.12, original: true, desc: 'Elemental: Earth, Sky, Sea, celestial clockwork', logic: 'ORIENTATION' }, { id: 'd2', name: 'City at Peace', ring: 'peace', angle: 0.5, dist: 0.32, original: true, desc: 'Weddings, laws, music, civic order', logic: 'CONVERGENCE' }, { id: 'd3', name: 'City at War', ring: 'war', angle: -0.5, dist: 0.35, original: true, desc: 'Sieges, ambushes, mortal combat', logic: 'BREACH' }, { id: 'd4', name: 'Fallow Field', ring: 'plow', angle: 1.0, dist: 0.52, original: true, desc: 'Triple-plowed rich soil', logic: 'RHYTHM' }, { id: 'd5', name: 'Harvest Estate', ring: 'harvest', angle: 0.2, dist: 0.55, original: true, desc: 'King\'s demesne, reaping grain', logic: 'HIERARCHY' }, { id: 'd6', name: 'Vineyard', ring: 'vine', angle: -1.5, dist: 0.55, original: true, desc: 'Golden grapes, Linos song', logic: 'ENCLOSURE' }, { id: 'd7', name: 'Pasture/Fold', ring: 'pastoral', angle: 2.5, dist: 0.62, original: true, desc: 'Cattle attacked by lions', logic: 'THREAT' }, { id: 'd8', name: 'Dance Floor', ring: 'dance', angle: 0, dist: 0.75, original: true, desc: 'Daedalean maze pattern', logic: 'MOTION' }, { id: 'd9', name: 'Sheepfold', ring: 'pastoral', angle: -2.3, dist: 0.64, original: true, desc: 'Roofed shelter in valley', logic: 'REFUGE' }
+            ],
+            nodes: [
+                // Original
+                { id: 'n1', name: 'The Agora', ring: 'peace', angle: 0.3, dist: 0.30, original: true, desc: 'Sacred circle of polished stones, elders, gold talents' }, { id: 'n2', name: 'Watering Place', ring: 'war', angle: -0.8, dist: 0.44, original: true, desc: 'Strategic intersection — ambush executed here' }, { id: 'n3', name: 'Dance Center', ring: 'dance', angle: 0, dist: 0.72, original: true, desc: 'Maze-like space for ritual patterns' }, { id: 'n4', name: 'Headland', ring: 'plow', angle: 1.3, dist: 0.50, original: true, desc: 'Rest point — heralds offer wine' },
+                // Reimagined
+                { id: 'n5', name: 'Scaean Gate', ring: 'war', angle: -0.3, dist: 0.38, original: false, desc: '🆕 Primary urban threshold — decision point' }, { id: 'n6', name: 'Market Quarter', ring: 'peace', angle: 0.7, dist: 0.34, original: false, desc: '🆕 Gate intersection exchange node' }, { id: 'n7', name: 'Temple of Themis', ring: 'peace', angle: 0.4, dist: 0.28, original: false, desc: '🆕 Sacred anchor for justice — vertical landmark' }, { id: 'n8', name: 'Central Winepress', ring: 'vine', angle: -1.4, dist: 0.54, original: false, desc: '🆕 Logistics focus for harvest labor' }, { id: 'n9', name: 'Breach Point', ring: 'war', angle: -0.6, dist: 0.41, original: false, desc: '🆕 Wall\'s architectural weakness' }, { id: 'n10', name: 'The Great Oak', ring: 'harvest', angle: 0.1, dist: 0.58, original: true, desc: 'Feast site under sacred tree' }, { id: 'n11', name: 'Sheepcote/Corral', ring: 'pastoral', angle: 2.3, dist: 0.66, original: false, desc: '🆕 Gathering point for herds' }, { id: 'n12', name: 'Lion Attack Point', ring: 'pastoral', angle: 2.6, dist: 0.60, original: true, desc: 'Where lions seize the lead bull' }, { id: 'n13', name: 'Musician\'s Podium', ring: 'dance', angle: 0.1, dist: 0.74, original: false, desc: '🆕 Raised platform — ritual anchor' }, { id: 'n14', name: 'Stile at Fence', ring: 'vine', angle: -1.7, dist: 0.58, original: false, desc: '🆕 Narrow threshold into vineyard' }
+            ],
+            landmarks: [
+                // Original (Cosmic)
+                { id: 'l1', name: 'The Weariless Sun', ring: 'center', angle: 0.3, dist: 0.15, original: true, desc: 'Global temporal anchor for work and ritual' }, { id: 'l2', name: 'Full Moon', ring: 'center', angle: -0.3, dist: 0.14, original: true, desc: 'Nocturnal processions, timekeeping' }, { id: 'l3', name: 'The Bear (Ursa Major)', ring: 'center', angle: Math.PI / 2, dist: 0.18, original: true, desc: 'NORTH LOCK — never sets in Oceanus' }, { id: 'l4', name: 'Orion', ring: 'center', angle: -Math.PI / 2, dist: 0.16, original: true, desc: 'Seasonal hunter orientation' }, { id: 'l5', name: 'Pleiades & Hyades', ring: 'center', angle: 0.8, dist: 0.13, original: true, desc: 'Seasonal indicators for agriculture' },
+                // Original (Human)
+                { id: 'l6', name: 'Ares & Athena', ring: 'war', angle: -0.5, dist: 0.36, original: true, desc: 'Divine scale-markers (1.5x mortal size)' }, { id: 'l7', name: 'Two Gold Talents', ring: 'peace', angle: 0.3, dist: 0.29, original: true, desc: 'Prize for straightest judgment' }, { id: 'l8', name: 'Two Tumblers', ring: 'dance', angle: 0, dist: 0.73, original: true, desc: 'Focal points of communal ritual' }, { id: 'l9', name: 'Boy with Lyre', ring: 'vine', angle: -1.45, dist: 0.53, original: true, desc: 'Singing the Linos song' }, { id: 'l10', name: 'King\'s Staff', ring: 'harvest', angle: 0.15, dist: 0.56, original: true, desc: 'Symbol of authority over harvest' },
+                // Reimagined
+                { id: 'l11', name: 'Victory Column', ring: 'peace', angle: 0.35, dist: 0.31, original: false, desc: '🆕 Focal point of Agora — collective memory' }, { id: 'l12', name: 'Watchfire Tower', ring: 'war', angle: -0.45, dist: 0.43, original: false, desc: '🆕 Permanent vertical landmark on wall' }, { id: 'l13', name: 'Shepherd\'s Cairn', ring: 'pastoral', angle: 2.8, dist: 0.67, original: false, desc: '🆕 Radial reference in upland valleys' }, { id: 'l14', name: 'King\'s Pavilion', ring: 'harvest', angle: 0.0, dist: 0.57, original: false, desc: '🆕 Authority symbol at estate' }, { id: 'l15', name: 'Watchman\'s Platform', ring: 'vine', angle: -1.55, dist: 0.57, original: false, desc: '🆕 Raised on silver poles' }, { id: 'l16', name: 'Central Podium', ring: 'dance', angle: 0, dist: 0.71, original: false, desc: '🆕 White marble anchor for dance' }
+            ]
+        };
+
+        // ============================================================
+        // THREE.JS SETUP
+        // ============================================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 12, 10);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.getElementById('container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x444444));
+        const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+        sun.position.set(5, 10, 5);
+        scene.add(sun);
+        scene.add(new THREE.PointLight(0xffaa44, 0.4, 50));
+
+        // ============================================================
+        // MATERIAL PALETTE
+        // ============================================================
+        const mats = {
+            gold: new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }),
+            silver: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.25 }),
+            bronze: new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.8, roughness: 0.3 }),
+            tin: new THREE.MeshStandardMaterial({ color: 0x7f7f7f, metalness: 0.6, roughness: 0.5 }),
+            kyanos: new THREE.MeshStandardMaterial({ color: 0x1a3a5c, metalness: 0.4, roughness: 0.6 }),
+            path: new THREE.MeshStandardMaterial({ color: 0x4CAF50, emissive: 0x4CAF50, emissiveIntensity: 0.3 }),
+            edge: new THREE.MeshStandardMaterial({ color: 0xf44336, emissive: 0xf44336, emissiveIntensity: 0.3 }),
+            node: new THREE.MeshStandardMaterial({ color: 0xFF9800, emissive: 0xFF9800, emissiveIntensity: 0.4 }),
+            landmark: new THREE.MeshStandardMaterial({ color: 0x9C27B0, emissive: 0x9C27B0, emissiveIntensity: 0.5 }),
+            district: new THREE.MeshStandardMaterial({ color: 0x2196F3, emissive: 0x2196F3, emissiveIntensity: 0.2, transparent: true, opacity: 0.6 })
+        };
+
+        // ============================================================
+        // SHIELD CONSTRUCTION
+        // ============================================================
+        const shieldGroup = new THREE.Group();
+        scene.add(shieldGroup);
+        const R = 6;
+
+        // Base disk
+        const baseGeo = new THREE.CylinderGeometry(R, R, 0.1, 64);
+        const base = new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: 0x1a1510, metalness: 0.7, roughness: 0.4 }));
+        shieldGroup.add(base);
+
+        // Concentric ring surfaces
+        const rings = [
+            { inner: 0, outer: 1.0, color: 0x1a1a40, name: 'center' }, { inner: 1.0, outer: 2.2, color: 0x2a2520, name: 'cities' }, { inner: 2.2, outer: 4.0, color: 0x252a20, name: 'agriculture' }, { inner: 4.0, outer: 5.2, color: 0x2a2025, name: 'dance' }, { inner: 5.2, outer: 5.9, color: 0x152530, name: 'ocean' }
+        ];
+        rings.forEach(r => {
+            const geo = new THREE.RingGeometry(r.inner, r.outer, 64);
+            const mat = new THREE.MeshStandardMaterial({ color: r.color, metalness: 0.5, roughness: 0.6, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = 0.06;
+            shieldGroup.add(mesh);
+        });
+
+        // Triple rim (Oceanus)
+        for (let i = 0; i < 3; i++) {
+            const rimGeo = new THREE.TorusGeometry(R - 0.05 - i * 0.06, 0.03, 8, 64);
+            const rim = new THREE.Mesh(rimGeo, mats.gold);
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.1 + i * 0.02;
+            shieldGroup.add(rim);
+        }
+
+        // ============================================================
+        // LYNCH ELEMENT GROUPS
+        // ============================================================
+        const lynchGroups = {
+            paths: new THREE.Group(),
+            edges: new THREE.Group(),
+            districts: new THREE.Group(),
+            nodes: new THREE.Group(),
+            landmarks: new THREE.Group()
+        };
+        Object.values(lynchGroups).forEach(g => shieldGroup.add(g));
+
+        const elementMeshes = [];
+        let showReimaginedFlag = true;
+
+        function buildElements() {
+            // Clear existing
+            Object.values(lynchGroups).forEach(g => { while (g.children.length) g.remove(g.children[0]); });
+            elementMeshes.length = 0;
+
+            // Paths (arrows/lines)
+            shieldData.paths.forEach(p => {
+                if (!showReimaginedFlag && !p.original) return;
+                const x = Math.cos(p.angle) * p.dist * R;
+                const z = Math.sin(p.angle) * p.dist * R;
+
+                // For radial spokes, draw lines
+                if (p.id.includes('Radial') || p.ring === 'global') {
+                    const points = [
+                        new THREE.Vector3(0, 0.12, 0),
+                        new THREE.Vector3(Math.cos(p.angle) * 5.5, 0.12, Math.sin(p.angle) * 5.5)
+                    ];
+                    const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+                    const lineMat = new THREE.LineBasicMaterial({ color: 0x8b4513, linewidth: 2 });
+                    const line = new THREE.Line(lineGeo, lineMat);
+                    line.userData = { type: 'paths', data: p };
+                    lynchGroups.paths.add(line);
+                } else {
+                    const geo = new THREE.ConeGeometry(0.08, 0.2, 8);
+                    const mat = p.original ? mats.path : mats.path.clone();
+                    if (!p.original) mat.emissiveIntensity = 0.6;
+                    const mesh = new THREE.Mesh(geo, mat);
+                    mesh.position.set(x, 0.15, z);
+                    mesh.rotation.x = Math.PI / 2;
+                    mesh.rotation.z = -p.angle;
+                    mesh.userData = { type: 'paths', data: p };
+                    lynchGroups.paths.add(mesh);
+                    elementMeshes.push(mesh);
+                }
+            });
+
+            // Edges (vertical bars)
+            shieldData.edges.forEach(e => {
+                if (!showReimaginedFlag && !e.original) return;
+                const x = Math.cos(e.angle) * e.dist * R;
+                const z = Math.sin(e.angle) * e.dist * R;
+                const geo = new THREE.BoxGeometry(0.04, 0.25, 0.2);
+                const mat = e.original ? mats.edge : mats.edge.clone();
+                if (!e.original) mat.emissiveIntensity = 0.6;
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, 0.18, z);
+                mesh.rotation.y = e.angle;
+                mesh.userData = { type: 'edges', data: e };
+                lynchGroups.edges.add(mesh);
+                elementMeshes.push(mesh);
+            });
+
+            // Districts (flat planes)
+            shieldData.districts.forEach(d => {
+                const x = Math.cos(d.angle) * d.dist * R;
+                const z = Math.sin(d.angle) * d.dist * R;
+                const geo = new THREE.PlaneGeometry(0.5, 0.5);
+                const mesh = new THREE.Mesh(geo, mats.district);
+                mesh.position.set(x, 0.07, z);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.userData = { type: 'districts', data: d };
+                lynchGroups.districts.add(mesh);
+                elementMeshes.push(mesh);
+            });
+
+            // Nodes (spheres)
+            shieldData.nodes.forEach(n => {
+                if (!showReimaginedFlag && !n.original) return;
+                const x = Math.cos(n.angle) * n.dist * R;
+                const z = Math.sin(n.angle) * n.dist * R;
+                const geo = new THREE.SphereGeometry(0.1, 16, 16);
+                const mat = n.original ? mats.node : mats.node.clone();
+                if (!n.original) mat.emissiveIntensity = 0.7;
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, 0.15, z);
+                mesh.userData = { type: 'nodes', data: n };
+                lynchGroups.nodes.add(mesh);
+                elementMeshes.push(mesh);
+            });
+
+            // Landmarks (octahedrons)
+            shieldData.landmarks.forEach(l => {
+                if (!showReimaginedFlag && !l.original) return;
+                const x = Math.cos(l.angle) * l.dist * R;
+                const z = Math.sin(l.angle) * l.dist * R;
+                const geo = new THREE.OctahedronGeometry(0.1);
+                const mat = l.original ? mats.landmark : mats.landmark.clone();
+                if (!l.original) mat.emissiveIntensity = 0.8;
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, 0.22, z);
+                mesh.userData = { type: 'landmarks', data: l };
+                lynchGroups.landmarks.add(mesh);
+                elementMeshes.push(mesh);
+            });
+
+            updateCounts();
+        }
+
+        function updateCounts() {
+            const filter = showReimaginedFlag ? () => true : e => e.original;
+            document.getElementById('paths-count').textContent = shieldData.paths.filter(filter).length;
+            document.getElementById('edges-count').textContent = shieldData.edges.filter(filter).length;
+            document.getElementById('districts-count').textContent = shieldData.districts.length;
+            document.getElementById('nodes-count').textContent = shieldData.nodes.filter(filter).length;
+            document.getElementById('landmarks-count').textContent = shieldData.landmarks.filter(filter).length;
+
+            // Update legibility score
+            const original = 6;
+            const reimagined = showReimaginedFlag ? 10 : 6;
+            document.getElementById('score').textContent = reimagined;
+        }
+
+        buildElements();
+
+        // ============================================================
+        // UI INTERACTIONS
+        // ============================================================
+        // Layer toggles
+        document.querySelectorAll('.lynch-toggle').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const layer = toggle.dataset.layer;
+                const checkbox = toggle.querySelector('input');
+                checkbox.checked = !checkbox.checked;
+                lynchGroups[layer].visible = checkbox.checked;
+                toggle.classList.toggle('disabled', !checkbox.checked);
+            });
+        });
+
+        // Reimagined toggle
+        document.getElementById('show-reimagined').addEventListener('change', (e) => {
+            showReimaginedFlag = e.target.checked;
+            buildElements();
+        });
+
+        // Level buttons
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const level = parseInt(btn.dataset.level);
+                // Adjust camera based on level
+                if (level === 0) camera.position.set(0, 15, 1);
+                else if (level === 1) camera.position.set(0, 10, 8);
+                else if (level === 2) camera.position.set(5, 8, 5);
+                else if (level === 3) camera.position.set(3, 5, 3);
+            });
+        });
+
+        // ============================================================
+        // RAYCASTING FOR HOVER/CLICK
+        // ============================================================
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function onMouseMove(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        }
+        window.addEventListener('mousemove', onMouseMove);
+
+        function onClick() {
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(elementMeshes);
+            if (intersects.length > 0) {
+                const mesh = intersects[0].object;
+                if (mesh.userData.type && mesh.userData.data) {
+                    showDetail(mesh.userData.type, mesh.userData.data);
+                }
+            }
+        }
+        window.addEventListener('click', onClick);
+
+        function showDetail(type, data) {
+            const colors = { paths: '#4CAF50', edges: '#f44336', districts: '#2196F3', nodes: '#FF9800', landmarks: '#9C27B0' };
+            const typeLabel = type.charAt(0).toUpperCase() + type.slice(1, -1);
+
+            document.querySelector('.detail-header h2').textContent = data.name;
+            document.querySelector('.detail-header .type').textContent = typeLabel;
+            document.querySelector('.detail-header .type').style.color = colors[type];
+
+            let html = `<div class="detail-section"><h3>Description</h3><p>${data.desc}</p></div>`;
+
+            if (!data.original) {
+                html += `<div class="intervention">
+                <div class="intervention-label">🆕 HEPHAESTIAN INTERVENTION</div>
+                <p style="font-size:0.75rem;">This element was added to improve spatial legibility and connectivity.</p>
+            </div>`;
+            }
+
+            if (data.logic) {
+                html += `<div class="detail-section"><h3>Spatial Logic</h3><p style="color:var(--gold);">DEFINED BY ${data.logic}</p></div>`;
+            }
+
+            document.getElementById('detail-content').innerHTML = html;
+        }
+
+        // ============================================================
+        // ANIMATION
+        // ============================================================
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            controls.update();
+
+            // Rotate landmarks
+            lynchGroups.landmarks.children.forEach((m, i) => {
+                if (m.type === 'Mesh') m.rotation.y = time + i * 0.5;
+            });
+
+            // Pulse nodes
+            lynchGroups.nodes.children.forEach((m, i) => {
+                const s = 1 + Math.sin(time * 2 + i) * 0.1;
+                m.scale.set(s, s, s);
+            });
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

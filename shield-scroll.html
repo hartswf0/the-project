@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield Scroll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #000;
+        }
+
+        .shield-section {
+            width: 100vw;
+            height: 100vh;
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shield-section iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .shield-label {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 8px 20px;
+            border: 1px solid #d4af37;
+            border-radius: 4px;
+            color: #d4af37;
+            font-family: Georgia, serif;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .shield-section:hover .shield-label {
+            opacity: 1;
+        }
+
+        #nav {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.3);
+            border: 1px solid #d4af37;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-dot:hover,
+        .nav-dot.active {
+            background: #d4af37;
+        }
+
+        #toggle-labels {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 4px;
+            z-index: 100;
+        }
+
+        body.labels-visible .shield-label {
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <button id="toggle-labels" onclick="toggleLabels()">Show Labels</button>
+    <div id="nav"></div>
+    <div id="shields"></div>
+
+    <script>
+        const FILES = [
+            { name: 'a-03', title: 'FBM Terrain' },
+            { name: 'a-04', title: 'Terrain Variant' },
+            { name: 'a-05', title: 'Terrain v2' },
+            { name: 'a-06', title: '5-Ring Shader' },
+            { name: 'a-07', title: 'Ring Structure' },
+            { name: 'a-08', title: 'Detail Mask' },
+            { name: 'a-09', title: 'Fly Camera' },
+            { name: 'a-11', title: 'Narrative Layers ★' },
+            { name: 'achilles-lynch', title: 'Lynch Elements' },
+            { name: 'shield-comprehensive', title: '45+ Elements' },
+            { name: 'shield-drydock', title: 'Annotations' },
+            { name: 'shield-forge', title: 'Unified Master ★' },
+            { name: 'shield-hephaestus-ultimate', title: 'Hephaestus' },
+            { name: 'shield-hyperclay', title: 'Poem Map' },
+            { name: 'shield-image-city', title: 'Image City' },
+            { name: 'shield-lynch-recursive', title: 'Recursive Lynch' },
+            { name: 'shield-mapper', title: 'Spatial Mapper' },
+            { name: 'shield-phase2', title: 'Phase II' },
+            { name: 'shield-territories', title: 'Territories' },
+            { name: 'shield-vignette-assembly', title: 'Vignettes' }
+        ];
+
+        // Create sections with minimal mode
+        document.getElementById('shields').innerHTML = FILES.map((f, i) => `
+    <section class="shield-section" id="shield-${i}">
+        <iframe src="${f.name}.html?minimal=1" loading="lazy"></iframe>
+        <div class="shield-label">${i + 1}/${FILES.length} — ${f.title}</div>
+    </section>
+`).join('');
+
+        // Create nav dots
+        document.getElementById('nav').innerHTML = FILES.map((f, i) =>
+            `<div class="nav-dot" data-index="${i}" title="${f.title}"></div>`
+        ).join('');
+
+        // Nav dot click
+        document.querySelectorAll('.nav-dot').forEach(dot => {
+            dot.onclick = () => {
+                document.getElementById('shield-' + dot.dataset.index).scrollIntoView();
+            };
+        });
+
+        // Update active dot on scroll
+        let sections = document.querySelectorAll('.shield-section');
+        let dots = document.querySelectorAll('.nav-dot');
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    dots.forEach(d => d.classList.remove('active'));
+                    const idx = Array.from(sections).indexOf(e.target);
+                    dots[idx].classList.add('active');
+                }
+            });
+        }, { threshold: 0.5 });
+
+        sections.forEach(s => observer.observe(s));
+
+        // Toggle labels
+        function toggleLabels() {
+            document.body.classList.toggle('labels-visible');
+            document.getElementById('toggle-labels').textContent =
+                document.body.classList.contains('labels-visible') ? 'Hide Labels' : 'Show Labels';
+        }
+    </script>
+</body>
+
+</html>

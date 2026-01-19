@@ -1,0 +1,63 @@
+title: "shield-image-city: Image of the City Model"
+description: "Complete Kevin Lynch 'Image of the City' model with 5-step Concentric Expansion Sequence, all Lynch elements per ring, material annotations, spatial logic summaries, ring-by-ring navigation."
+location: "Lynchian cognitive map"
+source: "shield-image-city.html"
+
+entities:
+  - id: "e_expansion_sequence"
+    type: "mechanism"
+    name: "5-Step Concentric Expansion"
+    steps: ["0:Cosmos", "1:Cities", "2:Agriculture", "3:Dance", "4:Oceanus"]
+    animation: "outward reveal"
+    
+  - id: "e_lynch_per_ring"
+    type: "data"
+    name: "Lynch Elements by Ring"
+    ring0: ["Sun (L)", "Moon (L)", "Bear (L)", "Sky (D)"]
+    ring1: ["Wedding (P)", "Agora (N)", "Talents (L)", "Walls (E)", "Ares (L)", "Ambush (N)"]
+    ring2: ["Furrows (P)", "THAUMA (L)", "Ditch (E)", "Path (P)", "Lions (N)", "Dogs (N)"]
+    ring3: ["Wheel (P)", "Tumblers (N)", "Crowd (E)"]
+    ring4: ["Oceanus (E)", "Rim (E)"]
+    
+  - id: "e_spatial_logic"
+    type: "annotation"
+    name: "Spatial Logic Summaries"
+    ring0: "FIXED ORIENTATION"
+    ring1: "EUNOMIA vs STASIS"
+    ring2: "RHYTHM, ENCLOSURE, PREDATION"
+    ring3: "PERPETUAL MOTION"
+    ring4: "INFINITE ENCLOSURE"
+
+goals:
+  - id: "g_lynch_complete"
+    name: "All 5 Lynch element types per ring"
+    status: "ACHIEVED"
+    
+  - id: "g_expansion_animation"
+    name: "Concentric reveal animation"
+    status: "ACHIEVED"
+    
+  - id: "g_spatial_logic"
+    name: "Named spatial logic per ring"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_shader_encoding"
+    name: "Lynch elements as overlays, not shader"
+
+shifts:
+  - id: "s_expansion"
+    name: "Animation reveals rings outward from center"
+    
+  - id: "s_ring_focus"
+    name: "Click ring, see its Lynch breakdown"
+
+relations:
+  - "[organizes] e_expansion_sequence -> rings"
+  - "[annotates] e_spatial_logic -> ring_content"
+
+canon_compliance:
+  lynch_complete: true
+  expansion: true
+  spatial_logic: true
+  materials: true

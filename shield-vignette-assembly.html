@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Vignette Assembly System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --silver: #c0c0c0;
+            --bronze: #8b4513;
+            --tin: #7f7f7f;
+            --kyanos: #1a4a7a;
+            --niello: #0a0a0a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0c;
+            font-family: 'Cinzel', Georgia, serif;
+            color: #c0c0c0;
+            overflow: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+
+        /* Header */
+        #header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(10, 10, 15, 0.98), rgba(10, 10, 15, 0.8));
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 100;
+        }
+
+        #header h1 {
+            font-size: 1rem;
+            font-weight: 400;
+            letter-spacing: 6px;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        #header .subtitle {
+            font-size: 0.6rem;
+            color: #666;
+            letter-spacing: 2px;
+        }
+
+        /* Ring Navigator */
+        #ring-nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .ring-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #333;
+            background: rgba(20, 20, 25, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            font-size: 0.5rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ring-btn .ring-num {
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-bottom: 2px;
+        }
+
+        .ring-btn:hover {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .ring-btn.active {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .ring-btn.active .ring-num {
+            color: #fff;
+        }
+
+        /* Vignette Panel */
+        #vignette-panel {
+            position: fixed;
+            top: 80px;
+            left: 30px;
+            width: 380px;
+            bottom: 130px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), transparent);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .vignette-id {
+            font-size: 0.55rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .vignette-title {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .vignette-zone {
+            font-size: 0.6rem;
+            color: #888;
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .element-list {
+            list-style: none;
+        }
+
+        .element-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.7rem;
+            line-height: 1.5;
+        }
+
+        .element-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .element-material {
+            font-size: 0.55rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-left: auto;
+        }
+
+        .description {
+            font-size: 0.75rem;
+            line-height: 1.7;
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Assembly Script Panel */
+        #assembly-panel {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            width: 320px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 4px;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .assembly-title {
+            font-size: 0.55rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .assembly-step {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.65rem;
+        }
+
+        .step-num {
+            width: 20px;
+            height: 20px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--gold);
+            font-size: 0.55rem;
+        }
+
+        .step-text {
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        /* Material Legend */
+        #material-legend {
+            position: fixed;
+            bottom: 130px;
+            right: 30px;
+            width: 320px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 4px;
+            z-index: 100;
+            padding: 15px;
+        }
+
+        .legend-title {
+            font-size: 0.5rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            font-size: 0.6rem;
+        }
+
+        .legend-swatch {
+            width: 20px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* Controls */
+        #controls {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            margin-top: 200px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            padding: 10px 16px;
+            background: rgba(20, 20, 25, 0.9);
+            border: 1px solid #333;
+            color: #888;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ASCII Diagram */
+        #ascii-panel {
+            position: fixed;
+            bottom: 130px;
+            left: 30px;
+            width: 380px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 4px;
+            z-index: 100;
+            padding: 15px;
+            display: none;
+        }
+
+        .ascii-title {
+            font-size: 0.5rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .ascii-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.55rem;
+            color: #888;
+            white-space: pre;
+            line-height: 1.3;
+        }
+    </style>
+
+
+    <style id="minimal-mode">
+        /* Toggle button styling */
+        #gui-toggle {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            z-index: 99999;
+            padding: 6px 10px;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 4px;
+            color: #d4af37;
+            font-family: monospace;
+            font-size: 10px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        #gui-toggle:hover {
+            opacity: 1;
+        }
+
+        /* Minimal mode: hide all UI overlays */
+        body.minimal #header,
+        body.minimal #ring-nav,
+        body.minimal #vignette-panel,
+        body.minimal #assembly-panel,
+        body.minimal #material-legend,
+        body.minimal #ascii-panel {
+            display: none !important;
+        }
+
+        body.minimal #canvas-container {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 0 !important;
+        }
+    </style>
+    <script>
+        (function () {
+            if (new URLSearchParams(location.search).get('minimal') === '1') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('minimal');
+                    var btn = document.getElementById('gui-toggle');
+                    if (btn) btn.textContent = 'SHOW UI';
+                    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 100);
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'h' || e.key === 'H') toggleGUI();
+            });
+        })();
+        function toggleGUI() {
+            document.body.classList.toggle('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
+        }
+    </script>
+</head>
+
+<body>
+    <div id="header">
+        <div>
+            <h1>Shield of Achilles</h1>
+            <div class="subtitle">Vignette Assembly System • Three-Tier Generative Blueprint</div>
+        </div>
+        <div class="subtitle">HEPHAESTUS_PRIME v2.0</div>
+    </div>
+
+    <div id="ring-nav">
+        <button class="ring-btn active" data-ring="0"><span class="ring-num">0</span>Cosmos</button>
+        <button class="ring-btn" data-ring="1A"><span class="ring-num">1A</span>Peace</button>
+        <button class="ring-btn" data-ring="1B"><span class="ring-num">1B</span>War</button>
+        <button class="ring-btn" data-ring="2A"><span class="ring-num">2A</span>Plow</button>
+        <button class="ring-btn" data-ring="2C"><span class="ring-num">2C</span>Vintage</button>
+        <button class="ring-btn" data-ring="3"><span class="ring-num">3</span>Choros</button>
+        <button class="ring-btn" data-ring="4"><span class="ring-num">4</span>Okeanos</button>
+    </div>
+
+    <div id="vignette-panel"></div>
+    <div id="assembly-panel"></div>
+    <div id="material-legend">
+        <div class="legend-title">Material Hierarchy</div>
+        <div class="legend-row">
+            <div class="legend-swatch" style="background: #d4af37;"></div>Gold (Divine/Royal)
+        </div>
+        <div class="legend-row">
+            <div class="legend-swatch" style="background: #c0c0c0;"></div>Silver (Intermediate)
+        </div>
+        <div class="legend-row">
+            <div class="legend-swatch" style="background: #7f7f7f;"></div>Tin (Common)
+        </div>
+        <div class="legend-row">
+            <div class="legend-swatch" style="background: #8b4513;"></div>Bronze (Structural)
+        </div>
+        <div class="legend-row">
+            <div class="legend-swatch" style="background: #1a4a7a;"></div>Kyanos (Sacred)
+        </div>
+        <div class="legend-row">
+            <div class="legend-swatch" style="background: #1a1a1a; border: 1px solid #444;"></div>Niello (Mimetic)
+        </div>
+    </div>
+    <div id="ascii-panel">
+        <div class="ascii-title">Blueprint Diagram</div>
+        <pre class="ascii-content"></pre>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // ══════════════════════════════════════════════════════════════════════════════
+        // VIGNETTE DATA (from ma.md)
+        // ══════════════════════════════════════════════════════════════════════════════
+        const VIGNETTES = {
+            "0": {
+                id: "001",
+                title: "The Cosmic Boss",
+                zone: "Central Dome | Radius: 0-15cm",
+                color: 0x1a1a40,
+                elements: [
+                    { name: "Earth Disc", material: "gold", type: "landmark", desc: "Golden disc at center, polished to mirror-brightness" }, { name: "Sky Vault", material: "kyanos", type: "district", desc: "Blue enamel suggesting celestial dome" }, { name: "Sea Ring", material: "silver", type: "edge", desc: "Wavy band around Earth's perimeter" }, { name: "Sun (Helios)", material: "gold", type: "landmark", desc: "Electrum disc, unwearied, eastern quadrant" }, { name: "Moon (Selene)", material: "silver", type: "landmark", desc: "Silver disc at full, western quadrant" }, { name: "The Bear (Arktos)", material: "gold", type: "landmark", desc: "NORTH LOCK — Never bathes in Oceanus" }, { name: "Orion", material: "gold", type: "landmark", desc: "Hunter constellation, faces Bear" }, { name: "Pleiades", material: "gold", type: "landmark", desc: "7 golden studs clustered tight" }, { name: "Hyades", material: "gold", type: "landmark", desc: "V-formation, heralds of rain" }
+                ],
+                assembly: [
+                    "Raise boss from center (repoussé)",
+                    "Inlay Earth disc (gold, Ø8cm)",
+                    "Chase Sky vault (blue enamel)",
+                    "Apply Sea ring (silver wavy band)",
+                    "Install Sun/Moon celestial bodies",
+                    "Embed constellation arrays",
+                    "VERIFY: Bear never touches Ocean"
+                ],
+                description: "At the very heart of the shield lies the cosmic grammar of existence. The Earth spreads as a golden disc—you can see your face in it. The Bear, seven stars that alone never dip below the Ocean's rim, is the anchor, the lock, the key."
+            },
+            "1A": {
+                id: "002",
+                title: "The Wedding City (Peace)",
+                zone: "Ring 1A | Radius: 15-30cm",
+                color: 0x2a2520,
+                elements: [
+                    { name: "Wedding Procession ×2", material: "gold", type: "path", desc: "Brides led through streets with blazing torches" }, { name: "Hymenaioi (Songs)", material: "gold", type: "path", desc: "Bridal songs engraved as wave patterns" }, { name: "The Agora", material: "gold", type: "node", desc: "Sacred circle of polished stones (hieros kyklos)" }, { name: "Elders ×12", material: "gold", type: "landmark", desc: "Seated on polished stones with scepters" }, { name: "Gold Talents ×2", material: "gold", type: "landmark", desc: "Prize for straightest judgment" }, { name: "Litigants ×2", material: "gold", type: "node", desc: "Blood-price dispute at center" }, { name: "Pressing Crowd", material: "tin", type: "district", desc: "Commoners in base metal, textured mass" }, { name: "Heralds ×2", material: "gold", type: "landmark", desc: "Holding scepters, keeping order" }
+                ],
+                assembly: [
+                    "Create city walls (gold chased, 4 gates)",
+                    "Lay wedding procession paths ×2",
+                    "Install torches (gold flames)",
+                    "Add brides with detailed garments",
+                    "Engrave hymenaioi wave patterns",
+                    "Build Agora sacred circle",
+                    "Seat 12 elders on polished stones",
+                    "Place gold talents at center"
+                ],
+                description: "Step into the City of Peace and your eye is pulled in two directions—the kinetic and the static, movement and judgment. The songs have become grooves in gold. If you ran your finger along them, would they hum?"
+            },
+            "1B": {
+                id: "003",
+                title: "The War City (Siege)",
+                zone: "Ring 1B | Radius: 15-30cm (opposite)",
+                color: 0x2a1a1a,
+                elements: [
+                    { name: "City Walls", material: "bronze", type: "edge", desc: "Dark bronze, besieged, defenders atop" }, { name: "Siege Ring", material: "bronze", type: "edge", desc: "Two armies encircling (50 warriors)" }, { name: "River Ambush", material: "silver", type: "node", desc: "Silver with blue enamel, kill zone" }, { name: "Ambush Party ×20", material: "bronze", type: "path", desc: "Crouching warriors in concealment" }, { name: "Ares & Athena", material: "gold", type: "landmark", desc: "MEIZONES — 8mm tall, 1.5× mortal scale" }, { name: "Flocks (Bait)", material: "tin", type: "node", desc: "Sheep and cattle approaching water" }, { name: "Doomed Shepherds ×2", material: "bronze", type: "node", desc: "Playing panpipes, no foreboding" }, { name: "Ker (Death)", material: "gold", type: "landmark", desc: "Dragging corpse, garments red with blood" }, { name: "Eris & Kydoimos", material: "gold", type: "landmark", desc: "Strife and Tumult striding through" }
+                ],
+                assembly: [
+                    "Build besieged city (bronze walls)",
+                    "Add internal debate council",
+                    "Create siege ring (double perimeter)",
+                    "Lay river with ambush geometry",
+                    "Install divine commanders (GOLD, oversized)",
+                    "Add scouts on elevated vantage",
+                    "Create pastoral approach with flocks",
+                    "Position doomed shepherds with panpipes",
+                    "Trigger ambush action sequence",
+                    "Scatter casualties (15 prone figures)"
+                ],
+                description: "The War City is a study in layered violence. Ares and Athena stand ENORMOUS—8mm tall where mortals are 4mm. And Ker—Death-Spirit—drags a corpse by the feet, garment trailing red with blood."
+            },
+            "2A": {
+                id: "004",
+                title: "The Plowing Field",
+                zone: "Ring 2A | Radius: 30-45cm",
+                color: 0x252a20,
+                elements: [
+                    { name: "Fallow Field", material: "gold", type: "district", desc: "THAUMA: Gold appears as black earth" }, { name: "Furrows ×12", material: "niello", type: "path", desc: "Parallel engraved channels" }, { name: "Headlands ×2", material: "gold", type: "node", desc: "Turn-row endpoints for reversal" }, { name: "Wine Bearers ×2", material: "gold", type: "landmark", desc: "Standing with honey-sweet wine" }, { name: "Oxen Teams ×4", material: "bronze", type: "path", desc: "Yoked pairs, straining haunches" }, { name: "Plowmen ×4", material: "gold", type: "path", desc: "Leaning forward, driving to headland" }, { name: "Silver Plows ×4", material: "silver", type: "path", desc: "Detailed moldboards between teams" }, { name: "Black Earth Effect", material: "niello", type: "district", desc: "Sulfur patination on gold substrate" }
+                ],
+                assembly: [
+                    "Create field district (gold substrate)",
+                    "Engrave 12 parallel furrow channels",
+                    "Apply blackening patina (sulfur compound)",
+                    "Install headlands at ends",
+                    "Place wine bearers with cups",
+                    "Add 4 plowing teams (oxen + plow + man)",
+                    "Create earth-falling ridges behind plows",
+                    "VERIFY: Gold field appears black (THAUMA)"
+                ],
+                description: "Approach the plowing field and experience Hephaestus's most subtle miracle: gold that looks like earth. Homer calls it 'thauma'—a wonder. You know it's gold, but your eyes insist: this is earth."
+            },
+            "2C": {
+                id: "005",
+                title: "The Vintage (Guarded Paradise)",
+                zone: "Ring 2C | Radius: 30-45cm",
+                color: 0x1a2a25,
+                elements: [
+                    { name: "Kyanos Trench", material: "kyanos", type: "edge", desc: "Blue enamel outer boundary (3mm)" }, { name: "Tin Fence", material: "tin", type: "edge", desc: "Silvery inner enclosure (2mm raised)" }, { name: "Single Path Entry", material: "gold", type: "path", desc: "ONE entrance only—extreme enclosure" }, { name: "Black Poles ×70", material: "niello", type: "district", desc: "Dark stakes supporting vines" }, { name: "Gold Grape Clusters", material: "gold", type: "landmark", desc: "Individual berries in repoussé" }, { name: "Boy Singer", material: "gold", type: "node", desc: "Holding phorminx, Linos-song" }, { name: "Vintagers ×20", material: "gold", type: "path", desc: "Youths & maidens dancing, stamping" }, { name: "Wicker Baskets", material: "bronze", type: "path", desc: "Cross-hatched texture, holding grapes" }
+                ],
+                assembly: [
+                    "Create double boundary system",
+                    "Cut kyanos trench (blue enamel)",
+                    "Raise tin fence (2mm)",
+                    "Leave SINGLE path entrance",
+                    "Install 7 rows black poles",
+                    "Attach gold grape clusters",
+                    "Position boy singer at center",
+                    "Add 20 vintagers in dance motion",
+                    "Engrave stamping foot rhythm"
+                ],
+                description: "The vineyard is a jewel box, a guarded paradise. ONE entrance. ONE exit. Gold grapes on black poles create chromatic shock. The boy sings the Linos-song—ambiguous lament. Labor becomes art."
+            },
+            "3": {
+                id: "006",
+                title: "The Choros (Perpetual Motion)",
+                zone: "Ring 3 | Radius: 45-55cm",
+                color: 0x2a2025,
+                elements: [
+                    { name: "Dancing Floor", material: "gold", type: "district", desc: "Polished perfect circle, Daedalus parallel" }, { name: "Crowd Perimeter ×100", material: "tin", type: "edge", desc: "Living boundary, faces inward, delighted" }, { name: "Youths ×20", material: "gold", type: "path", desc: "Oil-gleaming tunics, gold daggers, silver baldrics" }, { name: "Maidens ×20", material: "gold", type: "path", desc: "Woven robes, flower crowns, worth many cattle" }, { name: "Tumblers ×2", material: "gold", type: "node", desc: "Acrobats mid-tumble at center vortex" }, { name: "Divine Singer", material: "gold", type: "landmark", desc: "7mm tall (divine scale), phorminx" }, { name: "Potter's Wheel Motion", material: "gold", type: "path", desc: "Circular rotation—epistemosin podesin" }, { name: "Linear Approach", material: "gold", type: "path", desc: "Rows approaching, contracting, expanding" }
+                ],
+                assembly: [
+                    "Polish circular floor (mirror-bright)",
+                    "Install crowd perimeter (100 figures)",
+                    "Add 20 youths with daggers/baldrics",
+                    "Add 20 maidens with crowns",
+                    "Position tumblers at center",
+                    "Install divine singer (LARGER scale)",
+                    "Encode circular motion (wheel test)",
+                    "Encode linear approach pattern",
+                    "VERIFY: Does wheel spin true?"
+                ],
+                description: "The choros is the shield's beating heart, the only place where motion never stops. 'As when a potter sits and tests his wheel'—the dancers ARE the wheel. This is civilization's apex."
+            },
+            "4": {
+                id: "007",
+                title: "Okeanos (The Final Seal)",
+                zone: "Ring 4 (Rim) | Radius: 55-60cm",
+                color: 0x152530,
+                elements: [
+                    { name: "Ocean River", material: "silver", type: "path", desc: "Perfect circle, wavy engraved flow" }, { name: "Blue Enamel Surface", material: "kyanos", type: "edge", desc: "Semi-translucent over silver waves" }, { name: "White Foam Caps", material: "silver", type: "edge", desc: "Scattered irregular on wave crests" }, { name: "Raised Rim", material: "bronze", type: "edge", desc: "Structural containment, 5mm height" }, { name: "ABSOLUTE BOUNDARY", material: "gold", type: "landmark", desc: "Zero paths through—ultimate NO" }
+                ],
+                assembly: [
+                    "Raise outer rim (bronze structural)",
+                    "Cut channel for Ocean inlay",
+                    "Apply silver wave base (engraved)",
+                    "Overlay blue enamel (translucent)",
+                    "Add white foam highlights",
+                    "VERIFY: Bear never touches Ocean",
+                    "VERIFY: Ocean closes the circle",
+                    "SEAL COMPLETE—cosmos contained"
+                ],
+                description: "The Ocean is the boundary beyond which nothing exists. It permits nothing. It IS the final NO. And yet this NO is what makes the interior YES possible. The shield is sealed. The world is whole."
+            }
+        };
+
+        // ══════════════════════════════════════════════════════════════════════════════
+        // THREE.JS SCENE
+        // ══════════════════════════════════════════════════════════════════════════════
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0c);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 30, 25);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+        controls.minDistance = 4;
+        controls.maxDistance = 25;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x404050, 0.5));
+        const sun = new THREE.DirectionalLight(0xffeedd, 0.8);
+        sun.position.set(5, 12, 5);
+        scene.add(sun);
+        const rim = new THREE.PointLight(0xd4af37, 0.4, 20);
+        rim.position.set(0, 2, 0);
+        scene.add(rim);
+
+        // ══════════════════════════════════════════════════════════════════════════════
+        // MATERIALS
+        // ══════════════════════════════════════════════════════════════════════════════
+        const MATS = {
+            gold: new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }),
+            silver: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.25 }),
+            bronze: new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.8, roughness: 0.35 }),
+            tin: new THREE.MeshStandardMaterial({ color: 0x7f7f7f, metalness: 0.7, roughness: 0.4 }),
+            kyanos: new THREE.MeshStandardMaterial({ color: 0x1a4a7a, metalness: 0.5, roughness: 0.3 }),
+            niello: new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.3, roughness: 0.8 }),
+            ring: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide })
+        };
+
+        // ══════════════════════════════════════════════════════════════════════════════
+        // SHIELD CONSTRUCTION
+        // ══════════════════════════════════════════════════════════════════════════════
+        const shield = new THREE.Group();
+        scene.add(shield);
+
+        // Base substrate (5-fold)
+        const baseGeo = new THREE.CylinderGeometry(6, 6, 0.15, 128);
+        shield.add(new THREE.Mesh(baseGeo, MATS.bronze));
+
+        // Ring geometry data
+        const RINGS = [
+            { id: "0", name: "Cosmos", inner: 0, outer: 1.2, y: 0.3, color: 0x1a1a40 }, { id: "1A", name: "Peace", inner: 1.3, outer: 2.2, y: 0.12, color: 0x2a2520 }, { id: "1B", name: "War", inner: 1.3, outer: 2.2, y: 0.12, color: 0x2a1a1a, angle: Math.PI }, { id: "2A", name: "Plow", inner: 2.3, outer: 3.5, y: 0.1, color: 0x252a20 }, { id: "2C", name: "Vintage", inner: 2.3, outer: 3.5, y: 0.1, color: 0x1a2a25, angle: Math.PI }, { id: "3", name: "Choros", inner: 3.6, outer: 5.0, y: 0.08, color: 0x2a2025 }, { id: "4", name: "Okeanos", inner: 5.1, outer: 5.9, y: 0.06, color: 0x152530 }
+        ];
+
+        const ringMeshes = {};
+        RINGS.forEach(r => {
+            // Ring geometry - using half-rings for 1A/1B and 2A/2C
+            const isHalf = r.id.includes('A') || r.id.includes('B');
+            const startAngle = r.angle || 0;
+            const arcAngle = isHalf ? Math.PI : Math.PI * 2;
+
+            const geo = new THREE.RingGeometry(r.inner, r.outer, 64, 1, startAngle, arcAngle);
+            const mat = new THREE.MeshStandardMaterial({
+                color: r.color, metalness: 0.6, roughness: 0.4, side: THREE.DoubleSide
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = r.y;
+            mesh.userData = { ringId: r.id };
+            shield.add(mesh);
+            ringMeshes[r.id] = { mesh, mat, originalColor: r.color };
+        });
+
+        // Central boss (raised dome)
+        const bossGeo = new THREE.SphereGeometry(0.9, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+        const boss = new THREE.Mesh(bossGeo, MATS.gold);
+        boss.position.y = 0.08;
+        shield.add(boss);
+
+        // Celestial bodies
+        const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xff8800, emissiveIntensity: 0.6 }));
+        sunMesh.position.set(0.4, 0.5, 0);
+        shield.add(sunMesh);
+
+        const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 32, 32), MATS.silver);
+        moonMesh.position.set(-0.35, 0.5, 0);
+        shield.add(moonMesh);
+
+        // Stars (Bear, Orion, Pleiades)
+        const starPositions = [
+            [0, 0.45, 0.35], [0.05, 0.42, 0.4], [-0.05, 0.4, 0.38], // Bear
+            [0, 0.4, -0.35], [0.05, 0.38, -0.38], [-0.05, 0.36, -0.4], // Orion
+            [0.3, 0.42, 0.2], [0.32, 0.4, 0.22], [0.28, 0.41, 0.24] // Pleiades
+        ];
+        starPositions.forEach(p => {
+            const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.03), MATS.gold);
+            star.position.set(...p);
+            shield.add(star);
+        });
+
+        // Oceanus rim (triple)
+        for (let i = 0; i < 3; i++) {
+            const rimGeo = new THREE.TorusGeometry(5.9 + i * 0.08, 0.04, 8, 128);
+            const rimMesh = new THREE.Mesh(rimGeo, i === 1 ? MATS.gold : MATS.silver);
+            rimMesh.rotation.x = Math.PI / 2;
+            rimMesh.position.y = 0.08 + i * 0.02;
+            shield.add(rimMesh);
+        }
+
+        // ══════════════════════════════════════════════════════════════════════════════
+        // UI LOGIC
+        // ══════════════════════════════════════════════════════════════════════════════
+        let currentRing = "0";
+
+        function updatePanels() {
+            const v = VIGNETTES[currentRing];
+            if (!v) return;
+
+            // Vignette panel
+            const panel = document.getElementById('vignette-panel');
+            panel.innerHTML = `
+        <div class="panel-header">
+            <div class="vignette-id">VIGNETTE ${v.id}</div>
+            <div class="vignette-title">${v.title}</div>
+            <div class="vignette-zone">${v.zone}</div>
+        </div>
+        <div class="panel-body">
+            <div class="section">
+                <div class="section-title">Elements</div>
+                <ul class="element-list">
+                    ${v.elements.map(e => `
+                        <li>
+                            <div class="element-dot" style="background: ${getMaterialColor(e.material)};"></div>
+                            <div>
+                                <strong>${e.name}</strong><br>
+                                <span style="color:#888;font-size:0.6rem;">${e.desc}</span>
+                            </div>
+                            <span class="element-material">${e.material}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+            <div class="section">
+                <div class="section-title">Generative Description</div>
+                <p class="description">${v.description}</p>
+            </div>
+        </div>
+    `;
+
+            // Assembly panel
+            const asm = document.getElementById('assembly-panel');
+            asm.innerHTML = `
+        <div class="assembly-title">Assembly Script</div>
+        ${v.assembly.map((step, i) => `
+            <div class="assembly-step">
+                <div class="step-num">${i + 1}</div>
+                <div class="step-text">${step}</div>
+            </div>
+        `).join('')}
+    `;
+
+            // Highlight ring
+            Object.entries(ringMeshes).forEach(([id, data]) => {
+                const isActive = id === currentRing;
+                data.mat.emissive = new THREE.Color(isActive ? 0x222222 : 0x000000);
+            });
+        }
+
+        function getMaterialColor(mat) {
+            const colors = {
+                gold: '#d4af37', silver: '#c0c0c0', bronze: '#8b4513',
+                tin: '#7f7f7f', kyanos: '#1a4a7a', niello: '#1a1a1a'
+            };
+            return colors[mat] || '#888';
+        }
+
+        // Ring navigation
+        document.querySelectorAll('.ring-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.ring-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentRing = btn.dataset.ring;
+                updatePanels();
+
+                // Camera movement
+                const target = RINGS.find(r => r.id === currentRing);
+                if (target) {
+                    const radius = (target.inner + target.outer) / 2;
+                    const angle = target.angle || 0;
+                    const x = Math.sin(angle + 0.5) * (radius + 3);
+                    const z = Math.cos(angle + 0.5) * (radius + 3);
+                    animateCamera(x, 6, z);
+                }
+            });
+        });
+
+        function animateCamera(x, y, z) {
+            const start = camera.position.clone();
+            const end = new THREE.Vector3(x, y, z);
+            const duration = 1000;
+            const startTime = Date.now();
+
+            function step() {
+                const elapsed = Date.now() - startTime;
+                const t = Math.min(elapsed / duration, 1);
+                const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+                camera.position.lerpVectors(start, end, ease);
+                if (t < 1) requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        // ══════════════════════════════════════════════════════════════════════════════
+        // ANIMATION
+        // ══════════════════════════════════════════════════════════════════════════════
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            // Sun glow
+            sunMesh.scale.setScalar(1 + Math.sin(t * 3) * 0.08);
+
+            // Gentle shield rotation
+            shield.rotation.y = Math.sin(t * 0.2) * 0.03;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Init
+        updatePanels();
+        animate();
+    </script>
+
+    <button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

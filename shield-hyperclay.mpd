@@ -1,0 +1,40 @@
+0 FILE shield-hyperclay.mpd
+0 Name: shield-hyperclay Poem Transclusion
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: Poem text → Shield surface
+0   Entities: Poem panel (54 lines), Shield panel, Detail panel
+0   Goals: Poem transclusion (ACHIEVED), Ring highlight (ACHIEVED)
+0   Obstacles: No spatial coordinate markers
+0   Shifts: Line selection highlights ring
+0 //
+0 // POEM TRANSCLUSION: Greek + English → Ring mapping
+0 // Lines 483-608 with ring assignments
+0 //
+0 STEP 01: RING 0 - COSMOS LINES
+0 // Lines: 483, 484, 487, 489
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+
+0 STEP 02: RING 1 - CITIES LINES  
+0 // Lines: 490-508 (Peace), 509-540 (War)
+1 1    45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 28  -45   4  40    1 0 0  0 1 0  0 0 1   parts/3004.dat
+
+0 STEP 03: RING 2 - AGRICULTURE LINES
+0 // Lines: 541-549 (Plow), 561-572 (Vineyard), 573-589 (Pastoral)
+1 28   90   2   0    1 0 0  0 1 0  0 0 1   parts/30374.dat
+1 272  95   2  70    1 0 0  0 1 0  0 0 1   parts/3004.dat
+
+0 STEP 04: RING 3 - DANCE LINES
+0 // Lines: 590-606
+1 334 130   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+
+0 STEP 05: RING 4 - OCEANUS LINES
+0 // Lines: 607-608
+1 272 155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 NOFILE

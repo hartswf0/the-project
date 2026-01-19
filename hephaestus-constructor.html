@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hephaestus Constructor Protocol</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --silver: #c0c0c0;
+            --bronze: #8b4513;
+            --tin: #7f7f7f;
+            --kyanos: #1a3a5c;
+            --niello: #1a1a1a;
+            --bg: #0a0a0a;
+            --panel: rgba(10, 10, 10, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'JetBrains Mono', 'Monaco', monospace;
+            color: #e0e0e0;
+            font-size: 12px;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Header */
+        #header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: var(--panel);
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        #header h1 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--gold);
+            flex: 1;
+        }
+
+        #header .status {
+            font-size: 0.65rem;
+            color: #666;
+        }
+
+        #header .status span {
+            color: #4CAF50;
+        }
+
+        /* Left Panel: Assembly Sequence */
+        #assembly-panel {
+            position: absolute;
+            top: 60px;
+            left: 10px;
+            bottom: 10px;
+            width: 280px;
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .panel-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #666;
+            padding: 12px 15px;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            background: var(--panel);
+        }
+
+        .step {
+            padding: 12px 15px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .step:hover {
+            background: #1a1a1a;
+        }
+
+        .step.active {
+            background: #1a1510;
+            border-left: 3px solid var(--gold);
+        }
+
+        .step.complete {
+            opacity: 0.5;
+        }
+
+        .step.complete::before {
+            content: '✓ ';
+            color: #4CAF50;
+        }
+
+        .step-num {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #333;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            margin-right: 8px;
+            font-size: 0.7rem;
+        }
+
+        .step.active .step-num {
+            background: var(--gold);
+            color: #000;
+        }
+
+        .step-name {
+            font-weight: bold;
+        }
+
+        .step-desc {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 4px;
+            padding-left: 28px;
+        }
+
+        /* Right Panel: Materials & Specs */
+        #spec-panel {
+            position: absolute;
+            top: 60px;
+            right: 10px;
+            bottom: 10px;
+            width: 300px;
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .material-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #222;
+        }
+
+        .material-swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+
+        .material-info {
+            flex: 1;
+        }
+
+        .material-name {
+            font-weight: bold;
+            font-size: 0.75rem;
+        }
+
+        .material-use {
+            font-size: 0.65rem;
+            color: #888;
+        }
+
+        .material-mass {
+            font-size: 0.7rem;
+            color: var(--gold);
+        }
+
+        .spec-section {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .spec-title {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .spec-value {
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .spec-note {
+            font-size: 0.7rem;
+            color: #888;
+        }
+
+        /* Bottom Panel: Cross-Section */
+        #xsection-panel {
+            position: absolute;
+            bottom: 10px;
+            left: 300px;
+            right: 320px;
+            height: 120px;
+            background: var(--panel);
+            border: 1px solid #333;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            z-index: 100;
+        }
+
+        .layer-bar {
+            flex: 1;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 2px;
+            border-radius: 3px;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .layer-bar.active {
+            box-shadow: 0 0 10px var(--gold);
+        }
+
+        .layer-label {
+            margin-top: 8px;
+            color: #888;
+            font-size: 0.55rem;
+        }
+
+        /* View Mode Toggle */
+        #view-toggle {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            z-index: 100;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #888;
+            font-size: 0.7rem;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .view-btn:hover {
+            border-color: var(--gold);
+        }
+
+        .view-btn.active {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+        }
+
+        /* Terminal Output */
+        #terminal {
+            position: absolute;
+            bottom: 140px;
+            left: 300px;
+            width: 400px;
+            background: #0d0d0d;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            z-index: 100;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .term-line {
+            margin-bottom: 4px;
+        }
+
+        .term-line.cmd {
+            color: var(--gold);
+        }
+
+        .term-line.ok {
+            color: #4CAF50;
+        }
+
+        .term-line.warn {
+            color: #FF9800;
+        }
+
+        .term-line.err {
+            color: #f44336;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="header">
+        <h1>Hephaestus Constructor Protocol</h1>
+        <div class="status">ARTIFICER: <span>HEPHAESTUS_PRIME</span> | SESSION: ACTIVE</div>
+    </div>
+
+    <div id="view-toggle">
+        <button class="view-btn active" data-view="top">Plan View</button>
+        <button class="view-btn" data-view="section">Cross-Section</button>
+        <button class="view-btn" data-view="explode">Exploded</button>
+    </div>
+
+    <div id="assembly-panel">
+        <div class="panel-title">Assembly Sequence</div>
+        <div id="steps-list"></div>
+    </div>
+
+    <div id="spec-panel">
+        <div class="panel-title">Materials Tracker</div>
+        <div id="materials-list"></div>
+        <div class="spec-section">
+            <div class="spec-title">Current Layer Specs</div>
+            <div id="layer-specs">
+                <div class="spec-value">Select a step</div>
+                <div class="spec-note">Click assembly steps to see specifications</div>
+            </div>
+        </div>
+        <div class="spec-section">
+            <div class="spec-title">Quality Control</div>
+            <div id="qc-checks"></div>
+        </div>
+    </div>
+
+    <div id="xsection-panel">
+        <div style="margin-right: 15px; font-size: 0.6rem; color: #666; text-transform: uppercase;">
+            Five-Fold<br>Laminate
+        </div>
+        <div class="layer-bar" data-layer="1" style="background: var(--bronze);">L1<div class="layer-label">Bronze 2mm
+            </div>
+        </div>
+        <div class="layer-bar" data-layer="2" style="background: var(--tin);">L2<div class="layer-label">Tin 1.5mm</div>
+        </div>
+        <div class="layer-bar" data-layer="3" style="background: var(--gold);">L3<div class="layer-label">Gold 1mm</div>
+        </div>
+        <div class="layer-bar" data-layer="4" style="background: var(--tin);">L4<div class="layer-label">Tin 1.5mm</div>
+        </div>
+        <div class="layer-bar" data-layer="5" style="background: var(--bronze);">L5<div class="layer-label">Bronze 2mm
+            </div>
+        </div>
+        <div style="margin-left: 15px; font-size: 0.6rem; color: #666;">
+            Total: 8mm<br>Est. Mass: 50 talents
+        </div>
+    </div>
+
+    <div id="terminal">
+        <div class="term-line cmd">&gt; HEPHAESTUS_CONSTRUCTOR_PROTOCOL v2.0</div>
+        <div class="term-line ok">✓ Substrate ready</div>
+        <div class="term-line">Awaiting assembly commands...</div>
+    </div>
+
+    <div id="container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // ============================================================
+        // CONSTRUCTOR DATA
+        // ============================================================
+        const assemblySteps = [
+            { id: 1, name: 'Substrate Lamination', desc: 'Forge 5-fold composite: Bronze-Tin-Gold-Tin-Bronze', layer: 'substrate' },
+            { id: 2, name: 'Rim Installation', desc: 'Form Ocean River as triple-thickness band', layer: 'rim' },
+            { id: 3, name: 'Central Boss', desc: 'Raise Omphalos, install Sky Vault', layer: 'cosmos' },
+            { id: 4, name: 'Constellation Array', desc: 'Set Bear with NORTH LOCK, Orion opposite', layer: 'stars' },
+            { id: 5, name: 'Urban Module: Peace', desc: 'Inlay Agora, Gold Talents, Wedding procession', layer: 'peace' },
+            { id: 6, name: 'Urban Module: War', desc: 'Emboss Walls, set Ares/Athena at 1.5x scale', layer: 'war' },
+            { id: 7, name: 'Agricultural: Plowing', desc: 'Engrave furrows, apply Niello (black earth)', layer: 'plow' },
+            { id: 8, name: 'Agricultural: Vineyard', desc: 'Silver poles + Kyanos ditch + Tin fence', layer: 'vine' },
+            { id: 9, name: 'Agricultural: Pastoral', desc: 'Gold-Tin cattle, Lions, frozen Dogs', layer: 'cattle' },
+            { id: 10, name: 'Kinetic Choros', desc: 'Dance floor with motion illusion', layer: 'dance' },
+            { id: 11, name: 'Ocean Seal', desc: 'Triple-band rim crimp, hermetic seal', layer: 'ocean' },
+            { id: 12, name: 'Quality Control', desc: 'Spin test, scale hierarchy, containment check', layer: 'qc' }
+        ];
+
+        const materials = [
+            { name: 'Bronze (Chalkos)', use: 'Structural face & backing', color: '#8b4513', mass: '20 talents' },
+            { name: 'Tin (Kassiteros)', use: 'Damping cores, fence, cattle', color: '#7f7f7f', mass: '15 talents' },
+            { name: 'Gold (Chrysos)', use: 'Core, gods, vines, clothing', color: '#d4af37', mass: '10 talents' },
+            { name: 'Silver (Argyros)', use: 'Poles, belts, baldric, moon', color: '#c0c0c0', mass: '5 talents' },
+            { name: 'Kyanos (Blue Enamel)', use: 'Vineyard ditch, chromatic boundary', color: '#1a3a5c', mass: '0.5 talents' },
+            { name: 'Niello (Black)', use: 'Plowed earth, grapes, blood', color: '#1a1a1a', mass: '0.2 talents' }
+        ];
+
+        const qcChecks = [
+            { check: 'Bear touches Ocean', expected: 'FALSE', status: 'pending' },
+            { check: 'Ares/Athena scale', expected: '1.5x mortal', status: 'pending' },
+            { check: 'Ocean closed', expected: 'TRUE', status: 'pending' },
+            { check: 'Dance floor whirls', expected: 'TRUE', status: 'pending' },
+            { check: 'Black earth contrast', expected: 'VISIBLE', status: 'pending' }
+        ];
+
+        // ============================================================
+        // THREE.JS SETUP
+        // ============================================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a0a);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 12, 12);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('container').appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x333333));
+        const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+        sun.position.set(5, 10, 5);
+        scene.add(sun);
+        scene.add(new THREE.PointLight(0xffaa44, 0.4, 50));
+
+        // ============================================================
+        // MATERIAL PALETTE
+        // ============================================================
+        const mats = {
+            bronze: new THREE.MeshStandardMaterial({ color: 0x8b4513, metalness: 0.8, roughness: 0.3 }),
+            tin: new THREE.MeshStandardMaterial({ color: 0x7f7f7f, metalness: 0.6, roughness: 0.5 }),
+            gold: new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }),
+            silver: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.25 }),
+            kyanos: new THREE.MeshStandardMaterial({ color: 0x1a3a5c, metalness: 0.4, roughness: 0.6 }),
+            niello: new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.3, roughness: 0.8 }),
+            electrum: new THREE.MeshStandardMaterial({ color: 0xc9b037, metalness: 0.95, roughness: 0.1 })
+        };
+
+        // ============================================================
+        // SHIELD CONSTRUCTION
+        // ============================================================
+        const shieldGroup = new THREE.Group();
+        scene.add(shieldGroup);
+
+        const R = 6; // Shield radius
+        const layers = {}; // Track layer groups for visibility control
+
+        // Layer 0: Substrate (5-fold laminate)
+        function buildSubstrate() {
+            const g = new THREE.Group();
+            const heights = [0.08, 0.06, 0.04, 0.06, 0.08];
+            const matList = [mats.bronze, mats.tin, mats.gold, mats.tin, mats.bronze];
+            let y = 0;
+            heights.forEach((h, i) => {
+                const geo = new THREE.CylinderGeometry(R - 0.1, R - 0.1, h, 64);
+                const mesh = new THREE.Mesh(geo, matList[i]);
+                mesh.position.y = y + h / 2;
+                g.add(mesh);
+                y += h;
+            });
+            return g;
+        }
+        layers.substrate = buildSubstrate();
+        shieldGroup.add(layers.substrate);
+
+        // Layer 1: Rim (Ocean - triple band)
+        function buildRim() {
+            const g = new THREE.Group();
+            for (let i = 0; i < 3; i++) {
+                const rimGeo = new THREE.TorusGeometry(R - 0.05 - i * 0.08, 0.04, 8, 64);
+                const rim = new THREE.Mesh(rimGeo, mats.gold);
+                rim.rotation.x = Math.PI / 2;
+                rim.position.y = 0.35 + i * 0.025;
+                g.add(rim);
+            }
+            return g;
+        }
+        layers.rim = buildRim();
+        shieldGroup.add(layers.rim);
+
+        // Ring definitions
+        const rings = [
+            { inner: 0, outer: 1.0, color: 0x1a1a40, name: 'cosmos' },
+            { inner: 1.0, outer: 2.2, color: 0x2a2520, name: 'cities' },
+            { inner: 2.2, outer: 4.0, color: 0x252a20, name: 'agriculture' },
+            { inner: 4.0, outer: 5.2, color: 0x2a2025, name: 'dance' },
+            { inner: 5.2, outer: 5.9, color: 0x152530, name: 'ocean' }
+        ];
+
+        // Build ring surfaces
+        function buildRings() {
+            const g = new THREE.Group();
+            rings.forEach(r => {
+                const geo = new THREE.RingGeometry(r.inner, r.outer, 64);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: r.color, metalness: 0.5, roughness: 0.6, side: THREE.DoubleSide
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.y = 0.33;
+                mesh.userData.ring = r.name;
+                g.add(mesh);
+            });
+            return g;
+        }
+        layers.rings = buildRings();
+        shieldGroup.add(layers.rings);
+
+        // Layer: Cosmos (boss + celestial bodies)
+        function buildCosmos() {
+            const g = new THREE.Group();
+            // Boss
+            const bossGeo = new THREE.SphereGeometry(0.8, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+            const boss = new THREE.Mesh(bossGeo, mats.gold);
+            boss.position.y = 0.33;
+            g.add(boss);
+
+            // Sun
+            const sunGeo = new THREE.SphereGeometry(0.15, 16, 16);
+            const sunMesh = new THREE.Mesh(sunGeo, mats.electrum);
+            sunMesh.position.set(0.4, 0.6, 0);
+            g.add(sunMesh);
+
+            // Moon
+            const moonGeo = new THREE.SphereGeometry(0.12, 16, 16);
+            const moon = new THREE.Mesh(moonGeo, mats.silver);
+            moon.position.set(-0.4, 0.55, 0);
+            g.add(moon);
+
+            // Bear constellation (North Lock)
+            const bearPositions = [
+                [0, 0.7, 0.5], [0.1, 0.65, 0.55], [0.2, 0.6, 0.5],
+                [0.15, 0.55, 0.45], [0.25, 0.5, 0.4], [0.3, 0.55, 0.35], [0.35, 0.6, 0.3]
+            ];
+            bearPositions.forEach(pos => {
+                const starGeo = new THREE.OctahedronGeometry(0.03);
+                const star = new THREE.Mesh(starGeo, mats.gold);
+                star.position.set(...pos);
+                g.add(star);
+            });
+
+            // Orion (opposite Bear)
+            const orionPositions = [
+                [0, 0.7, -0.5], [-0.1, 0.65, -0.5], [-0.2, 0.6, -0.5], // belt
+                [-0.15, 0.55, -0.4], [-0.15, 0.55, -0.6] // shoulders
+            ];
+            orionPositions.forEach(pos => {
+                const starGeo = new THREE.OctahedronGeometry(0.03);
+                const star = new THREE.Mesh(starGeo, mats.gold);
+                star.position.set(...pos);
+                g.add(star);
+            });
+
+            return g;
+        }
+        layers.cosmos = buildCosmos();
+        shieldGroup.add(layers.cosmos);
+
+        // Layer: City of Peace
+        function buildPeace() {
+            const g = new THREE.Group();
+            const angle = Math.PI * 0.25;
+            const r = 1.6;
+
+            // Agora (circle of stones)
+            for (let i = 0; i < 8; i++) {
+                const a = angle + (i / 8) * 0.4 - 0.2;
+                const stoneGeo = new THREE.BoxGeometry(0.08, 0.05, 0.08);
+                const stone = new THREE.Mesh(stoneGeo, mats.silver);
+                stone.position.set(Math.cos(a) * r, 0.36, Math.sin(a) * r);
+                g.add(stone);
+            }
+
+            // Gold talents (center)
+            for (let i = 0; i < 2; i++) {
+                const talentGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.02, 16);
+                const talent = new THREE.Mesh(talentGeo, mats.gold);
+                talent.position.set(Math.cos(angle) * r + (i - 0.5) * 0.1, 0.37, Math.sin(angle) * r);
+                g.add(talent);
+            }
+
+            // Wedding procession (torches)
+            for (let i = 0; i < 5; i++) {
+                const a = angle + 0.5 + i * 0.08;
+                const torchGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.15, 6);
+                const torch = new THREE.Mesh(torchGeo, mats.gold);
+                torch.position.set(Math.cos(a) * (r + 0.3), 0.42, Math.sin(a) * (r + 0.3));
+                g.add(torch);
+            }
+
+            return g;
+        }
+        layers.peace = buildPeace();
+        shieldGroup.add(layers.peace);
+
+        // Layer: City of War
+        function buildWar() {
+            const g = new THREE.Group();
+            const angle = -Math.PI * 0.25;
+            const r = 1.6;
+
+            // Walls
+            const wallGeo = new THREE.TorusGeometry(0.4, 0.03, 8, 16, Math.PI);
+            const wall = new THREE.Mesh(wallGeo, mats.bronze);
+            wall.position.set(Math.cos(angle) * r, 0.36, Math.sin(angle) * r);
+            wall.rotation.x = Math.PI / 2;
+            wall.rotation.z = angle;
+            g.add(wall);
+
+            // Ares (1.5x scale - gold, larger)
+            const aresGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.25, 8);
+            const ares = new THREE.Mesh(aresGeo, mats.gold);
+            ares.position.set(Math.cos(angle - 0.1) * (r + 0.2), 0.45, Math.sin(angle - 0.1) * (r + 0.2));
+            g.add(ares);
+
+            // Athena (1.5x scale - gold)
+            const athenaGeo = new THREE.CylinderGeometry(0.06, 0.08, 0.25, 8);
+            const athena = new THREE.Mesh(athenaGeo, mats.gold);
+            athena.position.set(Math.cos(angle + 0.1) * (r + 0.2), 0.45, Math.sin(angle + 0.1) * (r + 0.2));
+            g.add(athena);
+
+            // Infantry (smaller, bronze/tin)
+            for (let i = 0; i < 10; i++) {
+                const a = angle - 0.3 + i * 0.06;
+                const soldierGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.12, 6);
+                const mat = i % 2 === 0 ? mats.bronze : mats.tin;
+                const soldier = new THREE.Mesh(soldierGeo, mat);
+                soldier.position.set(Math.cos(a) * (r + 0.5), 0.38, Math.sin(a) * (r + 0.5));
+                g.add(soldier);
+            }
+
+            return g;
+        }
+        layers.war = buildWar();
+        shieldGroup.add(layers.war);
+
+        // Layer: Plowing (with niello effect)
+        function buildPlow() {
+            const g = new THREE.Group();
+            const angle = Math.PI * 0.7;
+            const r = 3.0;
+
+            // Field base (gold with niello furrows)
+            const fieldGeo = new THREE.PlaneGeometry(1.2, 0.8, 12, 1);
+            const field = new THREE.Mesh(fieldGeo, mats.gold);
+            field.rotation.x = -Math.PI / 2;
+            field.rotation.z = angle;
+            field.position.set(Math.cos(angle) * r, 0.34, Math.sin(angle) * r);
+            g.add(field);
+
+            // Niello furrows
+            for (let i = 0; i < 8; i++) {
+                const furrowGeo = new THREE.PlaneGeometry(1.0, 0.03);
+                const furrow = new THREE.Mesh(furrowGeo, mats.niello);
+                furrow.rotation.x = -Math.PI / 2;
+                furrow.rotation.z = angle;
+                const offset = (i - 3.5) * 0.08;
+                furrow.position.set(
+                    Math.cos(angle) * r + Math.sin(angle) * offset,
+                    0.345,
+                    Math.sin(angle) * r - Math.cos(angle) * offset
+                );
+                g.add(furrow);
+            }
+
+            // Oxen (bronze)
+            for (let i = 0; i < 2; i++) {
+                const oxGeo = new THREE.BoxGeometry(0.08, 0.06, 0.12);
+                const ox = new THREE.Mesh(oxGeo, mats.bronze);
+                ox.position.set(
+                    Math.cos(angle + 0.05) * (r + 0.3) + i * 0.1,
+                    0.36,
+                    Math.sin(angle + 0.05) * (r + 0.3)
+                );
+                g.add(ox);
+            }
+
+            return g;
+        }
+        layers.plow = buildPlow();
+        shieldGroup.add(layers.plow);
+
+        // Layer: Vineyard (polychrome)
+        function buildVine() {
+            const g = new THREE.Group();
+            const angle = Math.PI * 1.2;
+            const r = 3.2;
+
+            // Kyanos ditch
+            const ditchGeo = new THREE.TorusGeometry(0.5, 0.04, 8, 24);
+            const ditch = new THREE.Mesh(ditchGeo, mats.kyanos);
+            ditch.rotation.x = Math.PI / 2;
+            ditch.position.set(Math.cos(angle) * r, 0.34, Math.sin(angle) * r);
+            g.add(ditch);
+
+            // Tin fence
+            const fenceGeo = new THREE.TorusGeometry(0.55, 0.02, 6, 24);
+            const fence = new THREE.Mesh(fenceGeo, mats.tin);
+            fence.rotation.x = Math.PI / 2;
+            fence.position.set(Math.cos(angle) * r, 0.36, Math.sin(angle) * r);
+            g.add(fence);
+
+            // Silver poles
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                const poleGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6);
+                const pole = new THREE.Mesh(poleGeo, mats.silver);
+                pole.position.set(
+                    Math.cos(angle) * r + Math.cos(a) * 0.35,
+                    0.44,
+                    Math.sin(angle) * r + Math.sin(a) * 0.35
+                );
+                g.add(pole);
+            }
+
+            // Gold vines
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const vineGeo = new THREE.TorusGeometry(0.05, 0.01, 6, 8);
+                const vine = new THREE.Mesh(vineGeo, mats.gold);
+                vine.position.set(
+                    Math.cos(angle) * r + Math.cos(a) * 0.3,
+                    0.42,
+                    Math.sin(angle) * r + Math.sin(a) * 0.3
+                );
+                vine.rotation.x = Math.random();
+                g.add(vine);
+            }
+
+            return g;
+        }
+        layers.vine = buildVine();
+        shieldGroup.add(layers.vine);
+
+        // Layer: Cattle (pastoral)
+        function buildCattle() {
+            const g = new THREE.Group();
+            const angle = Math.PI * 1.7;
+            const r = 3.0;
+
+            // Cattle herd (gold-tin)
+            const cattleMat = new THREE.MeshStandardMaterial({ color: 0xb8a050, metalness: 0.7, roughness: 0.4 });
+            for (let i = 0; i < 12; i++) {
+                const a = angle + (i - 6) * 0.05;
+                const cowGeo = new THREE.BoxGeometry(0.1, 0.06, 0.15);
+                const cow = new THREE.Mesh(cowGeo, cattleMat);
+                cow.position.set(Math.cos(a) * (r + (i % 2) * 0.2), 0.36, Math.sin(a) * (r + (i % 2) * 0.2));
+                cow.rotation.y = a;
+                g.add(cow);
+            }
+
+            // Lions (bronze-dark)
+            const lionMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1a, metalness: 0.6, roughness: 0.5 });
+            for (let i = 0; i < 2; i++) {
+                const lionGeo = new THREE.BoxGeometry(0.15, 0.1, 0.2);
+                const lion = new THREE.Mesh(lionGeo, lionMat);
+                lion.position.set(Math.cos(angle) * (r - 0.3) + i * 0.2, 0.38, Math.sin(angle) * (r - 0.3));
+                g.add(lion);
+            }
+
+            // Herdsmen (gold)
+            for (let i = 0; i < 4; i++) {
+                const herdGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.18, 6);
+                const herd = new THREE.Mesh(herdGeo, mats.gold);
+                herd.position.set(Math.cos(angle + 0.3 + i * 0.08) * (r + 0.5), 0.42, Math.sin(angle + 0.3 + i * 0.08) * (r + 0.5));
+                g.add(herd);
+            }
+
+            return g;
+        }
+        layers.cattle = buildCattle();
+        shieldGroup.add(layers.cattle);
+
+        // Layer: Dance (choros)
+        function buildDance() {
+            const g = new THREE.Group();
+
+            // Polished floor
+            const floorGeo = new THREE.RingGeometry(4.1, 5.1, 48);
+            const floor = new THREE.Mesh(floorGeo, mats.electrum);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = 0.335;
+            g.add(floor);
+
+            // Dancers (24 alternating)
+            for (let i = 0; i < 24; i++) {
+                const angle = (i / 24) * Math.PI * 2;
+                const r = 4.6;
+                const isMaiden = i % 2 === 0;
+                const dancerGeo = new THREE.CylinderGeometry(0.04, 0.05, 0.2, 8);
+                const mat = isMaiden ?
+                    new THREE.MeshStandardMaterial({ color: 0xf5f5f0, metalness: 0.6, roughness: 0.4 }) :
+                    new THREE.MeshStandardMaterial({ color: 0xc0a070, metalness: 0.8, roughness: 0.2 });
+                const dancer = new THREE.Mesh(dancerGeo, mat);
+                dancer.position.set(Math.cos(angle) * r, 0.43, Math.sin(angle) * r);
+                dancer.rotation.z = 0.15;
+                dancer.rotation.y = angle + Math.PI / 2;
+                g.add(dancer);
+            }
+
+            // Tumblers (center)
+            for (let i = 0; i < 2; i++) {
+                const tumblerGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.18, 8);
+                const tumbler = new THREE.Mesh(tumblerGeo, mats.gold);
+                tumbler.position.set(4.6 + (i - 0.5) * 0.2, 0.45, 0);
+                tumbler.rotation.z = Math.PI; // Inverted
+                g.add(tumbler);
+            }
+
+            return g;
+        }
+        layers.dance = buildDance();
+        shieldGroup.add(layers.dance);
+
+        // Layer: Ocean (outer)
+        function buildOcean() {
+            const g = new THREE.Group();
+
+            // Ocean ring
+            const oceanGeo = new THREE.RingGeometry(5.5, 5.85, 64);
+            const ocean = new THREE.Mesh(oceanGeo, mats.kyanos);
+            ocean.rotation.x = -Math.PI / 2;
+            ocean.position.y = 0.34;
+            g.add(ocean);
+
+            // Wave pattern (silver lines)
+            for (let i = 0; i < 32; i++) {
+                const angle = (i / 32) * Math.PI * 2;
+                const waveGeo = new THREE.TorusGeometry(0.06, 0.01, 6, 8, Math.PI);
+                const wave = new THREE.Mesh(waveGeo, mats.silver);
+                wave.position.set(Math.cos(angle) * 5.7, 0.36, Math.sin(angle) * 5.7);
+                wave.rotation.y = angle;
+                wave.rotation.x = Math.PI / 2;
+                g.add(wave);
+            }
+
+            return g;
+        }
+        layers.ocean = buildOcean();
+        shieldGroup.add(layers.ocean);
+
+        // ============================================================
+        // UI RENDERING
+        // ============================================================
+        function renderSteps() {
+            const list = document.getElementById('steps-list');
+            list.innerHTML = assemblySteps.map(s => `
+            <div class="step" data-step="${s.id}" data-layer="${s.layer}">
+                <span class="step-num">${s.id}</span>
+                <span class="step-name">${s.name}</span>
+                <div class="step-desc">${s.desc}</div>
+            </div>
+        `).join('');
+        }
+
+        function renderMaterials() {
+            const list = document.getElementById('materials-list');
+            list.innerHTML = materials.map(m => `
+            <div class="material-row">
+                <div class="material-swatch" style="background: ${m.color}"></div>
+                <div class="material-info">
+                    <div class="material-name">${m.name}</div>
+                    <div class="material-use">${m.use}</div>
+                </div>
+                <div class="material-mass">${m.mass}</div>
+            </div>
+        `).join('');
+        }
+
+        function renderQC() {
+            const container = document.getElementById('qc-checks');
+            container.innerHTML = qcChecks.map(q => `
+            <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #222;">
+                <span style="color: #888;">${q.check}</span>
+                <span style="color: ${q.status === 'pass' ? '#4CAF50' : '#666'}">${q.expected}</span>
+            </div>
+        `).join('');
+        }
+
+        function logTerminal(msg, type = '') {
+            const term = document.getElementById('terminal');
+            term.innerHTML += `<div class="term-line ${type}">${msg}</div>`;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        // ============================================================
+        // INTERACTION
+        // ============================================================
+        let currentStep = 0;
+
+        function selectStep(stepId) {
+            currentStep = stepId;
+            document.querySelectorAll('.step').forEach((el, i) => {
+                el.classList.remove('active');
+                el.classList.toggle('complete', i < stepId - 1);
+            });
+            document.querySelector(`[data-step="${stepId}"]`)?.classList.add('active');
+
+            const step = assemblySteps.find(s => s.id === stepId);
+            if (step) {
+                logTerminal(`> STEP ${step.id}: ${step.name}`, 'cmd');
+                logTerminal(`  ${step.desc}`);
+
+                // Update layer specs
+                document.getElementById('layer-specs').innerHTML = `
+                <div class="spec-value">${step.name}</div>
+                <div class="spec-note">${step.desc}</div>
+            `;
+
+                // Highlight relevant layer
+                document.querySelectorAll('.layer-bar').forEach(b => b.classList.remove('active'));
+                if (step.layer === 'substrate') {
+                    document.querySelectorAll('.layer-bar').forEach(b => b.classList.add('active'));
+                }
+            }
+        }
+
+        document.getElementById('steps-list').addEventListener('click', e => {
+            const step = e.target.closest('.step');
+            if (step) selectStep(parseInt(step.dataset.step));
+        });
+
+        // View mode toggle
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const view = btn.dataset.view;
+                if (view === 'top') {
+                    camera.position.set(0, 15, 0.1);
+                } else if (view === 'section') {
+                    camera.position.set(15, 5, 0);
+                } else if (view === 'explode') {
+                    camera.position.set(10, 10, 10);
+                    // Explode layers
+                    let offset = 0;
+                    Object.values(layers).forEach(layer => {
+                        layer.position.y = offset;
+                        offset += 0.5;
+                    });
+                    setTimeout(() => {
+                        Object.values(layers).forEach(layer => layer.position.y = 0);
+                    }, 3000);
+                }
+                controls.update();
+            });
+        });
+
+        // ============================================================
+        // ANIMATION
+        // ============================================================
+        let time = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.01;
+            controls.update();
+
+            // Subtle shimmer on gold elements
+            if (layers.cosmos) {
+                layers.cosmos.children.forEach((child, i) => {
+                    if (child.geometry.type === 'OctahedronGeometry') {
+                        child.rotation.y = time + i;
+                    }
+                });
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // Init
+        renderSteps();
+        renderMaterials();
+        renderQC();
+        selectStep(1);
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+
+</html>

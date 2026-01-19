@@ -1,0 +1,66 @@
+title: "a-08: Enhanced 5-Ring Shader"
+description: "Three.js Shield with 5 concentric rings, vDetailMask for micro-features, improved metallic properties, and better ring-to-ring transitions."
+location: "5-ring concentric structure with detail masking"
+source: "a-08.html"
+
+entities:
+  - id: "e_ring0"
+    type: "district"
+    name: "Ring 0: Cosmic Boss"
+    shader_var: "vRing=0"
+    features: ["celestial bodies", "kyanos sky"]
+    
+  - id: "e_ring1"
+    type: "district"  
+    name: "Ring 1: Two Cities"
+    shader_var: "vRing=1"
+    sub_zones: ["peace", "war"]
+    
+  - id: "e_detail_mask"
+    type: "mechanism"
+    name: "vDetailMask"
+    purpose: "Differentiate micro-features within cities"
+    
+  - id: "e_ring2"
+    type: "district"
+    name: "Ring 2: Agriculture"
+    shader_var: "vRing=2"
+    features: ["crop rows", "textured fields"]
+    
+  - id: "e_ring3"
+    type: "district"
+    name: "Ring 3: Dance Floor"
+    shader_var: "vRing=3"
+    
+  - id: "e_ring4"
+    type: "district"
+    name: "Ring 4: Oceanus"
+    shader_var: "vRing=4"
+
+goals:
+  - id: "g_detail_masking"
+    name: "Add detail mask for micro-features"
+    status: "ACHIEVED"
+    
+  - id: "g_metallic_materials"
+    name: "Improved metallic PBR properties"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_narrative_layer"
+    name: "Still no vNarrativeLayer"
+    missing: ["Agora", "Ares", "THAUMA"]
+
+shifts:
+  - id: "s_detail_reveal"
+    name: "Detail mask reveals micro-features"
+    mechanism: "vDetailMask modulates material properties"
+
+relations:
+  - "[enables] e_detail_mask -> micro_features"
+
+canon_compliance:
+  rings: true
+  detail_mask: true
+  narrative_layers: false
+  landmarks: false

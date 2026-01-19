@@ -1,0 +1,74 @@
+title: "shield-phase2: Phase II Blueprint"
+description: "Three.js blueprint for Phase II (Modules V-IX) of Shield construction: Harvest, Vintage, Cattle, Dance, Oceanus. Detailed material specifications, interactive module selection."
+location: "Phase II construction modules"
+source: "shield-phase2.html"
+
+entities:
+  - id: "e_module_v"
+    type: "module"
+    name: "Module V: Harvest Scene"
+    ring: 2
+    elements: ["Reapers", "Binding boys", "King with scepter"]
+    materials: ["gold", "bronze"]
+    
+  - id: "e_module_vi"
+    type: "module"
+    name: "Module VI: Vintage Scene"
+    ring: 2
+    elements: ["Kyanos ditch", "Tin fence", "Single path", "Boy with lyre"]
+    materials: ["kyanos frit", "tin", "gold", "silver"]
+    
+  - id: "e_module_vii"
+    type: "module"
+    name: "Module VII: Cattle Scene"
+    ring: 2
+    elements: ["Cattle herd", "Two lions", "Dogs"]
+    materials: ["gold", "tin", "bronze"]
+    failure: "Dogs won't bite"
+    
+  - id: "e_module_viii"
+    type: "module"
+    name: "Module VIII: Dance Scene"
+    ring: 3
+    elements: ["Dance floor", "Dancers", "Tumblers"]
+    materials: ["polished gold", "silver"]
+    parallel: "Daedalus at Knossos"
+    
+  - id: "e_module_ix"
+    type: "module"
+    name: "Module IX: Oceanus"
+    ring: 4
+    elements: ["River channel", "Triple rim"]
+    materials: ["Damascus pattern", "silver-gold-silver"]
+    
+  - id: "e_module_selector"
+    type: "ui_component"
+    name: "Module Selector"
+    interaction: "Click to focus camera on module"
+
+goals:
+  - id: "g_phase2_modules"
+    name: "Detail Phase II modules V-IX"
+    status: "ACHIEVED"
+    
+  - id: "g_material_specs"
+    name: "Show material specs per module"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_phase1"
+    name: "Phase I (Cosmos, Cities) not in this file"
+
+shifts:
+  - id: "s_module_select"
+    name: "Click module to focus"
+
+relations:
+  - "[completes] Phase II -> outer_rings"
+
+canon_compliance:
+  phase2: true
+  materials: true
+  modules: true
+  daedalus: true
+  failure: true

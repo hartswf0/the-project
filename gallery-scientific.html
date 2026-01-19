@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield Meridian Scientific</title>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark: #050508;
+            --grid: #1a1a24;
+            --text: #888;
+            --cyan: #00f0ff;
+            --measure: #ff3366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--text);
+            font-family: 'Courier New', monospace;
+            height: 100vh;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 280px 1fr 280px;
+            grid-template-rows: 60px 1fr 140px;
+        }
+
+        /* HEADER */
+        header {
+            grid-column: 1 / -1;
+            background: #08080c;
+            border-bottom: 1px solid var(--grid);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 20;
+        }
+
+        h1 {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            font-weight: normal;
+        }
+
+        .metrics {
+            display: flex;
+            gap: 20px;
+            font-size: 11px;
+        }
+
+        .metric span {
+            color: var(--cyan);
+            margin-left: 5px;
+        }
+
+        /* SIDEBARS */
+        aside {
+            background: rgba(8, 8, 12, 0.8);
+            border-right: 1px solid var(--grid);
+            padding: 0;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        aside.right {
+            border-right: none;
+            border-left: 1px solid var(--grid);
+        }
+
+        .panel-header {
+            background: rgba(212, 175, 55, 0.05);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--grid);
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* SHIELD LIST */
+        .shield-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #111;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .shield-item:hover {
+            background: rgba(212, 175, 55, 0.05);
+            color: var(--gold);
+        }
+
+        .shield-item.active {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+            border-left: 2px solid var(--gold);
+        }
+
+        /* MAIN VIEW */
+        main {
+            position: relative;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+            position: absolute;
+            inset: 0;
+        }
+
+        iframe.visible {
+            opacity: 1;
+        }
+
+        /* RETICLE SYSTEM */
+        #reticle-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        svg#reticle {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        /* grid styles */
+        .grid-ring {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 0.5;
+            opacity: 0.2;
+        }
+
+        .grid-ring.major {
+            stroke-width: 1;
+            opacity: 0.4;
+        }
+
+        .grid-axis {
+            stroke: var(--gold);
+            stroke-width: 0.5;
+            opacity: 0.3;
+        }
+
+        .grid-radial {
+            stroke: var(--gold);
+            stroke-width: 0.5;
+            opacity: 0.15;
+            stroke-dasharray: 2, 4;
+        }
+
+        .grid-label {
+            fill: var(--gold);
+            font-size: 10px;
+            opacity: 0.6;
+            text-anchor: middle;
+            font-family: monospace;
+        }
+
+        /* measurement markers */
+        .cursor-line {
+            stroke: var(--cyan);
+            stroke-width: 0.8;
+            opacity: 0.8;
+            stroke-dasharray: 4, 2;
+        }
+
+        .cursor-text {
+            fill: var(--cyan);
+            font-size: 10px;
+        }
+
+        .measure-point {
+            fill: var(--measure);
+            stroke: #fff;
+            stroke-width: 1;
+        }
+
+        .measure-line {
+            stroke: var(--measure);
+            stroke-width: 1.5;
+        }
+
+        .measure-text {
+            fill: var(--measure);
+            font-size: 11px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px #000;
+        }
+
+        /* CONTROLS */
+        .control-group {
+            padding: 15px;
+            border-bottom: 1px solid #1a1a24;
+        }
+
+        .control-label {
+            font-size: 9px;
+            color: #666;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input[type=range] {
+            width: 100%;
+            background: #111;
+            height: 4px;
+            border-radius: 2px;
+            -webkit-appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #0c0c14;
+            border: 1px solid #333;
+            color: #888;
+            padding: 4px 8px;
+            font-size: 9px;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn.active {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* FOOTER DATA */
+        footer {
+            grid-column: 1 / -1;
+            background: #08080c;
+            border-top: 1px solid var(--grid);
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            align-items: center;
+        }
+
+        .data-block {
+            padding: 15px 0;
+            border-right: 1px solid #1a1a24;
+            padding-right: 20px;
+        }
+
+        .data-block:last-child {
+            border-right: none;
+        }
+
+        .d-label {
+            display: block;
+            font-size: 8px;
+            color: #555;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .d-value {
+            font-size: 12px;
+            color: var(--cyan);
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .d-value.gold {
+            color: var(--gold);
+        }
+
+        #tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--cyan);
+            padding: 4px 8px;
+            font-size: 10px;
+            color: var(--cyan);
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>SHIELD MERIDIAN SCIENTIFIC</h1>
+        <div class="metrics">
+            <div class="metric">PROJECTION: <span id="proj-val">PERSPECTIVE</span></div>
+            <div class="metric">CURSOR: <span id="cursor-val">ACTIVE</span></div>
+            <div class="metric">MODE: <span id="mode-val">MEASURE</span></div>
+        </div>
+    </header>
+
+    <aside>
+        <div class="panel-header">DATASETS</div>
+        <div id="shield-list"></div>
+    </aside>
+
+    <main id="main-area">
+        <div id="placeholder" style="position:absolute;color:#333;font-size:12px;letter-spacing:2px;z-index:1;">LOAD
+            DATASET...</div>
+        <iframe id="viewer"></iframe>
+
+        <div id="reticle-container">
+            <svg id="reticle" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice">
+                <g id="grid-transform">
+                    <!-- Base Grid -->
+                    <g id="grid-rings"></g>
+                    <g id="grid-radials"></g>
+                    <line x1="-1000" y1="0" x2="1000" y2="0" class="grid-axis" />
+                    <line x1="0" y1="-1000" x2="0" y2="1000" class="grid-axis" />
+
+                    <!-- Measurement Layer -->
+                    <g id="measure-layer"></g>
+                </g>
+
+                <!-- Screen Space UI -->
+                <g id="cursor-ui" style="display:none">
+                    <line id="cur-x" class="cursor-line" y1="-500" y2="500" />
+                    <line id="cur-y" class="cursor-line" x1="-500" x2="500" />
+                    <circle id="cur-pt" r="3" fill="none" stroke="#00f0ff" stroke-width="1" />
+                </g>
+            </svg>
+        </div>
+        <div id="tooltip"></div>
+    </main>
+
+    <aside class="right">
+        <div class="panel-header">PROJECTION CONTROL</div>
+        <div class="control-group">
+            <span class="control-label">GRID TILT (PERSPECTIVE)</span>
+            <input type="range" min="0" max="90" value="50" oninput="updateTilt(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:#555;margin-top:4px;">
+                <span>0° (TOP)</span>
+                <span id="tilt-disp">50°</span>
+                <span>90° (SIDE)</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <span class="control-label">GRID SCALE (ZOOM)</span>
+            <input type="range" min="50" max="200" value="100" oninput="updateScale(this.value)">
+        </div>
+
+        <div class="panel-header">MEASUREMENT TOOLS</div>
+        <div class="control-group">
+            <div class="btn-row">
+                <div class="btn active" id="btn-ldu" onclick="setUnit('LDU')">LDU</div>
+                <div class="btn" id="btn-cm" onclick="setUnit('CM')">CM</div>
+                <div class="btn" id="btn-rad" onclick="setUnit('RAD')">RAD</div>
+            </div>
+            <div style="margin-top:10px;" class="btn-row">
+                <div class="btn" onclick="clearMeasure()">CLEAR MEASURE</div>
+            </div>
+        </div>
+
+        <div class="control-group" style="border:none;">
+            <span class="control-label">CURRENT DELTA</span>
+            <div style="font-size:11px;color:#ff3366;font-family:monospace;margin-top:5px;">
+                Δ DST: <span id="delta-dst">--</span><br />
+                Δ ANG: <span id="delta-ang">--</span>
+            </div>
+        </div>
+    </aside>
+
+    <footer>
+        <div class="data-block">
+            <span class="d-label">RADIUS (R)</span>
+            <span class="d-value" id="val-r">0.00</span>
+        </div>
+        <div class="data-block">
+            <span class="d-label">ANGLE (Θ)</span>
+            <span class="d-value" id="val-theta">0.00°</span>
+        </div>
+        <div class="data-block">
+            <span class="d-label">RADIANS</span>
+            <span class="d-value gold" id="val-rad">0.00π</span>
+        </div>
+        <div class="data-block">
+            <span class="d-label">CARTESIAN X</span>
+            <span class="d-value" id="val-x">0.00</span>
+        </div>
+        <div class="data-block">
+            <span class="d-label">CARTESIAN Y</span>
+            <span class="d-value" id="val-y">0.00</span>
+        </div>
+        <div class="data-block">
+            <span class="d-label">STATUS</span>
+            <span class="d-value" style="color:#666">READY</span>
+        </div>
+    </footer>
+
+    <script>
+        const SHIELDFILES = [
+            { name: 'shield-forge', label: 'MASTER FORGE ★' },
+            { name: 'a-11', label: 'REFERENCE A-11 ★' },
+            { name: 'shield-comprehensive', label: 'COMPREHENSIVE' },
+            { name: 'shield-territories', label: 'TERRITORIES' },
+            { name: 'shield-vignette-assembly', label: 'ASSEMBLY' },
+            { name: 'achilles-lynch', label: 'LYNCH RECURSIVE' },
+            { name: 'a-08', label: 'OPERATIVE 08' },
+            { name: 'a-09', label: 'LEGIBILITY' },
+            { name: 'a-10', label: 'INFUSION' },
+            { name: 'achilles-06', label: 'ACHILLES 06' }
+        ];
+
+        // State
+        let state = {
+            tilt: 50,
+            scale: 1.0,
+            unit: 'LDU',
+            measurePoints: []
+        };
+
+        // Conversion factors (approximate visual match to standard camera)
+        const PX_TO_LDU = 0.15;
+
+        function init() {
+            // Populate list
+            const list = document.getElementById('shield-list');
+            SHIELDFILES.forEach(s => {
+                const item = document.createElement('div');
+                item.className = 'shield-item';
+                item.innerHTML = s.label;
+                item.onclick = () => loadShield(s.name, item);
+                list.appendChild(item);
+            });
+
+            // Initial draw
+            drawGrid();
+            updateTransform();
+
+            // Event listeners
+            const main = document.getElementById('main-area');
+            main.addEventListener('mousemove', onMouseMove);
+            main.addEventListener('click', onClick);
+
+            // Load first
+            loadShield(SHIELDFILES[0].name, list.firstChild);
+        }
+
+        function loadShield(name, el) {
+            document.querySelectorAll('.shield-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+
+            const frame = document.getElementById('viewer');
+            frame.classList.remove('visible');
+            setTimeout(() => {
+                frame.src = name + '.html?minimal=1';
+                frame.onload = () => frame.classList.add('visible');
+            }, 200);
+        }
+
+        function drawGrid() {
+            const rings = document.getElementById('grid-rings');
+            const radials = document.getElementById('grid-radials');
+            rings.innerHTML = '';
+            radials.innerHTML = '';
+
+            // Rings (every 50 units in SVG space)
+            for (let r = 50; r <= 450; r += 50) {
+                const major = r % 100 === 0;
+                rings.innerHTML += `<circle cx="0" cy="0" r="${r}" class="grid-ring ${major ? 'major' : ''}"/>`;
+                if (major) {
+                    // Add label
+                    // rings.innerHTML += `<text x="5" y="${-r+10}" class="grid-label">${(r * PX_TO_LDU).toFixed(0)}</text>`;
+                }
+            }
+
+            // Radials (every 15 deg)
+            for (let d = 0; d < 360; d += 15) {
+                const rad = d * Math.PI / 180;
+                const x = Math.cos(rad) * 500;
+                const y = Math.sin(rad) * 500;
+                radials.innerHTML += `<line x1="0" y1="0" x2="${x}" y2="${y}" class="grid-radial"/>`;
+            }
+        }
+
+        function updateTransform() {
+            // Apply scale Y to simulate perspective tilt
+            const rad = state.tilt * Math.PI / 180;
+
+            // If camera is at 0 deg elevation (top-down), we see a circle (ratio = sin(90) = 1).
+            // If camera is at 90 deg elevation (side-view), we see a line (ratio = sin(0) = 0).
+            // The tilt slider goes from 0 (top) to 90 (side).
+            // So, 0 on slider means 90 deg camera elevation (sin(90)=1).
+            // 90 on slider means 0 deg camera elevation (sin(0)=0).
+            // So, we need to map slider_val to (90 - slider_val) for elevation.
+            const cameraElevation = 90 - state.tilt;
+            const ratio = Math.sin(cameraElevation * Math.PI / 180);
+
+            const g = document.getElementById('grid-transform');
+            g.setAttribute('transform', `scale(${state.scale}, ${state.scale * ratio})`);
+
+            document.getElementById('tilt-disp').textContent = state.tilt + '°';
+        }
+
+        function updateTilt(val) {
+            state.tilt = parseInt(val);
+            updateTransform();
+        }
+
+        function updateScale(val) {
+            state.scale = parseInt(val) / 100;
+            updateTransform();
+        }
+
+        function getSVGPoint(evt) {
+            const svg = document.getElementById('reticle');
+            const pt = svg.createSVGPoint();
+            pt.x = evt.clientX;
+            pt.y = evt.clientY;
+            return pt.matrixTransform(svg.getScreenCTM().inverse());
+        }
+
+        // This calculates the "Unprojected" coordinate on the shield plane 
+        // assuming the mouse is clicking on the tilted plane
+        function getPlanePoint(evt) {
+            const p = getSVGPoint(evt);
+
+            const cameraElevation = 90 - state.tilt;
+            const ratio = Math.sin(cameraElevation * Math.PI / 180);
+
+            // To get the "logic" coordinate, we need to reverse the transform applied to the grid-transform group.
+            // The grid-transform group has transform `scale(${state.scale}, ${state.scale * ratio})`.
+            // So, to get the original coordinate before this transform:
+            const logicX = p.x / state.scale;
+            const logicY = p.y / (state.scale * ratio);
+
+            return {
+                x: logicX,
+                y: logicY
+            };
+        }
+
+        function onMouseMove(e) {
+            const p = getSVGPoint(e); // Screen space SVG coords
+            const planeP = getPlanePoint(e); // Logic space coords (un-transformed)
+
+            // Update Cursor UI (raw screen space)
+            const ui = document.getElementById('cursor-ui');
+            ui.style.display = 'block';
+            document.getElementById('cur-x').setAttribute('x1', p.x);
+            document.getElementById('cur-x').setAttribute('x2', p.x);
+            document.getElementById('cur-y').setAttribute('y1', p.y);
+            document.getElementById('cur-y').setAttribute('y2', p.y);
+            document.getElementById('cur-pt').setAttribute('cx', p.x);
+            document.getElementById('cur-pt').setAttribute('cy', p.y);
+
+            // Calculate Metrics (Plane space)
+            const x = planeP.x * PX_TO_LDU;
+            const y = -planeP.y * PX_TO_LDU; // Invert Y for Cartesian standard (SVG Y is down)
+            const r = Math.sqrt(x * x + y * y);
+            let theta = Math.atan2(y, x);
+            if (theta < 0) theta += Math.PI * 2; // Normalize to 0-2PI
+            const deg = theta * 180 / Math.PI;
+
+            // Update Footer
+            document.getElementById('val-x').textContent = x.toFixed(2);
+            document.getElementById('val-y').textContent = y.toFixed(2);
+            document.getElementById('val-r').textContent = r.toFixed(2);
+            document.getElementById('val-theta').textContent = deg.toFixed(1) + '°';
+            document.getElementById('val-rad').textContent = (theta / Math.PI).toFixed(3) + 'π';
+
+            // Tooltip near mouse (optional, currently commented out)
+            // const tt = document.getElementById('tooltip');
+            // tt.style.display = 'block';
+            // tt.style.left = (e.clientX + 10) + 'px';
+            // tt.style.top = (e.clientY + 10) + 'px';
+            // tt.innerHTML = `R:${r.toFixed(1)}<br>Θ:${deg.toFixed(0)}°`;
+        }
+
+        function onClick(e) {
+            const p = getPlanePoint(e); // Logic coords
+
+            // Add measure point
+            state.measurePoints.push({ logic: p });
+            drawMeasure();
+
+            if (state.measurePoints.length > 2) {
+                state.measurePoints.shift(); // Keep last 2
+                drawMeasure();
+            }
+
+            updateDelta();
+        }
+
+        function drawMeasure() {
+            const g = document.getElementById('measure-layer');
+            g.innerHTML = '';
+
+            state.measurePoints.forEach((pt, i) => {
+                // Place circles and lines directly using logic coordinates.
+                // Since 'measure-layer' is inside 'grid-transform', these elements will be
+                // automatically transformed (scaled and squashed) to match the grid's perspective.
+                g.innerHTML += `<circle cx="${pt.logic.x}" cy="${pt.logic.y}" r="4" class="measure-point"/>`;
+
+                if (i > 0) {
+                    const prev = state.measurePoints[i - 1];
+                    g.innerHTML += `<line x1="${prev.logic.x}" y1="${prev.logic.y}" x2="${pt.logic.x}" y2="${pt.logic.y}" class="measure-line"/>`;
+                }
+            });
+        }
+
+        function updateDelta() {
+            if (state.measurePoints.length < 2) {
+                document.getElementById('delta-dst').textContent = '--';
+                document.getElementById('delta-ang').textContent = '--';
+                return;
+            }
+
+            const p1 = state.measurePoints[0].logic;
+            const p2 = state.measurePoints[1].logic;
+
+            // Distance in LDU
+            const dx_ldu = (p2.x - p1.x) * PX_TO_LDU;
+            const dy_ldu = (p2.y - p1.y) * PX_TO_LDU;
+            const dist_ldu = Math.sqrt(dx_ldu * dx_ldu + dy_ldu * dy_ldu);
+
+            // Angle diff
+            const ang1 = Math.atan2(-p1.y * PX_TO_LDU, p1.x * PX_TO_LDU); // Use LDU coords for angle
+            const ang2 = Math.atan2(-p2.y * PX_TO_LDU, p2.x * PX_TO_LDU);
+            let dAng = Math.abs(ang2 - ang1) * 180 / Math.PI;
+            if (dAng > 180) dAng = 360 - dAng; // Ensure smallest angle
+
+            document.getElementById('delta-dst').textContent = dist_ldu.toFixed(2) + ' ' + state.unit; // Display current unit
+            document.getElementById('delta-ang').textContent = dAng.toFixed(1) + '°';
+        }
+
+        function clearMeasure() {
+            state.measurePoints = [];
+            drawMeasure();
+            updateDelta(); // Clear delta display
+        }
+
+        function setUnit(u) {
+            state.unit = u;
+            document.querySelectorAll('#btn-ldu, #btn-cm, #btn-rad').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + u.toLowerCase()).classList.add('active');
+            updateDelta(); // Update delta display with new unit
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+{
+    "title": "The Shield of Achilles - Homeric Odyssey",
+    "author": "Hephaestus (LEGOS-GPT)",
+    "totalDuration": 180,
+    "scenes": [
+        {
+            "id": "cosmos",
+            "file": "shield-of-achilles.mpd",
+            "name": "Canonical Shield - Full Structure",
+            "startTime": 0,
+            "duration": 20,
+            "keyEvent": "5-fold laminate + 9 STEPs from Iliad XVIII"
+        },
+        {
+            "id": "a03",
+            "file": "a-03.mpd",
+            "name": "FBM Terrain Shield",
+            "startTime": 20,
+            "duration": 15,
+            "keyEvent": "Ocean/Earth/Cosmos zones"
+        },
+        {
+            "id": "a04",
+            "file": "a-04.mpd",
+            "name": "Scene A-04",
+            "startTime": 35,
+            "duration": 15,
+            "keyEvent": "Build progression"
+        },
+        {
+            "id": "a05",
+            "file": "a-05.mpd",
+            "name": "Scene A-05",
+            "startTime": 50,
+            "duration": 15,
+            "keyEvent": "Build progression"
+        },
+        {
+            "id": "a06",
+            "file": "a-06.mpd",
+            "name": "Scene A-06",
+            "startTime": 65,
+            "duration": 15,
+            "keyEvent": "Build progression"
+        },
+        {
+            "id": "a07",
+            "file": "a-07.mpd",
+            "name": "Scene A-07",
+            "startTime": 80,
+            "duration": 15,
+            "keyEvent": "Build progression"
+        },
+        {
+            "id": "a08",
+            "file": "a-08.mpd",
+            "name": "Scene A-08",
+            "startTime": 95,
+            "duration": 15,
+            "keyEvent": "Build progression"
+        },
+        {
+            "id": "a09",
+            "file": "a-09.mpd",
+            "name": "Scene A-09",
+            "startTime": 110,
+            "duration": 15,
+            "keyEvent": "Build progression"
+        },
+        {
+            "id": "a11",
+            "file": "a-11.mpd",
+            "name": "Scene A-11",
+            "startTime": 125,
+            "duration": 15,
+            "keyEvent": "Final build"
+        },
+        {
+            "id": "forge",
+            "file": "shield-forge.mpd",
+            "name": "Shield Forge - Hephaestus",
+            "startTime": 140,
+            "duration": 20,
+            "keyEvent": "Hephaestus forging the shield"
+        },
+        {
+            "id": "drydock",
+            "file": "shield-drydock.mpd",
+            "name": "Shield Drydock",
+            "startTime": 160,
+            "duration": 20,
+            "keyEvent": "Construction staging"
+        }
+    ]
+}

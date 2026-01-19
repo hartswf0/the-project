@@ -1,0 +1,91 @@
+title: "shield-forge: Unified Master System"
+description: "Master unified system synthesizing all HTML files. 5 modes (Poem/Territory/Lynch/Blueprint/Mapper), all features combined, mode-specific panel content, unified ring navigation, localStorage persistence."
+location: "Unified 5-mode interface"
+source: "shield-forge.html"
+
+entities:
+  - id: "e_mode_poem"
+    type: "mode"
+    name: "Poem Mode"
+    panel_content: ["54 Homeric lines", "Greek text", "Ring mapping"]
+    derived_from: "shield-hyperclay.html"
+    
+  - id: "e_mode_territory"
+    type: "mode"
+    name: "Territory Mode"
+    panel_content: ["8 territories", "Material palette", "Spatial logic"]
+    derived_from: "shield-territories.html"
+    
+  - id: "e_mode_lynch"
+    type: "mode"
+    name: "Lynch Mode"
+    panel_content: ["46 Lynch elements", "Type toggles", "Detail cards"]
+    derived_from: "achilles-lynch.html"
+    
+  - id: "e_mode_blueprint"
+    type: "mode"
+    name: "Blueprint Mode"
+    panel_content: ["5-fold laminate", "Impedance values", "Layer diagram"]
+    derived_from: "sa-06.md"
+    
+  - id: "e_mode_mapper"
+    type: "mode"
+    name: "Mapper Mode"
+    panel_content: ["Click-to-place", "Coordinates", "Annotations"]
+    derived_from: "shield-mapper.html"
+    
+  - id: "e_ring_nav"
+    type: "ui_component"
+    name: "5-Ring Navigation Footer"
+    buttons: ["0:Cosmos", "1:Cities", "2:Agri", "3:Dance", "4:Ocean"]
+    
+  - id: "e_resize_panels"
+    type: "mechanism"
+    name: "Resizable Panels"
+    derived_from: "shield-drydock.html"
+    
+  - id: "e_persistence"
+    type: "mechanism"
+    name: "localStorage Persistence"
+    stores: ["annotations", "coordinates", "mode_state"]
+
+goals:
+  - id: "g_unification"
+    name: "Synthesize all 18 HTML file features"
+    status: "ACHIEVED"
+    
+  - id: "g_multi_mode"
+    name: "5 distinct exploration modes"
+    status: "ACHIEVED"
+    
+  - id: "g_persistence"
+    name: "Save user data via localStorage"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_shader_integration"
+    name: "No a-11 narrative layer shaders"
+    note: "Uses basic Three.js, not advanced shaders"
+
+shifts:
+  - id: "s_mode_switch"
+    name: "User clicks mode tab, panels update"
+    
+  - id: "s_ring_focus"
+    name: "User clicks ring button, content filters to that ring"
+
+relations:
+  - "[derives_from] e_mode_poem -> shield-hyperclay"
+  - "[derives_from] e_mode_territory -> shield-territories"
+  - "[derives_from] e_mode_lynch -> achilles-lynch"
+  - "[derives_from] e_mode_mapper -> shield-mapper"
+  - "[derives_from] e_resize_panels -> shield-drydock"
+
+canon_compliance:
+  modes: 5
+  poem: true
+  territories: true
+  lynch: true
+  materials: true
+  mapper: true
+  shader_narrative: false

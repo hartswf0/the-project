@@ -1,0 +1,64 @@
+0 FILE a-11.mpd
+0 Name: a-11 Narrative Layer Shield (Greek UI)
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: 5-ring structure with narrative layers
+0   Entities: Sun, Moon, Agora, Ares, THAUMA, Vineyard, Dance, Oceanus
+0   Goals: Narrative encoding (ACHIEVED), THAUMA (ACHIEVED), Celestial animation (ACHIEVED)
+0   Obstacles: Missing boy, tumblers, dogs
+0   Shifts: Layer affects elevation and color
+0 //
+0 // MOST ADVANCED SHADER: vNarrativeLayer encoding
+0 // vNarrativeLayer: 1=Agora, 2=Ares, 3.1=Plow, 3.2=Reap, 4=Vineyard, 5=Dance
+0 //
+0 STEP 01: COSMIC BOSS
+1 272   0   4   0    1 0 0  0 1 0  0 0 1   parts/3958.dat
+0 // Central dome with kyanos sky
+
+0 STEP 02: SUN (Orbital Animation)
+1 335  20  14   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Electrum sun with fresnel shader, orbits at t*0.1
+
+0 STEP 03: MOON (Orbital Animation)
+1 80  -20  12   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Silver moon with crater texture, orbits at t*0.12+PI
+
+0 STEP 04: AGORA (vNarrativeLayer=1.0)
+0 // Location: dist-0.34, angle-1.5 | Elevation: +0.08
+1 1    55   8  50    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // Sacred circle, elders on polished stones
+
+0 STEP 05: ARES & ATHENA (vNarrativeLayer=2.0)
+0 // Location: dist-0.32, angle+1.5 | Elevation: +0.30 | MEIZONES
+1 334 -55  14  50    1 0 0  0 1 0  0 0 1   parts/3626.dat
+0 // Gold*4 divine figures, looming scale
+
+0 STEP 06: THAUMA - BLACK EARTH (vNarrativeLayer=3.1)
+0 // mix(cBlackEarth, cGold, 0.12) - The Miracle
+1 0    90   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 334  95   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 0   100   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 334 105   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Gold furrows with niello substrate showing - THAUMA
+
+0 STEP 07: VINEYARD (vNarrativeLayer=4.0)
+1 272 100   2  70    1 0 0  0 1 0  0 0 1   parts/3004.dat
+1 80  105   4  70    1 0 0  0 1 0  0 0 1   parts/30055.dat
+0 // Kyanos ditch + tin fence
+
+0 STEP 08: DANCE FLOOR (vNarrativeLayer=5.0)
+0 // Knossos labyrinth pattern + oil shimmer
+1 334 130   2   0    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 28  130   2  15    1 0 0  0 1 0  0 0 1   parts/3024.dat
+1 334 130   2 -15    1 0 0  0 1 0  0 0 1   parts/3024.dat
+0 // Labyrinth pattern via step functions
+
+0 STEP 09: OCEANUS (Animated Waves)
+1 272 155   2   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+0 // sin(uTime*2+vDist*30) wave animation
+
+0 NOFILE

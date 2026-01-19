@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Dry Dock</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-dim: #a08020;
+            --silver: #b8b8c0;
+            --bronze: #8b5a2b;
+            --kyanos: #2a5a8a;
+            --bg-deep: #08080a;
+            --bg: #0c0c0e;
+            --bg-raised: #121216;
+            --bg-panel: #0f0f12;
+            --border: #1e1e24;
+            --border-active: #3a3a44;
+            --text: #d0d0d4;
+            --text-dim: #707078;
+            --text-muted: #50505a;
+            --accent: var(--gold);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg-deep);
+            font-family: 'Crimson Pro', Georgia, serif;
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+            border-left: 1px solid var(--border);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--gold-dim) 0%, #604010 100%);
+            border-radius: 5px;
+            border: 2px solid var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--gold) 0%, #806020 100%);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: var(--bg);
+        }
+
+        /* Layout */
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+        }
+
+        .panel:last-child {
+            border-right: none;
+            border-left: 1px solid var(--border);
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.06) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .panel-header p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        /* Resizable handles */
+        .resize-handle {
+            width: 6px;
+            background: var(--border);
+            cursor: col-resize;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .resize-handle:hover,
+        .resize-handle.active {
+            background: var(--gold);
+        }
+
+        /* Poem Panel */
+        #poem-panel {
+            width: 400px;
+        }
+
+        .poem-line {
+            display: flex;
+            gap: 14px;
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border-left: 4px solid transparent;
+            background: transparent;
+        }
+
+        .poem-line:hover {
+            background: rgba(212, 175, 55, 0.04);
+        }
+
+        .poem-line.active {
+            background: rgba(212, 175, 55, 0.08);
+            border-left-color: var(--gold);
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+
+        .poem-line.ring-0 {
+            border-left-color: #6a6aa0;
+        }
+
+        .poem-line.ring-1 {
+            border-left-color: #8a7560;
+        }
+
+        .poem-line.ring-2 {
+            border-left-color: #6a8a50;
+        }
+
+        .poem-line.ring-3 {
+            border-left-color: #8a5070;
+        }
+
+        .poem-line.ring-4 {
+            border-left-color: #506a80;
+        }
+
+        .line-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--gold);
+            width: 32px;
+            text-align: right;
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+
+        .line-content {
+            flex: 1;
+        }
+
+        .line-greek {
+            font-style: italic;
+            color: #b0a890;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .line-trans {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        .ring-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold);
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-left: auto;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Canvas Panel */
+        #canvas-panel {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(ellipse at center, #101015 0%, var(--bg-deep) 100%);
+        }
+
+        #canvas-panel canvas {
+            display: block;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            padding: 16px 20px;
+            background: rgba(8, 8, 10, 0.92);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+            border-radius: 6px;
+        }
+
+        .canvas-header {
+            top: 16px;
+            left: 16px;
+        }
+
+        .canvas-header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .active-line-box {
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            max-width: 600px;
+        }
+
+        .active-line-box .al-num {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .active-line-box .al-greek {
+            font-style: italic;
+            color: #c0b898;
+            font-size: 1.1rem;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .active-line-box .al-trans {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 6px;
+        }
+
+        /* Detail Panel */
+        #detail-panel {
+            width: 360px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold-dim);
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.85rem;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+        }
+
+        .info-value {
+            color: var(--text);
+        }
+
+        .material-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            font-size: 0.85rem;
+        }
+
+        .material-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .note-box {
+            padding: 12px 14px;
+            background: rgba(212, 175, 55, 0.06);
+            border-left: 3px solid var(--gold);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--gold);
+            margin-top: 8px;
+        }
+
+        .greek-box {
+            padding: 14px;
+            background: var(--bg-raised);
+            border-radius: 6px;
+            font-style: italic;
+            color: #c0b898;
+            font-size: 1rem;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+        }
+
+        .trans-box {
+            padding: 14px;
+            background: var(--bg-raised);
+            border-radius: 6px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+            margin-top: 8px;
+        }
+
+        /* Annotations */
+        .annotation-input {
+            width: 100%;
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .annotation-input:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+
+        .annotation-input::placeholder {
+            color: var(--text-muted);
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div class="layout">
+        <div class="panel" id="poem-panel">
+            <div class="panel-header">
+                <h2>Iliad XVIII</h2>
+                <p>Lines 478–608 • The Shield</p>
+            </div>
+            <div class="panel-body" id="poem-body"></div>
+        </div>
+        <div class="resize-handle" data-resize="poem"></div>
+
+        <div id="canvas-panel">
+            <div class="canvas-overlay canvas-header">
+                <h1>Dry Dock</h1>
+            </div>
+            <div class="canvas-overlay active-line-box" id="active-line">
+                <div class="al-num">Select a line</div>
+                <div class="al-greek">Click poem lines to map to shield topography</div>
+            </div>
+        </div>
+
+        <div class="resize-handle" data-resize="detail"></div>
+        <div class="panel" id="detail-panel">
+            <div class="panel-header">
+                <h2>Transclusion</h2>
+                <p>Spatial Mapping & Annotation</p>
+            </div>
+            <div class="panel-body" id="detail-body"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        const POEM = [
+            { n: 478, g: "Ποίει δὲ πρώτιστα σάκος μέγα τε στιβαρόν τε", t: "First he made a shield, massive and sturdy", ring: null, zone: "Substrate" }, { n: 483, g: "Ἐν μὲν γαῖαν ἔτευξ', ἐν δ' οὐρανόν, ἐν δὲ θάλασσαν", t: "He wrought Earth, Sky, and Sea", ring: 0, zone: "Cosmos", mat: ["gold", "kyanos", "silver"] }, { n: 484, g: "ἠέλιόν τ' ἀκάμαντα σελήνην τε πλήθουσαν", t: "The unwearied Sun and the Moon at her full", ring: 0, zone: "Cosmos", mat: ["gold", "silver"] }, { n: 487, g: "Ἄρκτον θ', ἣν καὶ Ἄμαξαν ἐπίκλησιν καλέουσιν", t: "The Bear, which men also call the Wain", ring: 0, zone: "Cosmos", mat: ["gold"], note: "NORTH LOCK — Fixed orientation" }, { n: 489, g: "οἴη δ' ἄμμορός ἐστι λοετρῶν Ὠκεανοῖο", t: "Alone has no share in the baths of Oceanus", ring: 0, zone: "Cosmos", note: "Never touches rim" }, { n: 490, g: "Ἐν δὲ δύω ποίησε πόλεις μερόπων ἀνθρώπων", t: "He made two cities of mortal men", ring: 1, zone: "Urban" }, { n: 493, g: "νύμφας δ' ἐκ θαλάμων δαΐδων ὕπο λαμπομενάων", t: "Brides were led from their chambers by blazing torches", ring: 1, zone: "Peace", mat: ["gold"] }, { n: 494, g: "ἠγίνεον ἀνὰ ἄστυ, πολὺς δ' ὑμέναιος ὀρώρει", t: "Through the city, and the bridal song rose high", ring: 1, zone: "Peace", note: "Acoustic path — song encoded" }, { n: 504, g: "οἱ δὲ γέροντες ἥατ' ἐπὶ ξεστοῖσι λίθοις ἱερῷ ἐνὶ κύκλῳ", t: "The elders sat on polished stones in a sacred circle", ring: 1, zone: "Peace", mat: ["silver", "gold"] }, { n: 507, g: "κεῖτο δ' ἄρ' ἐν μέσσοισι δύω χρυσοῖο τάλαντα", t: "In the center lay two talents of gold", ring: 1, zone: "Peace", mat: ["gold"], note: "Gravitational landmark" }, { n: 516, g: "οἱ δ' ἴσαν· ἦρχε δ' ἄρα σφιν Ἄρης καὶ Παλλὰς Ἀθήνη", t: "They marched; Ares and Pallas Athena led them", ring: 1, zone: "War", mat: ["gold"], note: "MEIZONES — 1.5× mortal scale" }, { n: 525, g: "τερπόμενοι σύριγξι· δόλον δ' οὔ τι προνόησαν", t: "Delighting in pipes; they sensed no treachery", ring: 1, zone: "War", note: "ACOUSTIC FAILURE — music masks danger" }, { n: 535, g: "ἐν δ' Ἔρις ἐν δὲ Κυδοιμὸς ὁμίλεον, ἐν δ' ὀλοὴ Κήρ", t: "Strife and Tumult mingled there, and deadly Doom", ring: 1, zone: "War", mat: ["gold"] }, { n: 548, g: "ἡ δὲ μελαίνετ' ὄπισθεν, ἀρηρομένῃ δὲ ἐῴκει", t: "It darkened behind them, looking like plowed earth", ring: 2, zone: "Plow", note: "THAUMA — wonder of craft" }, { n: 549, g: "χρυσείη περ ἐοῦσα· τὸ δὴ περὶ θαῦμα τέτυκτο", t: "Though it was gold—a great wonder was wrought", ring: 2, zone: "Plow", mat: ["niello"], note: "Gold appears black" }, { n: 556, g: "βασιλεὺς δ' ἐν τοῖσι σιωπῇ σκῆπτρον ἔχων ἑστήκει", t: "The king stood among them in silence, holding his scepter", ring: 2, zone: "Reap", mat: ["gold"], note: "Silence (σιωπῇ) — mouth closed" }, { n: 564, g: "ἀμφὶ δὲ κυανέην κάπετον, περὶ δ' ἕρκος ἔλασσε κασσιτέρου", t: "Around it a dark-blue ditch, and outside a tin fence", ring: 2, zone: "Vintage", mat: ["kyanos", "tin"], note: "Double enclosure" }, { n: 566, g: "μία δ' οἴη ἀταρπιτὸς ἦεν ἐπ' αὐτήν", t: "One single path led to it", ring: 2, zone: "Vintage", note: "Maximum access control" }, { n: 570, g: "ἱμερόεν κιθάριζε, λίνον δ' ὑπὸ καλὸν ἄειδε", t: "Played sweetly, and sang the Linos-song", ring: 2, zone: "Vintage", note: "Linos = lament for youth" }, { n: 579, g: "σμερδαλέω δὲ λέοντε δύ' ἐν πρώτῃσι βόεσσι", t: "Two terrible lions among the foremost cattle", ring: 2, zone: "Pastoral", mat: ["bronze"] }, { n: 585, g: "τοὺς δὲ κύνες μετεκίαθον ὀκτὼ καὶ δέκα ἄλλοι", t: "Nine swift dogs pursued them", ring: 2, zone: "Pastoral", note: "Dogs bark but won't bite — FAILURE" }, { n: 591, g: "τῷ ἴκελον οἷόν ποτ' ἐνὶ Κνωσῷ εὐρείῃ", t: "Like that which once in wide Knossos", ring: 3, zone: "Dance", note: "Daedalus parallel" }, { n: 599, g: "ὡς ὅτε τις τροχὸν ἄρμενον ἐν παλάμῃσιν", t: "As when a potter sits at his wheel", ring: 3, zone: "Dance", note: "Potter's wheel — rotational test" }, { n: 604, g: "δοιὼ δὲ κυβιστητῆρε κατ' αὐτούς", t: "Two tumblers among them", ring: 3, zone: "Dance", mat: ["gold"], note: "Center vortex — kinetic focus" }, { n: 607, g: "Ἐν δ' ἐτίθει ποταμοῖο μέγα σθένος Ὠκεανοῖο", t: "He set the great might of the River Oceanus", ring: 4, zone: "Oceanus", mat: ["silver", "kyanos"] }, { n: 608, g: "ἄντυγα πὰρ πυμάτην σάκεος πύκα ποιητοῖο", t: "Along the uttermost rim of the well-wrought shield", ring: 4, zone: "Oceanus", note: "THE FINAL SEAL" }
+        ];
+        const RING_NAMES = ['Cosmos', 'Urban', 'Agriculture', 'Kinetic', 'Oceanus'];
+        const RING_COLORS = ['#6a6aa0', '#8a7560', '#6a8a50', '#8a5070', '#506a80'];
+        const MAT_SWATCHES = { gold: '#d4af37', silver: '#b8b8c0', bronze: '#8b5a2b', tin: '#808088', kyanos: '#2a5a8a', niello: '#1a1a1a' };
+
+        // Annotations storage
+        const annotations = {};
+
+        // Build poem
+        const poemBody = document.getElementById('poem-body');
+        POEM.forEach((line, idx) => {
+            const div = document.createElement('div');
+            div.className = 'poem-line' + (line.ring !== null ? ` ring-${line.ring}` : '');
+            div.dataset.idx = idx;
+            div.innerHTML = `
+        <span class="line-num">${line.n}</span>
+        <div class="line-content">
+            <div class="line-greek">${line.g}</div>
+            <div class="line-trans">${line.t}</div>
+        </div>
+        ${line.ring !== null ? `<span class="ring-tag">${RING_NAMES[line.ring]}</span>` : ''}
+    `;
+            div.addEventListener('click', () => selectLine(idx));
+            poemBody.appendChild(div);
+        });
+
+        let currentLine = null;
+
+        function selectLine(idx) {
+            document.querySelectorAll('.poem-line').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.poem-line')[idx].classList.add('active');
+            currentLine = idx;
+            const line = POEM[idx];
+
+            document.getElementById('active-line').innerHTML = `
+        <div class="al-num">Line ${line.n} — ${line.zone || 'General'}</div>
+        <div class="al-greek">${line.g}</div>
+        <div class="al-trans">${line.t}</div>
+    `;
+
+            updateDetail(line, idx);
+            highlightRing(line.ring);
+            document.querySelectorAll('.poem-line')[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function updateDetail(line, idx) {
+            const db = document.getElementById('detail-body');
+            db.innerHTML = `
+        <div class="section">
+            <div class="section-title">Spatial Mapping</div>
+            <div class="info-row"><span class="info-label">Line</span><span class="info-value">${line.n}</span></div>
+            <div class="info-row"><span class="info-label">Ring</span><span class="info-value">${line.ring !== null ? RING_NAMES[line.ring] : '—'}</span></div>
+            <div class="info-row"><span class="info-label">Zone</span><span class="info-value">${line.zone || '—'}</span></div>
+            ${line.note ? `<div class="note-box">${line.note}</div>` : ''}
+        </div>
+        ${line.mat ? `<div class="section"><div class="section-title">Materials</div>${line.mat.map(m => `<div class="material-row"><div class="material-swatch" style="background:${MAT_SWATCHES[m] || '#444'}"></div><span>${m}</span></div>`).join('')}</div>` : ''}
+        <div class="section">
+            <div class="section-title">Greek Text</div>
+            <div class="greek-box">${line.g}</div>
+        </div>
+        <div class="section">
+            <div class="section-title">Translation</div>
+            <div class="trans-box">${line.t}</div>
+        </div>
+        <div class="section">
+            <div class="section-title">Your Annotation</div>
+            <textarea class="annotation-input" placeholder="Add your notes for line ${line.n}..." data-line="${line.n}">${annotations[line.n] || ''}</textarea>
+        </div>
+    `;
+            db.querySelector('.annotation-input').addEventListener('input', (e) => {
+                annotations[e.target.dataset.line] = e.target.value;
+            });
+        }
+
+        // THREE.JS
+        const container = document.getElementById('canvas-panel');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x08080a);
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(0, 7, 9);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        container.insertBefore(renderer.domElement, container.firstChild);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        scene.add(new THREE.AmbientLight(0x404050, 0.5));
+        const sun = new THREE.DirectionalLight(0xffeedd, 0.6);
+        sun.position.set(5, 10, 5);
+        scene.add(sun);
+        scene.add(new THREE.PointLight(0xd4af37, 0.3, 20));
+
+        const R = 4.5;
+        const ringSpecs = [{ i: 0, o: 0.8 }, { i: 0.85, o: 1.7 }, { i: 1.75, o: 3.2 }, { i: 3.25, o: 4.0 }, { i: 4.05, o: 4.5 }];
+        const ringMeshes = [];
+        ringSpecs.forEach((spec, idx) => {
+            const geo = new THREE.RingGeometry(spec.i, spec.o, 64);
+            const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(RING_COLORS[idx]).multiplyScalar(0.4), metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = 0.04;
+            scene.add(mesh);
+            ringMeshes.push({ mesh, mat, origColor: mat.color.clone() });
+        });
+
+        const boss = new THREE.Mesh(new THREE.SphereGeometry(0.6, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }));
+        boss.position.y = 0.04;
+        scene.add(boss);
+
+        for (let i = 0; i < 3; i++) {
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(R + i * 0.05, 0.025, 8, 64),
+                new THREE.MeshStandardMaterial({ color: i === 1 ? 0xd4af37 : 0xb8b8c0, metalness: 0.9, roughness: 0.2 }));
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.06 + i * 0.012;
+            scene.add(rim);
+        }
+
+        function highlightRing(ringIdx) {
+            ringMeshes.forEach((rm, i) => {
+                rm.mat.emissive = (ringIdx !== null && i === ringIdx) ? new THREE.Color(RING_COLORS[i]) : new THREE.Color(0);
+                rm.mat.emissiveIntensity = (ringIdx !== null && i === ringIdx) ? 0.5 : 0;
+            });
+        }
+
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+        animate();
+
+        // Resizable panels
+        let resizing = null;
+        document.querySelectorAll('.resize-handle').forEach(handle => {
+            handle.addEventListener('mousedown', (e) => {
+                resizing = handle.dataset.resize;
+                handle.classList.add('active');
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
+            });
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (!resizing) return;
+            if (resizing === 'poem') {
+                document.getElementById('poem-panel').style.width = Math.max(250, Math.min(600, e.clientX)) + 'px';
+            } else if (resizing === 'detail') {
+                document.getElementById('detail-panel').style.width = Math.max(250, Math.min(500, window.innerWidth - e.clientX)) + 'px';
+            }
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+        document.addEventListener('mouseup', () => {
+            if (resizing) {
+                document.querySelector(`.resize-handle[data-resize="${resizing}"]`).classList.remove('active');
+                resizing = null;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        selectLine(1);
+    </script>
+    
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

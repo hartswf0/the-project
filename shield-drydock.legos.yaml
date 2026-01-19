@@ -1,0 +1,67 @@
+title: "shield-drydock: Dry Dock Interface"
+description: "Premium styled interface with gold-themed scrollbars, resizable panels via drag handles, annotation textarea per line, Crimson Pro + JetBrains Mono typography, subtle gradients."
+location: "Poem annotation environment"
+source: "shield-drydock.html"
+
+entities:
+  - id: "e_poem_panel"
+    type: "ui_component"
+    name: "Poem Panel"
+    content: "54 Homeric lines with Greek"
+    features: ["line selection", "mapped status indicator"]
+    
+  - id: "e_annotation_textarea"
+    type: "ui_component"
+    name: "Annotation Textarea"
+    features: ["per-line notes", "localStorage persistence"]
+    
+  - id: "e_resize_handles"
+    type: "mechanism"
+    name: "Resizable Panels"
+    handles: ["left", "right"]
+    mechanism: "drag to resize"
+    
+  - id: "e_gold_scrollbars"
+    type: "styling"
+    name: "Gold-Themed Scrollbars"
+    css: "linear-gradient(180deg, #d4af37, #806020)"
+    
+  - id: "e_typography"
+    type: "styling"
+    name: "Premium Typography"
+    fonts: ["Crimson Pro (body)", "JetBrains Mono (code/labels)"]
+
+goals:
+  - id: "g_annotation_system"
+    name: "Allow notes per poem line"
+    status: "ACHIEVED"
+    
+  - id: "g_resizable_layout"
+    name: "Drag handles to resize panels"
+    status: "ACHIEVED"
+    
+  - id: "g_premium_styling"
+    name: "Gold-themed premium UI"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_spatial_mapping"
+    name: "No click-to-place coordinates"
+    resolution: "Added in shield-mapper.html"
+
+shifts:
+  - id: "s_resize"
+    name: "User drags handle to resize panel"
+    
+  - id: "s_annotate"
+    name: "User types in textarea, saves to localStorage"
+
+relations:
+  - "[styled_by] e_poem_panel -> e_gold_scrollbars"
+  - "[styled_by] e_poem_panel -> e_typography"
+
+canon_compliance:
+  annotations: true
+  resizable: true
+  premium_styling: true
+  spatial_coords: false

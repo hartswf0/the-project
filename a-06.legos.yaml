@@ -1,0 +1,92 @@
+title: "a-06: 5-Ring Shader Shield"
+description: "Three.js Shield with structured 5 concentric rings, vCity variable for Peace/War differentiation, crop rows in agricultural zone, and city blocks via grid patterns."
+location: "5-ring concentric structure"
+source: "a-06.html"
+
+entities:
+  - id: "e_ring0_cosmos"
+    type: "district"
+    name: "Ring 0: Cosmos"
+    radius: "0-0.24"
+    shader_var: "vRing=0"
+    
+  - id: "e_ring1_cities"
+    type: "district"
+    name: "Ring 1: Two Cities"
+    radius: "0.24-0.46"
+    shader_var: "vRing=1"
+    
+  - id: "e_peace_city"
+    type: "node"
+    name: "City at Peace"
+    shader_var: "vCity > 0"
+    features: ["grid pattern", "marble color"]
+    
+  - id: "e_war_city"
+    type: "node"
+    name: "City at War"
+    shader_var: "vCity < 0"
+    features: ["massive walls", "blood/bronze color"]
+    
+  - id: "e_ring2_agri"
+    type: "district"
+    name: "Ring 2: Agriculture"
+    radius: "0.46-0.70"
+    features: ["crop rows", "furrow patterns"]
+    
+  - id: "e_ring3_dance"
+    type: "district"
+    name: "Ring 3: Dance"
+    radius: "0.70-0.88"
+    
+  - id: "e_ring4_oceanus"
+    type: "district"
+    name: "Ring 4: Oceanus"
+    radius: "0.88-1.0"
+    features: ["wave animation"]
+
+goals:
+  - id: "g_ring_structure"
+    name: "Implement 5 concentric ring layout"
+    status: "ACHIEVED"
+    
+  - id: "g_city_differentiation"
+    name: "Distinguish Peace vs War cities"
+    mechanism: "vCity variable + angle check"
+
+obstacles:
+  - id: "o_no_landmarks"
+    name: "Missing specific landmarks (Sun, Moon, Bear)"
+    
+  - id: "o_no_narrative_layer"
+    name: "No vNarrativeLayer for micro-elements"
+    missing: ["Agora", "Ares", "THAUMA", "Tumblers"]
+
+shifts:
+  - id: "s_ring_coloring"
+    name: "Ring determines base material color"
+    mechanism: "Fragment shader switches on vRing"
+
+relations:
+  - "[contains] e_ring1_cities -> e_peace_city"
+  - "[contains] e_ring1_cities -> e_war_city"
+  - "[bounds] e_ring4_oceanus -> all"
+
+timeline:
+  - id: "t_vertex"
+    scenes:
+      - id: "sc_ring_assign"
+        description: "Vertex shader assigns vRing by distance"
+      - id: "sc_city_mask"
+        description: "vCity assigned by angle"
+  - id: "t_fragment"
+    scenes:
+      - id: "sc_material_switch"
+        description: "Color selected by ring + city mask"
+
+canon_compliance:
+  rings: true
+  peace_war: true
+  landmarks: false
+  narrative_layers: false
+  thauma: false

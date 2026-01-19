@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles - MPD Sequencer</title>
+
+    <!-- Three.js + LDrawLoader -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/LDrawLoader.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #111;
+            --bg-panel: #1a1a1a;
+            --text-main: #eee;
+            --text-dim: #888;
+            --accent: #d4a017;
+            /* Gold/Bronze accent */
+            --border: #333;
+            --highlight: #2a2a2a;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Courier New', monospace;
+            /* Courage style */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        #app {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 50px);
+            /* Minus footer */
+        }
+
+        /* Sidebar (Playlist) */
+        #sidebar {
+            width: 350px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: bold;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 14px;
+        }
+
+        #scene-list {
+            flex: 1;
+            overflow-y: auto;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .scene-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .scene-item:hover {
+            background: var(--highlight);
+        }
+
+        .scene-item.active {
+            background: #2a2200;
+            /* Subtle gold tint */
+            border-left: 3px solid var(--accent);
+        }
+
+        .scene-name {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .scene-meta {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        /* Main Viewer */
+        #viewer-container {
+            flex: 1;
+            position: relative;
+            background: #000;
+        }
+
+        #viewer {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Overlay Info */
+        #overlay-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border: 1px solid var(--border);
+            pointer-events: none;
+            max-width: 300px;
+        }
+
+        #overlay-title {
+            color: var(--accent);
+            font-size: 16px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        #overlay-desc {
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* Footer / Transport */
+        #footer {
+            height: 50px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 20px;
+        }
+
+        .btn {
+            background: var(--highlight);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 6px 16px;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--border);
+            border-color: var(--text-dim);
+        }
+
+        .btn.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        #progress-container {
+            flex: 1;
+            height: 4px;
+            background: #333;
+            cursor: pointer;
+            position: relative;
+        }
+
+        #progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 40px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            display: none;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--accent);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app">
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                Shield Sequence
+            </div>
+            <ul id="scene-list">
+                <!-- Scenes injected here -->
+            </ul>
+        </aside>
+
+        <main id="viewer-container">
+            <div id="viewer"></div>
+
+            <div id="overlay-info">
+                <div id="overlay-title">Select a Scene</div>
+                <div id="overlay-desc">Use playback controls or select from list.</div>
+            </div>
+
+            <div id="loading">
+                <div class="spinner"></div> <span id="loading-text">Loading Parts...</span>
+            </div>
+        </main>
+    </div>
+
+    <footer id="footer">
+        <button class="btn" onclick="PLAYER.prev()">Prev</button>
+        <button class="btn" id="play-btn" onclick="PLAYER.togglePlay()">Play</button>
+        <button class="btn" onclick="PLAYER.next()">Next</button>
+
+        <div id="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div style="font-size: 11px; color: #666;">
+            Local Server: Port 8080
+        </div>
+    </footer>
+
+    <script>
+        const PLAYER = {
+            scenes: [],
+            currentSceneIdx: -1,
+            isPlaying: false,
+            playInterval: null,
+            sceneDuration: 5000,
+            loader: null,
+            scene: null,
+            camera: null,
+            renderer: null,
+            controls: null,
+            modelGroup: null
+        };
+
+        // Initialize
+        async function init() {
+            initViewer();
+            await loadManifest();
+
+            // Events
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') PLAYER.togglePlay();
+                if (e.code === 'ArrowRight') PLAYER.next();
+                if (e.code === 'ArrowLeft') PLAYER.prev();
+            });
+        }
+
+        function initViewer() {
+            const container = document.getElementById('viewer');
+
+            // LDraw Loader Setup
+            PLAYER.loader = new THREE.LDrawLoader();
+            PLAYER.loader.setPath('ldraw/'); // Local path found in wag-viewer
+
+            PLAYER.scene = new THREE.Scene();
+            PLAYER.scene.background = new THREE.Color(0x111111); // Dark grey
+
+            // Camera
+            PLAYER.camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 1, 10000);
+            PLAYER.camera.position.set(200, 200, 200);
+
+            // Renderer
+            PLAYER.renderer = new THREE.WebGLRenderer({ antialias: true });
+            PLAYER.renderer.setPixelRatio(window.devicePixelRatio);
+            PLAYER.renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(PLAYER.renderer.domElement);
+
+            // Controls
+            PLAYER.controls = new THREE.OrbitControls(PLAYER.camera, PLAYER.renderer.domElement);
+            PLAYER.controls.enableDamping = true;
+            PLAYER.controls.autoRotate = false;
+
+            // Lights
+            const amb = new THREE.AmbientLight(0xffffff, 0.4);
+            PLAYER.scene.add(amb);
+            const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+            dir.position.set(100, 300, 100);
+            PLAYER.scene.add(dir);
+
+            // Grid
+            const grid = new THREE.GridHelper(500, 20, 0x333333, 0x222222);
+            PLAYER.scene.add(grid);
+
+            // Model Container
+            PLAYER.modelGroup = new THREE.Group();
+            PLAYER.scene.add(PLAYER.modelGroup);
+
+            // Resize
+            window.addEventListener('resize', () => {
+                PLAYER.camera.aspect = container.clientWidth / container.clientHeight;
+                PLAYER.camera.updateProjectionMatrix();
+                PLAYER.renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            PLAYER.controls.update();
+            PLAYER.renderer.render(PLAYER.scene, PLAYER.camera);
+        }
+
+        async function loadManifest() {
+            try {
+                const res = await fetch('shield-movie-manifest.json');
+                if (!res.ok) throw new Error('Manifest not found');
+                const data = await res.json();
+                PLAYER.scenes = data.scenes;
+                renderSceneList();
+
+                // Load first scene
+                if (PLAYER.scenes.length > 0) loadScene(0);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('overlay-desc').innerHTML = `
+                    <span style="color:red">ERROR LOADING MANIFEST</span><br>
+                    Ensure server is running on port 9999.<br>
+                    <code>python3 -m http.server 9999</code>
+                `;
+            }
+        }
+
+        function renderSceneList() {
+            const list = document.getElementById('scene-list');
+            list.innerHTML = '';
+            PLAYER.scenes.forEach((scene, i) => {
+                const li = document.createElement('li');
+                li.className = 'scene-item';
+                li.innerHTML = `
+                    <div class="scene-name">${i + 1}. ${scene.name}</div>
+                    <div class="scene-meta">${scene.keyEvent || 'Scene ' + (i + 1)}</div>
+                `;
+                li.onclick = () => loadScene(i);
+                list.appendChild(li);
+            });
+        }
+
+        async function loadScene(idx) {
+            if (idx < 0 || idx >= PLAYER.scenes.length) return;
+
+            // UI Update
+            PLAYER.currentSceneIdx = idx;
+            document.querySelectorAll('.scene-item').forEach((el, i) => {
+                el.classList.toggle('active', i === idx);
+            });
+
+            const scene = PLAYER.scenes[idx];
+            document.getElementById('overlay-title').textContent = scene.name;
+            document.getElementById('overlay-desc').textContent = scene.keyEvent || '';
+
+            // Progress Bar
+            const pct = ((idx + 1) / PLAYER.scenes.length) * 100;
+            document.getElementById('progress-bar').style.width = pct + '%';
+
+            // Loading state
+            const loading = document.getElementById('loading');
+            const loadingText = document.getElementById('loading-text');
+            loading.style.display = 'block';
+            loadingText.textContent = `PARSING ${scene.file}...`;
+
+            // Clear Scene
+            while (PLAYER.modelGroup.children.length > 0) {
+                PLAYER.modelGroup.remove(PLAYER.modelGroup.children[0]);
+            }
+
+            try {
+                // Fetch MPD text
+                const res = await fetch(scene.file);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const text = await res.text();
+
+                // LDraw Parse
+                // Note: 'ldraw/' path tells loader where to resolve parts/xxx.dat
+                PLAYER.loader.parse(text, 'ldraw/', (group) => {
+                    // Normalize position/rotation
+                    group.rotation.x = Math.PI; // LDraw is upside down usually in Three
+
+                    PLAYER.modelGroup.add(group);
+
+                    fitCamera(group);
+
+                    loading.style.display = 'none';
+                    console.log(`Loaded ${scene.file}: ${group.children.length} parts/lines`);
+                });
+
+            } catch (err) {
+                console.error(err);
+                loadingText.textContent = "LOAD ERROR: " + err.message;
+            }
+        }
+
+        function fitCamera(object) {
+            const box = new THREE.Box3().setFromObject(object);
+            if (box.isEmpty()) return;
+
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const dist = maxDim * 2.5;
+
+            // Smooth transition
+            // For now, simpler setPosition
+            PLAYER.camera.position.set(center.x + dist, center.y + dist * 0.5, center.z + dist);
+            PLAYER.camera.lookAt(center);
+            PLAYER.controls.target.copy(center);
+            PLAYER.controls.update();
+        }
+
+        // Playback Logic
+        PLAYER.togglePlay = function () {
+            if (PLAYER.isPlaying) {
+                PLAYER.isPlaying = false;
+                clearInterval(PLAYER.playInterval);
+                document.getElementById('play-btn').textContent = "PLAY";
+                document.getElementById('play-btn').classList.remove('active');
+            } else {
+                PLAYER.isPlaying = true;
+                document.getElementById('play-btn').textContent = "PAUSE";
+                document.getElementById('play-btn').classList.add('active');
+                PLAYER.playInterval = setInterval(() => {
+                    PLAYER.next();
+                }, PLAYER.sceneDuration);
+            }
+        };
+
+        PLAYER.next = function () {
+            let nextIdx = PLAYER.currentSceneIdx + 1;
+            if (nextIdx >= PLAYER.scenes.length) {
+                if (PLAYER.isPlaying) PLAYER.togglePlay(); // Stop at end
+                return;
+            }
+            loadScene(nextIdx);
+        };
+
+        PLAYER.prev = function () {
+            let prevIdx = PLAYER.currentSceneIdx - 1;
+            if (prevIdx < 0) prevIdx = 0;
+            loadScene(prevIdx);
+        };
+
+        // Start
+        init();
+
+    </script>
+</body>
+
+</html>

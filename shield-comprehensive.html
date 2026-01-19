@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Comprehensive Simulation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --silver: #c0c0c0;
+            --bronze: #8b4513;
+            --kyanos: #1a4a7a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050508;
+            font-family: 'Cinzel', serif;
+            color: #c0c0c0;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: rgba(5, 5, 8, 0.95);
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        #header h1 {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-transform: uppercase;
+        }
+
+        #left-panel {
+            position: fixed;
+            top: 60px;
+            left: 15px;
+            width: 300px;
+            bottom: 70px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .panel-header {
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), transparent);
+            border-bottom: 1px solid #222;
+        }
+
+        .panel-title {
+            font-size: 0.8rem;
+            color: var(--gold);
+        }
+
+        .panel-subtitle {
+            font-size: 0.55rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .panel-body {
+            padding: 12px;
+        }
+
+        .section {
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold);
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #222;
+        }
+
+        .elem-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px;
+            background: #0d0d10;
+            margin-bottom: 3px;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+
+        .elem-row:hover {
+            background: #151518;
+            border-left: 2px solid var(--gold);
+        }
+
+        .elem-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .elem-mat {
+            font-size: 0.5rem;
+            color: var(--gold);
+            margin-left: auto;
+        }
+
+        .desc-box {
+            font-size: 0.65rem;
+            color: #888;
+            line-height: 1.5;
+            font-style: italic;
+            padding: 10px;
+            background: #0a0a0c;
+            border-radius: 3px;
+            margin-top: 8px;
+        }
+
+        #right-panel {
+            position: fixed;
+            top: 60px;
+            right: 15px;
+            width: 220px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #2a2a2a;
+            border-radius: 4px;
+            z-index: 100;
+            padding: 12px;
+        }
+
+        .ctrl-group {
+            margin-bottom: 12px;
+        }
+
+        .ctrl-label {
+            font-size: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            font-size: 0.6rem;
+        }
+
+        .toggle-row input {
+            accent-color: var(--gold);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+            color: #666;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 4px;
+        }
+
+        .btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        #ring-nav {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 100;
+        }
+
+        .ring-btn {
+            width: 70px;
+            height: 60px;
+            border-radius: 4px;
+            border: 1px solid #333;
+            background: rgba(15, 15, 20, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.45rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .ring-btn .num {
+            font-size: 1rem;
+            color: var(--gold);
+            margin-bottom: 2px;
+        }
+
+        .ring-btn:hover,
+        .ring-btn.active {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        #legend {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(8, 8, 12, 0.95);
+            border: 1px solid #2a2a2a;
+            padding: 10px;
+            border-radius: 4px;
+            z-index: 100;
+        }
+
+        .leg-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.55rem;
+            margin-bottom: 4px;
+        }
+
+        .leg-swatch {
+            width: 12px;
+            height: 8px;
+            border-radius: 2px;
+        }
+    </style>
+
+
+    <style id="minimal-mode">
+        /* Toggle button styling */
+        #gui-toggle {
+            position: fixed;
+            bottom: 12px;
+            right: 12px;
+            z-index: 99999;
+            padding: 6px 10px;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 4px;
+            color: #d4af37;
+            font-family: monospace;
+            font-size: 10px;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        #gui-toggle:hover {
+            opacity: 1;
+        }
+
+        /* Minimal mode: hide all UI, keep container */
+        body.minimal #header,
+        body.minimal #left-panel,
+        body.minimal #right-panel,
+        body.minimal #ring-nav,
+        body.minimal #legend {
+            display: none !important;
+        }
+
+        body.minimal #container {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+    <script>
+        (function () {
+            if (new URLSearchParams(location.search).get('minimal') === '1') {
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.body.classList.add('minimal');
+                    var btn = document.getElementById('gui-toggle');
+                    if (btn) btn.textContent = 'SHOW UI';
+                    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 100);
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'h' || e.key === 'H') toggleGUI();
+            });
+        })();
+        function toggleGUI() {
+            document.body.classList.toggle('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
+        }
+    </script>
+</head>
+
+<body>
+    <div id="header">
+        <h1>Shield of Achilles</h1><span style="font-size:0.5rem;color:#666;">Comprehensive Hephaestian
+            Simulation</span>
+    </div>
+    <div id="left-panel"></div>
+    <div id="right-panel"></div>
+    <div id="ring-nav">
+        <button class="ring-btn active" data-ring="0"><span class="num">0</span>Cosmos</button>
+        <button class="ring-btn" data-ring="1"><span class="num">1</span>Urban</button>
+        <button class="ring-btn" data-ring="2"><span class="num">2</span>Agri</button>
+        <button class="ring-btn" data-ring="3"><span class="num">3</span>Kinetic</button>
+        <button class="ring-btn" data-ring="4"><span class="num">4</span>Oceanus</button>
+    </div>
+    <div id="legend">
+        <div class="leg-row">
+            <div class="leg-swatch" style="background:#9C27B0"></div>Landmarks
+        </div>
+        <div class="leg-row">
+            <div class="leg-swatch" style="background:#4CAF50"></div>Paths
+        </div>
+        <div class="leg-row">
+            <div class="leg-swatch" style="background:#FF9800"></div>Nodes
+        </div>
+        <div class="leg-row">
+            <div class="leg-swatch" style="background:#f44336"></div>Edges
+        </div>
+        <div class="leg-row">
+            <div class="leg-swatch" style="background:#2196F3"></div>Districts
+        </div>
+    </div>
+    <div id="container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        const RINGS = [
+            {
+                id: 0, name: "Cosmic Boss", logic: "FIXED ORIENTATION", desc: "Earth, Sky, Sea. Sun, Moon, Stars. The Bear wheels in place—NORTH LOCK. Never bathes in Oceanus.", elements: [
+                    { t: "landmark", n: "The Sun (Helios)", m: "gold", d: "Unwearied (ἀκάμαντα). Eastern quadrant. Temporal anchor." },
+                    { t: "landmark", n: "The Moon (Selene)", m: "silver", d: "At her full (πλήθουσα). Western quadrant. Mid-month marker." },
+                    { t: "landmark", n: "The Bear (Arktos)", m: "gold", d: "NORTH LOCK. Never bathes in Oceanus. Watches Orion. Fixed point." },
+                    { t: "landmark", n: "Orion", m: "gold", d: "The Hunter. Seasonal marker. Faces Bear—conflict at cosmic level." },
+                    { t: "landmark", n: "Pleiades", m: "gold", d: "Seven golden studs clustered tight as sisters." },
+                    { t: "landmark", n: "Hyades", m: "gold", d: "V-formation. Heralds of rain." },
+                    { t: "path", n: "Bear's Orbit", m: "celestial", d: "Circumpolar path. Turns round ever in one place." },
+                    { t: "edge", n: "Threefold Horizon", m: "mixed", d: "Earth (Gaia), Sky (Ouranos), Sea (Thalassa)." },
+                    { t: "district", n: "Celestial Dome", m: "kyanos", d: "Gorgeous immortal work. Blue enamel vault." }
+                ]
+            },
+            {
+                id: 1, name: "Urban Ring", logic: "ENCLOSURE vs. FLOW", desc: "Two cities: Peace and War. Wedding processions vs. siege warfare. Law vs. violence. Gold talents vs. bronze blood.", elements: [
+                    { t: "path", n: "Wedding Procession", m: "gold", d: "Brides led through streets. Blazing torches. Hymeneal chorus." },
+                    { t: "path", n: "March to Ambush", m: "bronze", d: "Soldiers move from city to riverbed. Led by Ares and Athena." },
+                    { t: "node", n: "The Agora", m: "gold", d: "Sacred circle (hieros kyklos). Elders on polished stones. Blood-price dispute." },
+                    { t: "landmark", n: "Gold Talents (2)", m: "gold", d: "Prize for straightest judgment. Gravitational focus." },
+                    { t: "landmark", n: "Elders with Scepters", m: "gold", d: "12 seated on polished stones. Mobile landmarks of authority." },
+                    { t: "edge", n: "City Wall (War)", m: "bronze", d: "Defended by wives, children, old men. Barrier between safety and siege." },
+                    { t: "node", n: "Riverbed Ambush", m: "kyanos", d: "Kill zone. Scouts watch for flocks. ACOUSTIC FAILURE: panpipes mask danger." },
+                    { t: "landmark", n: "Ares & Athena", m: "gold", d: "MEIZONES—1.5× mortal scale. Divine scale-markers." },
+                    { t: "landmark", n: "Ker (Death-Spirit)", m: "gold", d: "Dragging corpse by feet. Garments red with blood." },
+                    { t: "landmark", n: "Eris & Kydoimos", m: "gold", d: "Strife and Tumult striding through chaos." },
+                    { t: "district", n: "City at Peace", m: "gold", d: "Weddings, law, celebration. Defined by CONVERGENCE." },
+                    { t: "district", n: "City at War", m: "bronze", d: "Siege, ambush, blood. Defined by BREACH." }
+                ]
+            },
+            {
+                id: 2, name: "Agricultural Ring", logic: "SEASONALITY & RECIPROCITY", desc: "Plowing, Reaping, Vintage, Pastoral. THAUMA: gold appears as black earth. Linos-song as memento mori.", elements: [
+                    { t: "path", n: "Plowing Furrows (12)", m: "niello", d: "Parallel engraved channels. Gold made black by sulfur patination." },
+                    { t: "path", n: "Single Vineyard Path", m: "gold", d: "μία οἴη ἀταρπιτός—Only ONE way in. Maximum access control." },
+                    { t: "path", n: "Cattle Track", m: "bronze", d: "From byre to pasture along sounding river." },
+                    { t: "node", n: "Wine-Cup Turn", m: "gold", d: "Man waits with honey-sweet wine. Refreshment at headland." },
+                    { t: "node", n: "Herald's Feast", m: "gold", d: "Under the oak. Great ox sacrificed. White barley prepared." },
+                    { t: "node", n: "Boy with Lyre", m: "gold", d: "Linos-song (lament). Clear voice (λεπταλέην). Memento mori." },
+                    { t: "node", n: "Lion Attack", m: "gold", d: "Two lions seize bellowing bull. FAILURE: Dogs bark but won't bite." },
+                    { t: "landmark", n: "The King", m: "gold", d: "Standing silent with scepter. Glad at heart (γηθόσυνος)." },
+                    { t: "landmark", n: "The Great Oak", m: "bronze", d: "Natural landmark. Feast prepared beneath." },
+                    { t: "landmark", n: "Black Soil (THAUMA)", m: "niello", d: "Gold substrate + sulfur patination = black earth miracle." },
+                    { t: "landmark", n: "Gold Grape Clusters", m: "gold", d: "Individual berries in repoussé on black poles." },
+                    { t: "edge", n: "Kyanos Ditch", m: "kyanos", d: "Blue enamel trench. Edge of Exclusion around vineyard." },
+                    { t: "edge", n: "Tin Fence", m: "tin", d: "Silvery enclosure. Double barrier around vines." },
+                    { t: "edge", n: "Reedy River", m: "silver", d: "Separates pasture from wild. Both edge and path." },
+                    { t: "district", n: "Fallow Field", m: "niello", d: "Thrice-plowed. Defined by RHYTHM." },
+                    { t: "district", n: "Vineyard (Guarded Paradise)", m: "gold", d: "Most protected. Defined by ENCLOSURE." },
+                    { t: "district", n: "Pasture", m: "bronze", d: "Herds and lions. Defined by THREAT." },
+                    { t: "district", n: "Sheepfold", m: "silver", d: "Roofed shelters in fair valley. Safe counter-space." }
+                ]
+            },
+            {
+                id: 3, name: "Kinetic Ring", logic: "FORMAL MOTION", desc: "Choros—the Shield's only perpetual motion. Potter's wheel test. Tumblers at center vortex. Divine singer organizing force.", elements: [
+                    { t: "path", n: "Circular Dance", m: "gold", d: "Potter's wheel motion. ἐπισταμένοισι πόδεσσιν—knowledgeable feet." },
+                    { t: "path", n: "Linear Dance Runs", m: "gold", d: "Rows running toward each other. Approach and retreat." },
+                    { t: "node", n: "Two Tumblers", m: "gold", d: "κυβιστητῆρε—Acrobats mid-tumble at center vortex." },
+                    { t: "node", n: "The Crowd (100)", m: "tin", d: "Standing around, delighted (τερπόμενοι). Living boundary." },
+                    { t: "landmark", n: "Divine Singer", m: "gold", d: "θεῖος ἀοιδός—7mm tall (divine scale). Phorminx." },
+                    { t: "landmark", n: "Golden Daggers", m: "gold", d: "On silver baldrics. Flash in light. Violence potential." },
+                    { t: "landmark", n: "Maiden Crowns", m: "gold", d: "Flower wreaths. Worth many cattle (πολύβοται)." },
+                    { t: "edge", n: "Spectator Ring", m: "tin", d: "Human boundary. Faces inward. Collective pleasure." },
+                    { t: "district", n: "Dancing Floor", m: "gold", d: "Like Daedalus made for Ariadne. Mirror-polished. PERPETUAL MOTION." }
+                ]
+            },
+            {
+                id: 4, name: "Global Edge", logic: "INFINITE ENCLOSURE", desc: "Okeanos—the FINAL SEAL. Zero paths through. The ultimate NO that makes the interior YES possible.", elements: [
+                    { t: "path", n: "Circular Flow", m: "silver", d: "ἀψόρροου—flows back upon itself. Recursive pattern." },
+                    { t: "edge", n: "River Oceanus", m: "kyanos", d: "The ultimate Edge. Nothing lies beyond. World is finite." },
+                    { t: "edge", n: "Triple Rim", m: "gold", d: "τρίπλακα μαρμαρέην—Threefold glittering. Seals cosmos." },
+                    { t: "landmark", n: "Girdle of World", m: "gold", d: "Outermost radial reference. Contains all." },
+                    { t: "district", n: "The Seal", m: "kyanos", d: "ZERO entrances. Prevents chaos ingress. Cosmos egress." }
+                ]
+            }
+        ];
+        const TYPE_COLORS = { landmark: '#9C27B0', path: '#4CAF50', node: '#FF9800', edge: '#f44336', district: '#2196F3' };
+        const MAT_COLORS = { gold: 0xd4af37, silver: 0xc0c0c0, bronze: 0x8b4513, tin: 0x7f7f7f, kyanos: 0x1a4a7a, niello: 0x0a0a0a, celestial: 0x6688ff, mixed: 0x888888 };
+
+        // THREE.JS
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050508);
+        scene.fog = new THREE.FogExp2(0x050508, 0.015);
+        const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+        camera.position.set(0, 30, 25);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        document.getElementById('container').appendChild(renderer.domElement);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0x333340, 0.6));
+        const sun = new THREE.DirectionalLight(0xffeedd, 0.8);
+        sun.position.set(5, 12, 5);
+        scene.add(sun);
+        const forge = new THREE.PointLight(0xffaa33, 0.6, 30);
+        forge.position.set(-5, 8, -5);
+        scene.add(forge);
+
+        // Shield base
+        const R = 6;
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0x1a1510, metalness: 0.7, roughness: 0.4 });
+        scene.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.12, 128), baseMat));
+
+        // Concentric rings
+        const ringSpecs = [{ i: 0, o: 1.1, c: 0x1a1a40 }, { i: 1.15, o: 2.3, c: 0x2a2520 }, { i: 2.35, o: 4.2, c: 0x252a20 }, { i: 4.25, o: 5.3, c: 0x2a2025 }, { i: 5.35, o: 5.95, c: 0x152530 }];
+        const ringMeshes = [];
+        ringSpecs.forEach((r, idx) => {
+            const geo = new THREE.RingGeometry(r.i, r.o, 128);
+            const mat = new THREE.MeshStandardMaterial({ color: r.c, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide });
+            const m = new THREE.Mesh(geo, mat);
+            m.rotation.x = -Math.PI / 2;
+            m.position.y = 0.07;
+            m.userData = { ringId: idx };
+            scene.add(m);
+            ringMeshes.push({ mesh: m, mat, orig: r.c });
+        });
+
+        // Boss dome
+        const boss = new THREE.Mesh(new THREE.SphereGeometry(0.85, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }));
+        boss.position.y = 0.07;
+        scene.add(boss);
+
+        // Celestial bodies
+        const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0xffcc00, emissive: 0xff8800, emissiveIntensity: 0.6 }));
+        sunMesh.position.set(0.4, 0.55, 0);
+        scene.add(sunMesh);
+        const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.2 }));
+        moonMesh.position.set(-0.35, 0.52, 0);
+        scene.add(moonMesh);
+
+        // Stars
+        [[0, 0.5, 0.4], [0.05, 0.48, 0.42], [-0.05, 0.46, 0.38], [0, 0.48, -0.38], [0.3, 0.47, 0.2]].forEach(p => {
+            const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.035), new THREE.MeshStandardMaterial({ color: 0xd4af37, emissive: 0xd4af37, emissiveIntensity: 0.3 }));
+            s.position.set(...p);
+            scene.add(s);
+        });
+
+        // Oceanus rim (triple)
+        [0, 1, 2].forEach(i => {
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(R - 0.05 + i * 0.06, 0.035, 8, 128),
+                new THREE.MeshStandardMaterial({ color: i === 1 ? 0xd4af37 : 0xc0c0c0, metalness: 0.9, roughness: 0.2 }));
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.1 + i * 0.02;
+            scene.add(rim);
+        });
+
+        // Lynch Elements as 3D objects
+        const elemMeshes = [];
+        const elemGroup = new THREE.Group();
+        scene.add(elemGroup);
+        const showTypes = { landmark: true, path: true, node: true, edge: true, district: true };
+
+        function createElemMesh(e, ringIdx) {
+            const ringR = [0.5, 1.7, 3.2, 4.7, 5.6][ringIdx];
+            const angle = Math.random() * Math.PI * 2;
+            const spread = [0.3, 0.5, 0.8, 0.4, 0.2][ringIdx];
+            const r = ringR + (Math.random() - 0.5) * spread;
+            const x = Math.cos(angle) * r;
+            const z = Math.sin(angle) * r;
+            const col = new THREE.Color(TYPE_COLORS[e.t]);
+            let geo, mat;
+            switch (e.t) {
+                case 'landmark': geo = new THREE.OctahedronGeometry(0.1); break;
+                case 'path': geo = new THREE.ConeGeometry(0.06, 0.18, 6); break;
+                case 'node': geo = new THREE.SphereGeometry(0.08, 16, 16); break;
+                case 'edge': geo = new THREE.BoxGeometry(0.04, 0.12, 0.2); break;
+                case 'district': geo = new THREE.PlaneGeometry(0.25, 0.25); break;
+            }
+            mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.3, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(x, e.t === 'district' ? 0.08 : 0.15, z);
+            if (e.t === 'district') mesh.rotation.x = -Math.PI / 2;
+            if (e.t === 'path') { mesh.rotation.x = Math.PI / 2; mesh.rotation.z = -angle; }
+            mesh.userData = { ...e, ringIdx };
+            elemGroup.add(mesh);
+            elemMeshes.push(mesh);
+        }
+
+        RINGS.forEach((ring, idx) => ring.elements.forEach(e => createElemMesh(e, idx)));
+
+        // UI
+        let currentRing = 0;
+        function updatePanel() {
+            const ring = RINGS[currentRing];
+            const lp = document.getElementById('left-panel');
+            lp.innerHTML = `<div class="panel-header"><div class="panel-title">RING ${ring.id}: ${ring.name.toUpperCase()}</div><div class="panel-subtitle">${ring.logic}</div></div><div class="panel-body">
+        ${['landmark', 'path', 'node', 'edge', 'district'].map(t => {
+                const items = ring.elements.filter(e => e.t === t);
+                if (!items.length) return '';
+                return `<div class="section"><div class="section-title">${t.toUpperCase()}S (${items.length})</div>${items.map(e => `<div class="elem-row"><div class="elem-dot" style="background:${TYPE_COLORS[t]}"></div><span>${e.n}</span><span class="elem-mat">${e.m}</span></div>`).join('')}</div>`;
+            }).join('')}
+        <div class="desc-box">${ring.desc}</div>
+    </div>`;
+            // Highlight ring
+            ringMeshes.forEach((rm, i) => rm.mat.emissive = new THREE.Color(i === currentRing ? 0x222222 : 0));
+        }
+
+        function updateControls() {
+            const rp = document.getElementById('right-panel');
+            rp.innerHTML = `<div class="ctrl-group"><div class="ctrl-label">Lynch Elements</div>
+        ${Object.keys(showTypes).map(t => `<div class="toggle-row"><input type="checkbox" id="chk-${t}" ${showTypes[t] ? 'checked' : ''}><label for="chk-${t}" style="color:${TYPE_COLORS[t]}">${t.charAt(0).toUpperCase() + t.slice(1)}s</label></div>`).join('')}
+    </div>
+    <div class="ctrl-group"><div class="ctrl-label">Camera</div>
+        <button class="btn" id="btn-top">Top View</button>
+        <button class="btn" id="btn-angle">Angle View</button>
+        <button class="btn" id="btn-fly">Fly-Through</button>
+    </div>`;
+            rp.querySelectorAll('input').forEach(inp => inp.onchange = () => {
+                showTypes[inp.id.replace('chk-', '')] = inp.checked;
+                elemMeshes.forEach(m => m.visible = showTypes[m.userData.t]);
+            });
+            document.getElementById('btn-top')?.addEventListener('click', () => { camera.position.set(0, 16, 0.1); controls.target.set(0, 0, 0); });
+            document.getElementById('btn-angle')?.addEventListener('click', () => { camera.position.set(0, 10, 12); controls.target.set(0, 0, 0); });
+            document.getElementById('btn-fly')?.addEventListener('click', startFly);
+        }
+
+        document.querySelectorAll('.ring-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.ring-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentRing = parseInt(btn.dataset.ring);
+            updatePanel();
+        }));
+
+        let flyActive = false, flyStart = 0;
+        function startFly() { flyActive = true; flyStart = Date.now(); }
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+            sunMesh.scale.setScalar(1 + Math.sin(t * 3) * 0.08);
+            elemGroup.children.forEach((m, i) => { if (m.userData.t === 'landmark') m.rotation.y = t + i * 0.3; });
+            if (flyActive) {
+                const p = Math.min((Date.now() - flyStart) / 15000, 1);
+                const a = p * Math.PI * 2;
+                camera.position.set(Math.sin(a) * 12, 10 - p * 6, Math.cos(a) * 12);
+                camera.lookAt(0, 0, 0);
+                if (p >= 1) flyActive = false;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+        updatePanel();
+        updateControls();
+        animate();
+    </script>
+
+    <button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

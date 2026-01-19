@@ -1,0 +1,82 @@
+title: "shield-hyperclay: Poem Transclusion"
+description: "Three-panel layout mapping full Iliad XVIII.478-608 (54 lines) to shield topography. Greek text + translation, ring highlighting on line selection, spatial mapping notes."
+location: "Poem text → Shield surface"
+source: "shield-hyperclay.html"
+
+entities:
+  - id: "e_poem_panel"
+    type: "ui_component"
+    name: "Poem Panel"
+    content: "54 Homeric lines with Greek + English"
+    features: ["line selection", "ring indicator"]
+    
+  - id: "e_shield_panel"
+    type: "ui_component"
+    name: "3D Shield Panel"
+    features: ["ring highlighting on line select"]
+    
+  - id: "e_detail_panel"
+    type: "ui_component"
+    name: "Detail Panel"
+    shows: ["spatial mapping", "materials", "notes per line"]
+    
+  - id: "e_poem_lines"
+    type: "data"
+    name: "Homeric Lines"
+    count: 54
+    structure: ["line_number", "greek", "translation", "ring", "zone", "note"]
+    
+  - id: "e_ring0_lines"
+    type: "mapping"
+    name: "Ring 0 Lines (Cosmos)"
+    lines: [483, 484, 487, 489]
+    
+  - id: "e_ring1_lines"
+    type: "mapping"
+    name: "Ring 1 Lines (Cities)"
+    lines: [490, 504, 507, 509, 516, 525, 540]
+    
+  - id: "e_ring2_lines"
+    type: "mapping"
+    name: "Ring 2 Lines (Agriculture)"
+    lines: [541, 548, 549, 556, 561, 564, 566, 570, 573, 579, 585]
+    
+  - id: "e_ring3_lines"
+    type: "mapping"
+    name: "Ring 3 Lines (Dance)"
+    lines: [590, 591, 604, 605]
+    
+  - id: "e_ring4_lines"
+    type: "mapping"
+    name: "Ring 4 Lines (Oceanus)"
+    lines: [607, 608]
+
+goals:
+  - id: "g_poem_transclusion"
+    name: "Map every Homeric line to shield location"
+    status: "ACHIEVED"
+    
+  - id: "g_spatial_correlation"
+    name: "Visual ring highlight on line selection"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_spatial_markers"
+    name: "No click-to-place coordinate mapping"
+    resolution: "Added in shield-mapper.html"
+
+shifts:
+  - id: "s_line_select"
+    name: "Line selection highlights ring"
+    mechanism: "Click poem line, shader updates active ring"
+
+relations:
+  - "[maps] e_poem_lines -> shield_surface"
+  - "[highlights] e_shield_panel -> active_ring"
+
+canon_compliance:
+  poem_full: true
+  greek_text: true
+  ring_mapping: true
+  spatial_coords: false
+  annotations: false

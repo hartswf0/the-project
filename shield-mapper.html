@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shield of Achilles: Spatial Poem Mapper</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.25);
+            --silver: #a8b0b8;
+            --kyanos: #1a5080;
+            --niello: #181818;
+            --cosmos: #4a4a90;
+            --urban: #607060;
+            --agri: #606048;
+            --kinetic: #604870;
+            --oceanus: #304868;
+            --bg-void: #05050a;
+            --bg: #0a0a10;
+            --bg-panel: #0c0c12;
+            --bg-raised: #12121a;
+            --border: #20202a;
+            --text: #c8c8d0;
+            --text-dim: #707080;
+            --text-muted: #484858;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg-void);
+            font-family: 'Crimson Pro', Georgia, serif;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--gold) 0%, #604020 100%);
+            border-radius: 5px;
+            border: 2px solid var(--bg);
+        }
+
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-panel);
+        }
+
+        .panel-header {
+            padding: 14px 18px;
+            background: linear-gradient(180deg, rgba(212, 175, 55, 0.05) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .resize-handle {
+            width: 6px;
+            background: var(--border);
+            cursor: col-resize;
+        }
+
+        .resize-handle:hover {
+            background: var(--gold);
+        }
+
+        /* Poem Panel */
+        #poem-panel {
+            width: 360px;
+            border-right: 1px solid var(--border);
+        }
+
+        .poem-line {
+            display: flex;
+            gap: 10px;
+            padding: 10px 14px;
+            margin: 4px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border-left: 4px solid transparent;
+            background: var(--bg-raised);
+        }
+
+        .poem-line:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .poem-line.active {
+            background: rgba(212, 175, 55, 0.1);
+            border-left-color: var(--gold);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .poem-line.mapped {
+            border-left-color: #40a060;
+        }
+
+        .poem-line.mapped.active {
+            border-left-color: var(--gold);
+        }
+
+        .line-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--gold);
+            width: 28px;
+            text-align: right;
+        }
+
+        .line-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .line-greek {
+            font-style: italic;
+            color: #b0a890;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .line-trans {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .line-ring {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            padding: 2px 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            color: var(--text-muted);
+        }
+
+        /* Canvas */
+        #canvas-panel {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(ellipse at center, #101018 0%, var(--bg-void) 100%);
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            padding: 14px 18px;
+            background: rgba(8, 8, 12, 0.94);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(8px);
+            border-radius: 6px;
+        }
+
+        .canvas-header {
+            top: 12px;
+            left: 12px;
+        }
+
+        .canvas-header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+        }
+
+        .mapping-hint {
+            bottom: 12px;
+            left: 12px;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+        }
+
+        .mapping-hint.active {
+            color: var(--gold);
+        }
+
+        .coord-display {
+            top: 12px;
+            right: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+
+        /* Detail Panel */
+        #detail-panel {
+            width: 340px;
+            border-left: 1px solid var(--border);
+        }
+
+        .detail-section {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.5rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .spec-label {
+            color: var(--text-dim);
+        }
+
+        .greek-box {
+            padding: 12px;
+            background: var(--bg-raised);
+            border-radius: 5px;
+            font-style: italic;
+            color: #c0b898;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border: 1px solid var(--border);
+        }
+
+        .trans-box {
+            padding: 12px;
+            background: var(--bg-raised);
+            border-radius: 5px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .annotation-box {
+            width: 100%;
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.8rem;
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .annotation-box:focus {
+            border-color: var(--gold);
+            outline: none;
+        }
+
+        .coord-box {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 10px;
+            background: var(--bg);
+            border-radius: 5px;
+            margin-top: 8px;
+        }
+
+        .coord-box span {
+            color: var(--gold);
+        }
+
+        .map-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(180deg, var(--gold) 0%, #806020 100%);
+            border: none;
+            color: #000;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .map-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .map-btn.mapping {
+            background: linear-gradient(180deg, #60a060 0%, #406040 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.7
+            }
+        }
+
+        .clear-btn {
+            background: linear-gradient(180deg, #a04040 0%, #603030 100%);
+            margin-top: 6px;
+        }
+    </style>
+    
+
+<style id="minimal-mode">
+/* Toggle button styling */
+#gui-toggle {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 99999;
+    padding: 6px 10px;
+    background: rgba(8,8,12,0.85);
+    border: 1px solid rgba(212,175,55,0.4);
+    border-radius: 4px;
+    color: #d4af37;
+    font-family: monospace;
+    font-size: 10px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+#gui-toggle:hover { opacity: 1; }
+
+/* ONLY hide UI elements - never touch canvas */
+body.minimal #ui-container,
+body.minimal #controls,
+body.minimal #record-panel,
+body.minimal #loading,
+body.minimal #info,
+body.minimal #toggle,
+body.minimal .panel:not(#canvas-panel),
+body.minimal button:not(#gui-toggle) {
+    display: none !important;
+}
+</style>
+<script>
+(function(){
+    if (new URLSearchParams(location.search).get('minimal') === '1') {
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('minimal');
+            var btn = document.getElementById('gui-toggle');
+            if (btn) btn.textContent = 'SHOW UI';
+        });
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'h' || e.key === 'H') toggleGUI();
+    });
+})();
+function toggleGUI() {
+    document.body.classList.toggle('minimal');
+    var btn = document.getElementById('gui-toggle');
+    if (btn) btn.textContent = document.body.classList.contains('minimal') ? 'SHOW UI' : 'HIDE UI';
+}
+</script>
+</head>
+
+<body>
+    <div class="layout">
+        <div class="panel" id="poem-panel">
+            <div class="panel-header">
+                <h2>Iliad XVIII: 478-608</h2>
+            </div>
+            <div class="panel-body" id="poem-body"></div>
+        </div>
+        <div class="resize-handle" data-resize="poem"></div>
+
+        <div id="canvas-panel">
+            <div class="canvas-overlay canvas-header">
+                <h1>Spatial Mapper</h1>
+            </div>
+            <div class="canvas-overlay mapping-hint" id="mapping-hint">Select a line, then click "Map to Shield" and
+                click on the shield</div>
+            <div class="canvas-overlay coord-display" id="coord-display">x: — y: — ring: —</div>
+        </div>
+
+        <div class="resize-handle" data-resize="detail"></div>
+        <div class="panel" id="detail-panel">
+            <div class="panel-header">
+                <h2>Line Detail & Annotation</h2>
+            </div>
+            <div class="panel-body" id="detail-body"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // Full poem data
+        const POEM = [
+            { n: 478, g: "Ποίει δὲ πρώτιστα σάκος μέγα τε στιβαρόν τε", t: "First he made a shield, massive and sturdy", ring: null, zone: "Substrate" }, { n: 479, g: "πάντοσε δαιδάλλων, περὶ δ' ἄντυγα βάλλε φαεινήν", t: "Adorning it throughout, adding a shining rim", ring: 4, zone: "Rim" }, { n: 480, g: "τρίπλακα μαρμαρέην", t: "Threefold and glittering", ring: 4, zone: "Rim" }, { n: 481, g: "πέντε δ' ἄρ' αὐτοῦ ἔσαν σάκεος πτύχες", t: "Five were the layers of the shield", ring: null, zone: "Laminate" }, { n: 483, g: "Ἐν μὲν γαῖαν ἔτευξ', ἐν δ' οὐρανόν, ἐν δὲ θάλασσαν", t: "He wrought Earth, Sky, and Sea", ring: 0, zone: "Cosmos" }, { n: 484, g: "ἠέλιόν τ' ἀκάμαντα σελήνην τε πλήθουσαν", t: "The unwearied Sun and the Moon at her full", ring: 0, zone: "Cosmos" }, { n: 485, g: "ἐν δὲ τὰ τείρεα πάντα, τά τ' οὐρανὸς ἐστεφάνωται", t: "All the constellations that crown the sky", ring: 0, zone: "Cosmos" }, { n: 486, g: "Πληϊάδας θ' Ὑάδας τε τό τε σθένος Ὠρίωνος", t: "Pleiades, Hyades, and mighty Orion", ring: 0, zone: "Cosmos" }, { n: 487, g: "Ἄρκτον θ', ἣν καὶ Ἄμαξαν ἐπίκλησιν καλέουσιν", t: "The Bear, which men also call the Wain", ring: 0, zone: "Cosmos" }, { n: 488, g: "ἥ τ' αὐτοῦ στρέφεται καί τ' Ὠρίωνα δοκεύει", t: "Which circles in place and watches Orion", ring: 0, zone: "Cosmos" }, { n: 489, g: "οἴη δ' ἄμμορός ἐστι λοετρῶν Ὠκεανοῖο", t: "Alone has no share in the baths of Oceanus", ring: 0, zone: "Cosmos" }, { n: 490, g: "Ἐν δὲ δύω ποίησε πόλεις μερόπων ἀνθρώπων", t: "He made two cities of mortal men", ring: 1, zone: "Urban" }, { n: 491, g: "καλάς. ἐν τῇ μέν ῥα γάμοι τ' ἔσαν εἰλαπίναι τε", t: "Beautiful. In one were weddings and feasts", ring: 1, zone: "Peace" }, { n: 493, g: "νύμφας δ' ἐκ θαλάμων δαΐδων ὕπο λαμπομενάων", t: "Brides led from chambers by blazing torches", ring: 1, zone: "Peace" }, { n: 494, g: "ἠγίνεον ἀνὰ ἄστυ, πολὺς δ' ὑμέναιος ὀρώρει", t: "Through the city, the bridal song rose high", ring: 1, zone: "Peace" }, { n: 497, g: "λαοὶ δ' εἰν ἀγορῇ ἔσαν ἁθρόοι", t: "The people were gathered in assembly", ring: 1, zone: "Peace" }, { n: 504, g: "οἱ δὲ γέροντες ἥατ' ἐπὶ ξεστοῖσι λίθοις ἱερῷ ἐνὶ κύκλῳ", t: "Elders sat on polished stones in sacred circle", ring: 1, zone: "Peace" }, { n: 507, g: "κεῖτο δ' ἄρ' ἐν μέσσοισι δύω χρυσοῖο τάλαντα", t: "In the center lay two talents of gold", ring: 1, zone: "Peace" }, { n: 509, g: "Τὴν δ' ἑτέρην πόλιν ἀμφὶ δύω στρατοὶ ἥατο λαῶν", t: "Around the other city sat two armies", ring: 1, zone: "War" }, { n: 516, g: "οἱ δ' ἴσαν· ἦρχε δ' ἄρα σφιν Ἄρης καὶ Παλλὰς Ἀθήνη", t: "They marched; Ares and Athena led them", ring: 1, zone: "War" }, { n: 520, g: "ἐν ποταμῷ, ὅθι τ' ἀρδμὸς ἔην πάντεσσι βοτοῖσιν", t: "By the river, the watering place for all herds", ring: 1, zone: "War" }, { n: 525, g: "τερπόμενοι σύριγξι· δόλον δ' οὔ τι προνόησαν", t: "Delighting in pipes; they sensed no treachery", ring: 1, zone: "War" }, { n: 535, g: "ἐν δ' Ἔρις ἐν δὲ Κυδοιμὸς ὁμίλεον, ἐν δ' ὀλοὴ Κήρ", t: "Strife and Tumult mingled, and deadly Doom", ring: 1, zone: "War" }, { n: 541, g: "Ἐν δ' ἐτίθει νειὸν μαλακήν, πίειραν ἄρουραν", t: "He set soft fallow, rich plowland", ring: 2, zone: "Plow" }, { n: 542, g: "εὐρεῖαν τρίπολον· πολλοὶ δ' ἀροτῆρες ἐν αὐτῇ", t: "Broad, thrice-plowed; many plowmen in it", ring: 2, zone: "Plow" }, { n: 545, g: "τοῖσι δ' ἐπεὶ δ' ἵκοντο τέλσον", t: "When they reached the headland", ring: 2, zone: "Plow" }, { n: 546, g: "τοῖσι δ' ἔπειτ' ἐπὶ δέπας μελιηδέος οἴνου", t: "A man offered a cup of honey-sweet wine", ring: 2, zone: "Plow" }, { n: 548, g: "ἡ δὲ μελαίνετ' ὄπισθεν, ἀρηρομένῃ δὲ ἐῴκει", t: "It darkened behind, looking like plowed earth", ring: 2, zone: "Plow" }, { n: 549, g: "χρυσείη περ ἐοῦσα· τὸ δὴ περὶ θαῦμα τέτυκτο", t: "Though it was gold—a great wonder", ring: 2, zone: "Plow" }, { n: 550, g: "Ἐν δ' ἐτίθει τέμενος βασιλήϊον", t: "He set a king's estate", ring: 2, zone: "Reap" }, { n: 556, g: "βασιλεὺς δ' ἐν τοῖσι σιωπῇ σκῆπτρον ἔχων ἑστήκει", t: "The king stood in silence, holding scepter", ring: 2, zone: "Reap" }, { n: 558, g: "κήρυκες δ' ἀπάνευθεν ὑπὸ δρυῒ δαῖτα πένοντο", t: "Heralds under an oak prepared a feast", ring: 2, zone: "Reap" }, { n: 561, g: "Ἐν δ' ἐτίθει σταφυλῇσι μέγα βρίθουσαν ἀλωήν", t: "He set a vineyard heavy with grapes", ring: 2, zone: "Vintage" }, { n: 562, g: "καλὴν χρυσείην· μέλανες δ' ἀνὰ βότρυες ἦσαν", t: "Beautiful, golden; dark grape clusters", ring: 2, zone: "Vintage" }, { n: 563, g: "ἑστήκει δὲ κάμαξι διαμπερὲς ἀργυρέῃσιν", t: "It stood on silver poles throughout", ring: 2, zone: "Vintage" }, { n: 564, g: "ἀμφὶ δὲ κυανέην κάπετον", t: "Around it a dark-blue ditch", ring: 2, zone: "Vintage" }, { n: 566, g: "μία δ' οἴη ἀταρπιτὸς ἦεν ἐπ' αὐτήν", t: "One single path led to it", ring: 2, zone: "Vintage" }, { n: 569, g: "τοῖσιν δ' ἐν μέσσοισι πάϊς φόρμιγγι λιγείῃ", t: "Among them a boy with clear-voiced lyre", ring: 2, zone: "Vintage" }, { n: 570, g: "ἱμερόεν κιθάριζε, λίνον δ' ὑπὸ καλὸν ἄειδε", t: "Played sweetly, sang the Linos-song", ring: 2, zone: "Vintage" }, { n: 573, g: "Ἐν δ' ἀγέλην ποίησε βοῶν ὀρθοκραιράων", t: "He made a herd of straight-horned cattle", ring: 2, zone: "Pastoral" }, { n: 579, g: "σμερδαλέω δὲ λέοντε δύ' ἐν πρώτῃσι βόεσσι", t: "Two terrible lions among the cattle", ring: 2, zone: "Pastoral" }, { n: 580, g: "ταῦρον ἐρύγμηλον ἐχέτην", t: "Held a bellowing bull", ring: 2, zone: "Pastoral" }, { n: 585, g: "τοὺς δὲ κύνες μετεκίαθον", t: "Nine dogs pursued them", ring: 2, zone: "Pastoral" }, { n: 587, g: "Ἐν δὲ νομὸν ποίησε περικλυτὸς ἀμφιγυήεις", t: "The Lame One made a pasture", ring: 2, zone: "Pastoral" }, { n: 590, g: "Ἐν δὲ χορὸν ποίκιλλε περικλυτὸς ἀμφιγυήεις", t: "The Lame One wrought a dancing floor", ring: 3, zone: "Dance" }, { n: 591, g: "τῷ ἴκελον οἷόν ποτ' ἐνὶ Κνωσῷ εὐρείῃ", t: "Like that in wide Knossos", ring: 3, zone: "Dance" }, { n: 592, g: "Δαίδαλος ἤσκησεν καλλιπλοκάμῳ Ἀριάδνῃ", t: "Daedalus made for Ariadne", ring: 3, zone: "Dance" }, { n: 594, g: "ἔνθα μὲν ἠΐθεοι καὶ παρθένοι ἀλφεσίβοιαι", t: "Youths and maidens worth many cattle", ring: 3, zone: "Dance" }, { n: 597, g: "οἱ μὲν λεπτὰς ὀθόνας ἔχον", t: "They wore fine linen", ring: 3, zone: "Dance" }, { n: 599, g: "ὡς ὅτε τις τροχὸν ἄρμενον ἐν παλάμῃσιν", t: "As when a potter sits at his wheel", ring: 3, zone: "Dance" }, { n: 604, g: "δοιὼ δὲ κυβιστητῆρε κατ' αὐτούς", t: "Two tumblers among them", ring: 3, zone: "Dance" }, { n: 605, g: "μολπῆς ἐξάρχοντες ἐδίνευον κατὰ μέσσους", t: "Leading the song, whirled through center", ring: 3, zone: "Dance" }, { n: 607, g: "Ἐν δ' ἐτίθει ποταμοῖο μέγα σθένος Ὠκεανοῖο", t: "He set the might of River Oceanus", ring: 4, zone: "Oceanus" }, { n: 608, g: "ἄντυγα πὰρ πυμάτην σάκεος πύκα ποιητοῖο", t: "Along the uttermost rim", ring: 4, zone: "Oceanus" }
+        ];
+
+        const RING_COLORS = ['#4a4a90', '#607060', '#606048', '#604870', '#304868'];
+        const RING_NAMES = ['Cosmos', 'Urban', 'Agriculture', 'Kinetic', 'Oceanus'];
+
+        // State
+        let mappings = {}; // {lineNum: {x, y, ring, annotation}}
+        let currentLine = 0;
+        let mappingMode = false;
+
+        // Load saved mappings
+        try { mappings = JSON.parse(localStorage.getItem('shieldMappings') || '{}'); } catch (e) { }
+
+        // Build poem
+        const poemBody = document.getElementById('poem-body');
+        POEM.forEach((line, idx) => {
+            const div = document.createElement('div');
+            div.className = 'poem-line' + (mappings[line.n] ? ' mapped' : '');
+            div.dataset.idx = idx;
+            div.innerHTML = `
+        <span class="line-num">${line.n}</span>
+        <div class="line-content">
+            <div class="line-greek">${line.g}</div>
+            <div class="line-trans">${line.t}</div>
+        </div>
+        <span class="line-ring">${line.ring !== null ? 'R' + line.ring : '—'}</span>
+    `;
+            div.onclick = () => selectLine(idx);
+            poemBody.appendChild(div);
+        });
+
+        function selectLine(idx) {
+            document.querySelectorAll('.poem-line').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.poem-line')[idx].classList.add('active');
+            currentLine = idx;
+            mappingMode = false;
+            updateDetail();
+            highlightRing(POEM[idx].ring);
+            showMarker(POEM[idx].n);
+        }
+
+        function updateDetail() {
+            const line = POEM[currentLine];
+            const m = mappings[line.n] || {};
+            document.getElementById('detail-body').innerHTML = `
+        <div class="detail-section">
+            <div class="section-title">Line ${line.n}</div>
+            <div class="spec-row"><span class="spec-label">Ring</span><span>${line.ring !== null ? RING_NAMES[line.ring] : '—'}</span></div>
+            <div class="spec-row"><span class="spec-label">Zone</span><span>${line.zone}</span></div>
+        </div>
+        <div class="detail-section">
+            <div class="section-title">Greek</div>
+            <div class="greek-box">${line.g}</div>
+            <div class="trans-box">${line.t}</div>
+        </div>
+        <div class="detail-section">
+            <div class="section-title">Spatial Mapping</div>
+            ${m.x !== undefined ? `<div class="coord-box">x: <span>${m.x.toFixed(2)}</span>  y: <span>${m.y.toFixed(2)}</span>  ring: <span>${m.ring}</span></div>` : '<div style="color:var(--text-muted);font-size:0.8rem;">Not yet mapped to shield</div>'}
+            <button class="map-btn ${mappingMode ? 'mapping' : ''}" onclick="toggleMapping()">${mappingMode ? 'Click on Shield...' : 'Map to Shield'}</button>
+            ${m.x !== undefined ? '<button class="map-btn clear-btn" onclick="clearMapping()">Clear Mapping</button>' : ''}
+        </div>
+        <div class="detail-section">
+            <div class="section-title">Your Annotation</div>
+            <textarea class="annotation-box" placeholder="Add notes for line ${line.n}..." oninput="saveAnnotation(this.value)">${m.annotation || ''}</textarea>
+        </div>
+    `;
+        }
+
+        function toggleMapping() {
+            mappingMode = !mappingMode;
+            document.getElementById('mapping-hint').className = 'canvas-overlay mapping-hint' + (mappingMode ? ' active' : '');
+            document.getElementById('mapping-hint').textContent = mappingMode ? 'Click on the shield to place line ' + POEM[currentLine].n : 'Select a line, then click "Map to Shield"';
+            updateDetail();
+        }
+
+        function saveAnnotation(text) {
+            const line = POEM[currentLine];
+            if (!mappings[line.n]) mappings[line.n] = {};
+            mappings[line.n].annotation = text;
+            saveMappings();
+        }
+
+        function clearMapping() {
+            const line = POEM[currentLine];
+            delete mappings[line.n];
+            saveMappings();
+            document.querySelectorAll('.poem-line')[currentLine].classList.remove('mapped');
+            updateDetail();
+            removeMarker(line.n);
+        }
+
+        function saveMappings() {
+            localStorage.setItem('shieldMappings', JSON.stringify(mappings));
+        }
+
+        // THREE.JS
+        const container = document.getElementById('canvas-panel');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x05050a);
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(0, 8, 0.1);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        container.insertBefore(renderer.domElement, container.firstChild);
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.maxPolarAngle = Math.PI / 2.1;
+
+        scene.add(new THREE.AmbientLight(0x404050, 0.5));
+        scene.add(new THREE.DirectionalLight(0xffeedd, 0.6)).position.set(5, 10, 5);
+        scene.add(new THREE.PointLight(0xd4af37, 0.3, 20));
+
+        const R = 5;
+        const ringSpecs = [{ i: 0, o: 0.9, c: 0x4a4a90 }, { i: 0.95, o: 1.9, c: 0x607060 }, { i: 1.95, o: 3.5, c: 0x606048 }, { i: 3.55, o: 4.4, c: 0x604870 }, { i: 4.45, o: 5.0, c: 0x304868 }];
+        const ringMeshes = [];
+        ringSpecs.forEach((s, i) => {
+            const geo = new THREE.RingGeometry(s.i, s.o, 64);
+            const mat = new THREE.MeshStandardMaterial({ color: s.c, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.y = 0.02;
+            mesh.userData.ring = i;
+            scene.add(mesh);
+            ringMeshes.push({ mesh, mat, color: new THREE.Color(s.c) });
+        });
+
+        const boss = new THREE.Mesh(new THREE.SphereGeometry(0.7, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2),
+            new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.2 }));
+        boss.position.y = 0.02;
+        scene.add(boss);
+
+        for (let i = 0; i < 3; i++) {
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(R + i * 0.05, 0.025, 8, 64),
+                new THREE.MeshStandardMaterial({ color: i === 1 ? 0xd4af37 : 0xa8b0b8, metalness: 0.9, roughness: 0.2 }));
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 0.05 + i * 0.01;
+            scene.add(rim);
+        }
+
+        // Markers
+        const markers = {};
+        function createMarker(lineNum, x, y) {
+            if (markers[lineNum]) scene.remove(markers[lineNum]);
+            const geo = new THREE.ConeGeometry(0.08, 0.2, 8);
+            const mat = new THREE.MeshStandardMaterial({ color: 0xd4af37, emissive: 0xd4af37, emissiveIntensity: 0.5 });
+            const marker = new THREE.Mesh(geo, mat);
+            marker.position.set(x, 0.15, y);
+            marker.rotation.x = Math.PI;
+            scene.add(marker);
+            markers[lineNum] = marker;
+        }
+        function removeMarker(lineNum) { if (markers[lineNum]) { scene.remove(markers[lineNum]); delete markers[lineNum]; } }
+        function showMarker(lineNum) {
+            Object.values(markers).forEach(m => m.material.emissiveIntensity = 0.2);
+            if (markers[lineNum]) markers[lineNum].material.emissiveIntensity = 0.8;
+        }
+
+        // Load existing markers
+        Object.entries(mappings).forEach(([n, m]) => { if (m.x !== undefined) createMarker(n, m.x, m.y); });
+
+        function highlightRing(ringIdx) {
+            ringMeshes.forEach((rm, i) => {
+                rm.mat.emissive = (ringIdx !== null && i === ringIdx) ? rm.color.clone().multiplyScalar(0.4) : new THREE.Color(0);
+            });
+        }
+
+        // Raycasting for mapping
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        renderer.domElement.addEventListener('click', (e) => {
+            if (!mappingMode) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObjects(ringMeshes.map(r => r.mesh).concat([boss]));
+            if (hits.length) {
+                const p = hits[0].point;
+                const ring = hits[0].object.userData.ring ?? 0;
+                const line = POEM[currentLine];
+                mappings[line.n] = { x: p.x, y: p.z, ring, annotation: mappings[line.n]?.annotation || '' };
+                saveMappings();
+                createMarker(line.n, p.x, p.z);
+                document.querySelectorAll('.poem-line')[currentLine].classList.add('mapped');
+                mappingMode = false;
+                document.getElementById('mapping-hint').className = 'canvas-overlay mapping-hint';
+                document.getElementById('mapping-hint').textContent = 'Mapped line ' + line.n + ' to ring ' + ring;
+                updateDetail();
+            }
+        });
+
+        renderer.domElement.addEventListener('mousemove', (e) => {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObjects(ringMeshes.map(r => r.mesh).concat([boss]));
+            if (hits.length) {
+                const p = hits[0].point;
+                const ring = hits[0].object.userData.ring ?? 0;
+                document.getElementById('coord-display').textContent = `x: ${p.x.toFixed(2)}  y: ${p.z.toFixed(2)}  ring: ${ring}`;
+            }
+        });
+
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+        animate();
+
+        // Resize
+        let resizing = null;
+        document.querySelectorAll('.resize-handle').forEach(h => {
+            h.addEventListener('mousedown', () => { resizing = h.dataset.resize; document.body.style.cursor = 'col-resize'; });
+        });
+        document.addEventListener('mousemove', e => {
+            if (!resizing) return;
+            if (resizing === 'poem') document.getElementById('poem-panel').style.width = Math.max(280, Math.min(500, e.clientX)) + 'px';
+            else document.getElementById('detail-panel').style.width = Math.max(280, Math.min(450, innerWidth - e.clientX)) + 'px';
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+        document.addEventListener('mouseup', () => { resizing = null; document.body.style.cursor = ''; });
+        window.addEventListener('resize', () => { camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); });
+
+        selectLine(4);
+    </script>
+
+<button id="gui-toggle" onclick="toggleGUI()">HIDE UI</button>
+</body>
+
+</html>

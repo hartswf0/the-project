@@ -1,0 +1,27 @@
+0 FILE shield-drydock.mpd
+0 Name: shield-drydock Dry Dock Interface
+0 Author: LEGOS-GPT
+0 !LDRAW_ORG Model
+0 !LICENCE Redistributable under CCAL version 2.0
+0 BFC CERTIFY CCW
+0 //
+0 LEGOS FRAMEWORK:
+0   Location: Poem annotation environment
+0   Entities: Poem panel, Annotation textarea, Resize handles
+0   Goals: Annotations (ACHIEVED), Resizable (ACHIEVED), Premium styling (ACHIEVED)
+0   Obstacles: No spatial mapping
+0   Shifts: Resize, Annotate
+0 //
+0 // PREMIUM UI-FOCUSED: Gold scrollbars, Crimson Pro typography
+0 //
+0 STEP 01: BASE SHIELD (for visualization panel)
+1 28    0   0   0    1 0 0  0 1 0  0 0 1   parts/3960.dat
+
+0 STEP 02: ANNOTATION MARKERS
+0 // Lines with annotations get visual indicator
+1 334  20   6   0    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 334  50   6  40    1 0 0  0 1 0  0 0 1   parts/4073.dat
+1 334  90   4   0    1 0 0  0 1 0  0 0 1   parts/4073.dat
+0 // Gold indicators for annotated lines
+
+0 NOFILE

@@ -1,0 +1,32 @@
+title: "a-09: Fly Camera Visualization"
+description: "Three.js Shield with fly camera for narrative exploration, Lynchian analysis focus, recording capabilities."
+location: "5-ring structure with fly camera"
+source: "a-09.html"
+
+entities:
+  - id: "e_fly_camera"
+    type: "mechanism"
+    name: "Fly Camera"
+    features: ["WASD controls", "free movement", "recording"]
+    
+  - id: "e_lynch_focus"
+    type: "analysis"
+    name: "Lynchian Elements"
+
+goals:
+  - id: "g_fly_camera"
+    name: "Implement fly-through camera"
+    status: "ACHIEVED"
+    
+  - id: "g_recording"
+    name: "Enable screen recording"
+    status: "ACHIEVED"
+
+obstacles:
+  - id: "o_no_narrative_layer"
+    name: "No vNarrativeLayer like a-11"
+
+canon_compliance:
+  fly_camera: true
+  recording: true
+  narrative_layers: false
